@@ -1,0 +1,263 @@
+# Consulting Analysis Catalog & Knowledge Architecture
+
+This document defines:
+
+1. The **catalog of consulting-grade analyses** provided by the platform
+2. The **mental model** used by human consultants to perform these analyses
+3. How this mental model translates into **knowledge bases and automated services**
+4. A proposal for **three priority analyses** to structure first for an early-stage AI consulting startup
+
+The goal is to replace traditional consulting work with **defensible, traceable, and decision-grade analyses**, not generic AI assistance.
+
+---
+
+## 1. Consulting Analysis Catalog
+
+The platform provides a fixed catalog of consulting analyses. These are not ad-hoc or configurable by users: each analysis is predefined, structured, and opinionated.
+
+Internally, each analysis is composed of reusable analytical building blocks, but externally it is delivered as a single, coherent consulting report.
+
+### 1.1 Strategic & Context Analyses
+
+**Purpose:** Frame executive decisions and long-term direction.
+
+* Strategic Assessment
+* Market Entry / Market Scan
+* Competitive Positioning & Advantage Analysis
+
+Typical questions answered:
+
+* Where should the company compete?
+* What strategic options are viable?
+* What trade-offs exist between alternatives?
+
+---
+
+### 1.2 Market Analyses
+
+**Purpose:** Quantify opportunity and demand.
+
+* Market Sizing (TAM / SAM / SOM)
+* Customer Segmentation
+* Demand Drivers & Market Trends
+
+Typical questions answered:
+
+* How large is the opportunity, realistically?
+* Which customer segments matter most?
+* What forces drive or constrain demand?
+
+---
+
+### 1.3 Competitive Analyses
+
+**Purpose:** Understand the competitive landscape and relative positioning.
+
+* Competitor Mapping
+* Benchmarking (offering, pricing, GTM)
+* Differentiation & Moat Analysis
+
+Typical questions answered:
+
+* Who are the real competitors?
+* How does the company compare on key dimensions?
+* Where is differentiation sustainable vs. fragile?
+
+---
+
+### 1.4 Go-To-Market Analyses
+
+**Purpose:** Improve commercial execution and growth efficiency.
+
+* Channel Strategy Audit
+* Acquisition Funnel Diagnosis
+* Sales Motion Analysis (PLG / SLG / Hybrid)
+
+Typical questions answered:
+
+* Which channels work and why?
+* Where is growth leaking in the funnel?
+* What GTM model fits the product and market?
+
+---
+
+### 1.5 Financial & Economic Analyses
+
+**Purpose:** Test economic sustainability and capital efficiency.
+
+* Unit Economics (CAC, LTV, Payback)
+* Pricing & Packaging Review
+* Cash Flow & Runway Planning
+
+Typical questions answered:
+
+* Is the business economically sound?
+* Are pricing and packaging aligned with value?
+* How long does the company have, and under what scenarios?
+
+---
+
+### 1.6 Risk & Assumptions Analyses
+
+**Purpose:** Surface hidden fragilities and dependencies.
+
+* Key Assumptions Mapping
+* Risk Register & Prioritization
+* Stress Scenarios
+
+Typical questions answered:
+
+* What must be true for the strategy to work?
+* What could realistically break the plan?
+* Where is uncertainty understated?
+
+---
+
+## 2. The Consulting Mental Model
+
+All traditional consulting analyses — regardless of topic — follow the same implicit mental model. The platform is designed to replicate this structure explicitly.
+
+### 2.1 Step 1: Analytical Framing
+
+Consultants first define:
+
+* The decision to be supported
+* The scope and boundaries of the analysis
+* The relevant analytical dimensions
+
+This step answers: **“How should we think about this problem?”**
+
+This is not company-specific knowledge. It is professional judgment encoded in:
+
+* Frameworks
+* Heuristics
+* Experience-based patterns
+
+---
+
+### 2.2 Step 2: External Evidence
+
+Consultants then gather evidence external to the company:
+
+* Market data
+* Industry benchmarks
+* Competitor information
+* Regulatory and structural constraints
+
+This evidence must be:
+
+* Defensible
+* Sourceable
+* Explicitly bounded by assumptions
+
+---
+
+### 2.3 Step 3: Internal Evidence
+
+Next, consultants analyze company-specific inputs:
+
+* Management-provided data
+* Internal documents
+* KPIs and operational metrics
+* Stated assumptions and constraints
+
+This evidence defines **what is true for this specific company**, not in general.
+
+---
+
+### 2.4 Step 4: Synthesis & Judgment
+
+Finally, consultants synthesize:
+
+* Trade-offs between options
+* Risks and downsides
+* A clear recommendation
+* Concrete next actions
+
+This step necessarily includes **inference and judgment**, which must be:
+
+* Explicit
+* Calibrated
+* Clearly separated from factual claims
+
+---
+
+## 3. Translating the Mental Model into Knowledge Bases
+
+To automate consulting work without losing rigor, the system separates knowledge by role and responsibility.
+
+### 3.1 Consulting Knowledge Base (CKB)
+
+**Nature:** Static, internal, curated
+
+**Purpose:** Teach agents *how to think*, not *what is true for a specific company*.
+
+**Contents include:**
+
+* Strategic frameworks
+* Market sizing methodologies
+* Unit economics formulas and heuristics
+* GTM best practices
+* Typical benchmark ranges
+* Common failure and success patterns
+
+**Key properties:**
+
+* Independent from any single analysis
+* Reused across all clients
+* Never mixed implicitly with company data
+
+---
+
+### 3.2 Company Knowledge Base (CoKB)
+
+**Nature:** Dynamic, per-analysis, per-company
+
+**Purpose:** Provide factual grounding for a specific analysis.
+
+**Contents include:**
+
+* User form inputs
+* Uploaded documents (PDF, text, spreadsheets)
+* Extracted KPIs
+* Retrieved document chunks (RAG)
+
+**Key properties:**
+
+* Strict isolation per analysis
+* Explicit completeness checks
+* Full traceability to source documents
+
+---
+
+### 3.3 Claim-to-Knowledge Mapping
+
+Every claim produced by the system must map to exactly one of the following:
+
+* **User Data** – Directly provided company inputs
+* **Company Documents** – Uploaded and retrieved documents
+* **Research** – External sources gathered at runtime
+* **Inference** – Analytical judgment derived from consulting knowledge
+
+This separation is foundational for trust, validation, and auditability.
+
+---
+
+## 4. From Knowledge to Services
+
+Each consulting analysis is implemented as a **service** with:
+
+1. Defined required inputs (mandatory vs. optional)
+2. Declared knowledge dependencies (CKB vs. CoKB)
+3. Clear analytical steps
+4. Structured, decision-grade outputs
+
+Agents do not create knowledge. They:
+
+* Consume curated consulting knowledge
+* Retrieve company-specific evidence
+* Apply structured reasoning
+* Produce traceable conclusions
+
+
+
