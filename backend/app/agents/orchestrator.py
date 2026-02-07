@@ -644,6 +644,9 @@ class AgentOrchestrator(RetryMixin):
         contract = prompt_loader.load_analysis_contract(analysis_type) or ""
         truth_objects = prompt_loader.load_truth_objects(analysis_type) or ""
 
+        # Load few-shot reference examples (if available for this analysis type)
+        few_shots = prompt_loader.load_few_shots(analysis_type)
+
         # Build shared evidence context (identical for both passes)
         evidence = self._build_moderator_evidence(
             enriched, specialist_outputs, reviewer_output, contract, truth_objects,
@@ -719,6 +722,19 @@ class AgentOrchestrator(RetryMixin):
             "- All narrative section values must be PLAIN STRINGS (not nested JSON).\n\n"
             f"{overlay}\n\n"
         )
+
+        # Append few-shot examples as reference for quality and depth
+        if few_shots:
+            base_system += (
+                "## REFERENCE EXAMPLES — EXPECTED QUALITY AND DEPTH\n"
+                "The following are complete analysis examples demonstrating the "
+                "expected level of detail, analytical rigor, structure, and "
+                "reasoning. Use them as a reference for the quality bar your "
+                "output must meet or exceed. Note: their chapter structure "
+                "differs from your output keys — focus on the depth and "
+                "substance, not the key names.\n\n"
+                f"{json.dumps(few_shots, indent=2)}\n\n"
+            )
 
         # --- PASS A: Sections 1-6 (analytical deep-dive) ---
         pass_a_system = (

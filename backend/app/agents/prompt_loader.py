@@ -12,9 +12,10 @@ Supports:
 """
 from __future__ import annotations
 
+import json
 import logging
 from pathlib import Path
-from typing import Optional
+from typing import Any, Dict, List, Optional
 
 logger = logging.getLogger(__name__)
 
@@ -26,6 +27,7 @@ _PROMPTS_ROOT = Path(__file__).resolve().parent / "prompts"
 _SHARED_ROOT = _PROMPTS_ROOT / "_shared"
 _CKB_ROOT = _BACKEND_ROOT / "knowledge" / "consulting"
 _ANALYSES_ROOT = _BACKEND_ROOT / "analyses"
+_SKILLS_ROOT = _BACKEND_ROOT / "skills"
 
 
 def _read_md(path: Path) -> Optional[str]:
@@ -121,3 +123,25 @@ def load_evidence_map(analysis_type: str) -> Optional[str]:
 
 def load_input_schema(analysis_type: str) -> Optional[str]:
     return load_spec_file(analysis_type, "input_schema.md")
+
+
+# =========================================================================
+# Few-shot examples  (skills/few-shots/<analysis_type>.json)
+# =========================================================================
+
+def load_few_shots(analysis_type: str) -> Optional[List[Dict[str, Any]]]:
+    """Load few-shot examples from ``skills/few-shots/<analysis_type>.json``.
+
+    Returns the list of example dicts, or *None* if the file is missing or
+    contains no examples.
+    """
+    path = _SKILLS_ROOT / "few-shots" / f"{analysis_type}.json"
+    if not path.is_file():
+        return None
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        examples = data.get("examples", [])
+        return examples if examples else None
+    except (json.JSONDecodeError, KeyError) as exc:
+        logger.warning("Failed to load few-shots from %s: %s", path, exc)
+        return None
