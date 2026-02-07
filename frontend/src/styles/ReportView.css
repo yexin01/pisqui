@@ -6,7 +6,7 @@
 /* ── Page & container ─────────────────────────────── */
 
 .report-page {
-  background: #000000;
+  background: #000000 !important;
   color: #f5f5f7;
   min-height: 100vh;
   font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', sans-serif;
@@ -14,10 +14,28 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-.report-container {
+/* Override global index.css styles that break dark theme */
+.report-page h1,
+.report-page h2,
+.report-page h3,
+.report-page h4,
+.report-page h5,
+.report-page h6 {
+  color: #f5f5f7;
+}
+.report-page p {
+  color: #a1a1a6;
+  margin-bottom: 0;
+}
+
+.report-page .report-container {
   max-width: 1200px;
   margin: 0 auto;
   padding: 60px 24px 120px;
+  background: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  overflow: visible !important;
 }
 
 /* ── Header actions ───────────────────────────────── */
@@ -188,25 +206,32 @@
 
 /* ── Report content ───────────────────────────────── */
 
-.report-content {
+.report-page .report-content {
   max-width: 920px;
   margin: 0 auto;
+  padding: 0 !important;
+  background: transparent !important;
 }
 
 /* ── Section card ─────────────────────────────────── */
 
-.report-section {
-  background: #161617;
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  border-radius: 24px;
-  padding: 40px;
-  margin-bottom: 24px;
+.report-page .report-section {
+  background: #161617 !important;
+  border: 1px solid rgba(255, 255, 255, 0.05) !important;
+  border-radius: 24px !important;
+  padding: 40px !important;
+  margin-bottom: 24px !important;
+  padding-bottom: 40px !important;
   position: relative;
   overflow: hidden;
   transition: border-color 0.3s ease;
 }
-.report-section:hover {
-  border-color: rgba(255, 255, 255, 0.1);
+.report-page .report-section:hover {
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+.report-page .report-section:last-child {
+  margin-bottom: 24px !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
 }
 
 /* Highlight variant (Recommendation) */
@@ -253,32 +278,38 @@
   margin-bottom: 4px;
 }
 
-.report-section-title {
-  font-size: 26px;
+.report-page .report-section-title {
+  font-size: 26px !important;
   line-height: 1.15;
   font-weight: 700;
   letter-spacing: -0.008em;
-  color: #f5f5f7;
-  margin: 0;
+  color: #f5f5f7 !important;
+  margin: 0 !important;
+  display: block !important;
+  gap: 0 !important;
+  border-bottom: none !important;
 }
-.report-section-title span {
+.report-page .report-section-title span {
   /* Inherit section accent */
 }
 
 
 /* ── Recommendation box ───────────────────────────── */
 
-.recommendation-box {
-  background: rgba(191, 72, 0, 0.06);
-  border: 1px solid rgba(191, 72, 0, 0.15);
-  border-radius: 16px;
-  padding: 28px;
+.report-page .recommendation-box {
+  background: rgba(191, 72, 0, 0.06) !important;
+  border: 1px solid rgba(191, 72, 0, 0.15) !important;
+  border-left: 1px solid rgba(191, 72, 0, 0.15) !important;
+  border-radius: 16px !important;
+  padding: 28px !important;
 }
-.recommendation-box .rt-paragraph {
-  font-size: 18px;
+.report-page .recommendation-box p,
+.report-page .recommendation-box .rt-paragraph {
+  font-size: 18px !important;
   line-height: 1.6;
   font-weight: 500;
-  color: #e8c5a0;
+  color: #e8c5a0 !important;
+  margin: 0 0 16px 0 !important;
 }
 
 

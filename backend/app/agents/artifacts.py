@@ -2,10 +2,11 @@
 Artifact Models — structured, JSON-serializable data objects passed between
 pipeline phases.
 
-Every model here is a plain Pydantic v2 BaseModel so it can be easily:
-  - validated at boundaries
-  - serialised to / from JSON
-  - persisted alongside the final report for full traceability
+Design principles:
+  - Analysis-AGNOSTIC in core structures (RoleResult, SpecialistOutputs).
+  - Analysis-SPECIFIC models (MarketEntryReport, specialist schemas) are
+    separated so new analyses can add their own without touching core.
+  - Every model is a Pydantic v2 BaseModel for validation + serialization.
 """
 from __future__ import annotations
 
@@ -38,6 +39,7 @@ class ResearchSource(BaseModel):
     title: str = ""
     url: str = ""
     date: Optional[str] = None
+    publisher: Optional[str] = None
     source_type: str = ""
     credibility_notes: str = ""
 
@@ -45,8 +47,11 @@ class ResearchSource(BaseModel):
 class ResearchFindingItem(BaseModel):
     claim: str = ""
     snippet: str = ""
+    summary_or_snippet: str = ""
     source_reference: str = ""
+    source_ref: str = ""
     scope: str = ""
+    scope_or_context: str = ""
 
 
 class ResearchConflict(BaseModel):
@@ -60,7 +65,7 @@ class ResearchConflict(BaseModel):
 class ResearchBrief(BaseModel):
     """
     Structured output of the Research Agent.
-    The Research Agent produces *evidence only* — no recommendations.
+    Produces *evidence only* — no recommendations.
     """
     sources: List[ResearchSource] = Field(default_factory=list)
     findings: List[ResearchFindingItem] = Field(default_factory=list)
@@ -132,7 +137,24 @@ class EnrichedContext(BaseModel):
 
 
 # =========================================================================
-# Phase 2 — Strategy specialist output
+# Phase 2 — Generic role result (analysis-agnostic)
+# =========================================================================
+
+class RoleResult(BaseModel):
+    """
+    Generic wrapper for any role's output (specialist, reviewer, moderator).
+    The orchestrator stores one RoleResult per role.
+    """
+    role: str = ""
+    raw_json: Dict[str, Any] = Field(default_factory=dict)
+    parsed: Optional[Any] = None  # typed Pydantic model if validation passed
+    errors: List[str] = Field(default_factory=list)
+    success: bool = True
+    retried: bool = False
+
+
+# =========================================================================
+# Phase 2 — Strategy specialist output (Market Entry)
 # =========================================================================
 
 class SizingRange(BaseModel):
@@ -194,7 +216,7 @@ class StrategySpecialistOutput(BaseModel):
 
 
 # =========================================================================
-# Phase 2 — GTM specialist output
+# Phase 2 — GTM specialist output (Market Entry)
 # =========================================================================
 
 class GTMFeasibilityAssessment(BaseModel):
@@ -236,40 +258,8 @@ class GTMSpecialistOutput(BaseModel):
 
 
 # =========================================================================
-# Phase 2 — Risk specialist output
+# Phase 2 — Risk specialist output (Market Entry)
 # =========================================================================
-
-class BarrierEntry(BaseModel):
-    barrier_type: str = ""
-    description: str = ""
-    impact_level: str = ""
-    mitigation_options: List[str] = Field(default_factory=list)
-    evidence_note: str = ""
-    limitations: Optional[str] = None
-
-
-class RiskEntry(BaseModel):
-    risk_category: str = ""
-    description: str = ""
-    likelihood: str = ""
-    impact: str = ""
-    rationale: str = ""
-    limitations: Optional[str] = None
-
-
-class AssumptionEntry(BaseModel):
-    assumption_statement: str = ""
-    why_it_matters: str = ""
-    how_it_could_be_wrong: str = ""
-    validation_signal: str = ""
-    limitations: Optional[str] = None
-
-
-class KillCriterion(BaseModel):
-    condition: str = ""
-    trigger_signal: str = ""
-    rationale: str = ""
-
 
 class RiskSpecialistOutput(BaseModel):
     """Validated output from the Risk specialist."""
@@ -280,17 +270,39 @@ class RiskSpecialistOutput(BaseModel):
 
 
 # =========================================================================
-# Phase 2 — combined specialist outputs
+# Phase 2 — combined specialist outputs (analysis-agnostic)
 # =========================================================================
 
 class SpecialistOutputs(BaseModel):
-    """Container for all specialist raw + parsed outputs."""
-    strategy: Optional[Dict[str, Any]] = None
-    strategy_parsed: Optional[StrategySpecialistOutput] = None
-    gtm: Optional[Dict[str, Any]] = None
-    gtm_parsed: Optional[GTMSpecialistOutput] = None
-    risk: Optional[Dict[str, Any]] = None
-    risk_parsed: Optional[RiskSpecialistOutput] = None
+    """
+    Analysis-agnostic container for specialist outputs.
+
+    Uses a dict keyed by role name so any analysis type can store
+    its specialist results without hardcoded fields.
+    """
+    roles: Dict[str, RoleResult] = Field(default_factory=dict)
+
+    # --- backward compatibility helpers ---
+
+    @property
+    def strategy(self) -> Optional[Dict[str, Any]]:
+        r = self.roles.get("strategy")
+        return r.raw_json if r and r.success else None
+
+    @property
+    def gtm(self) -> Optional[Dict[str, Any]]:
+        r = self.roles.get("gtm")
+        return r.raw_json if r and r.success else None
+
+    @property
+    def risk(self) -> Optional[Dict[str, Any]]:
+        r = self.roles.get("risk")
+        return r.raw_json if r and r.success else None
+
+    def get_raw(self, role: str) -> Optional[Dict[str, Any]]:
+        """Get raw JSON for any role."""
+        r = self.roles.get(role)
+        return r.raw_json if r else None
 
 
 # =========================================================================
@@ -312,7 +324,7 @@ class SectionConfidence(BaseModel):
 
 
 class ReviewerValidationOutput(BaseModel):
-    """Structured output from the Reviewer for Market Entry."""
+    """Structured output from the Reviewer."""
     verified_claims: List[ReviewedClaim] = Field(default_factory=list)
     weak_claims: List[ReviewedClaim] = Field(default_factory=list)
     unsupported_claims: List[ReviewedClaim] = Field(default_factory=list)
@@ -323,14 +335,17 @@ class ReviewerValidationOutput(BaseModel):
 
 
 # =========================================================================
-# Phase 3 — Moderator final report
+# Phase 3 — Moderator final report  (Market Entry)
 # =========================================================================
 
 class MarketEntryReport(BaseModel):
     """
     Final Market Entry report.
-    Matches the 11 mandatory sections defined in moderator_synthesis.md.
+    Matches the mandatory sections defined in moderator_synthesis.md,
+    plus structured analytical frameworks (SWOT, PESTEL, Five Forces)
+    and appendix.
     """
+    # 11 core narrative sections (strings)
     executive_summary: str = ""
     market_definition: str = ""
     market_size_and_attractiveness: str = ""
@@ -342,6 +357,16 @@ class MarketEntryReport(BaseModel):
     key_risks: str = ""
     kill_criteria: str = ""
     confidence_assessment: str = ""
+
+    # Structured analytical frameworks (chart-ready JSON)
+    swot_analysis: Dict[str, Any] = Field(default_factory=dict)
+    pestel_analysis: Dict[str, Any] = Field(default_factory=dict)
+    porters_five_forces: Dict[str, Any] = Field(default_factory=dict)
+    market_attractiveness_score: Dict[str, Any] = Field(default_factory=dict)
+
+    # Appendix
+    analytical_coverage: str = ""
+    appendix: Dict[str, Any] = Field(default_factory=dict)
 
 
 # =========================================================================
@@ -356,7 +381,7 @@ class PipelineResult(BaseModel):
     analysis_type: str = ""
     analysis_id: str = ""
 
-    # Final report
+    # Final report (raw dict — analysis-agnostic)
     report: MarketEntryReport = Field(default_factory=MarketEntryReport)
     report_raw: Dict[str, Any] = Field(default_factory=dict)
 
@@ -366,6 +391,8 @@ class PipelineResult(BaseModel):
     research_brief: Optional[ResearchBrief] = None
     specialist_outputs: Optional[SpecialistOutputs] = None
     reviewer_output: Optional[ReviewerValidationOutput] = None
+    reviewer_result: Optional[RoleResult] = None
+    moderator_result: Optional[RoleResult] = None
 
     # Metadata
     created_at: str = Field(

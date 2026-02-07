@@ -243,7 +243,7 @@ def _build_market_entry_sections(
     styles,
     report: Dict[str, Any],
 ):
-    """Build the 11 Market Entry sections."""
+    """Build the 11 Market Entry sections + analytical frameworks + appendix."""
     for idx, (key, label) in enumerate(MARKET_ENTRY_SECTIONS, 1):
         story.append(Paragraph(f"{idx}. {label}", styles['SectionHeading']))
 
@@ -262,6 +262,230 @@ def _build_market_entry_sections(
                     story.append(Paragraph(para, styles['BodyText']))
 
         story.append(Spacer(1, 10))
+
+    # --- Analytical Frameworks ---
+    _build_swot_table(story, styles, report.get("swot_analysis"))
+    _build_pestel_table(story, styles, report.get("pestel_analysis"))
+    _build_five_forces_table(story, styles, report.get("porters_five_forces"))
+    _build_attractiveness_table(story, styles, report.get("market_attractiveness_score"))
+
+    # --- Appendix ---
+    _build_appendix(story, styles, report.get("appendix"))
+
+
+def _build_swot_table(story, styles, data):
+    """Build SWOT analysis as a 2x2 table in the PDF."""
+    if not data or not isinstance(data, dict):
+        return
+    quads = ['strengths', 'weaknesses', 'opportunities', 'threats']
+    if not any(data.get(q) for q in quads):
+        return
+
+    story.append(PageBreak())
+    story.append(Paragraph("12. Analytical Frameworks", styles['SectionHeading']))
+    story.append(Paragraph("SWOT Analysis", styles['SubsectionHeading']))
+
+    def fmt_items(items):
+        if not items:
+            return "—"
+        lines = []
+        for item in items:
+            if isinstance(item, str):
+                lines.append(f"\u2022 {item}")
+            elif isinstance(item, dict):
+                point = item.get("point", item.get("description", ""))
+                impact = item.get("impact", "")
+                line = f"\u2022 {point}"
+                if impact:
+                    line += f" ({impact})"
+                lines.append(line)
+        return "\n".join(lines)
+
+    table_data = [
+        ["STRENGTHS", "WEAKNESSES"],
+        [Paragraph(fmt_items(data.get("strengths", [])).replace("\n", "<br/>"), styles['BodyText']),
+         Paragraph(fmt_items(data.get("weaknesses", [])).replace("\n", "<br/>"), styles['BodyText'])],
+        ["OPPORTUNITIES", "THREATS"],
+        [Paragraph(fmt_items(data.get("opportunities", [])).replace("\n", "<br/>"), styles['BodyText']),
+         Paragraph(fmt_items(data.get("threats", [])).replace("\n", "<br/>"), styles['BodyText'])],
+    ]
+
+    t = Table(table_data, colWidths=[3.2 * inch, 3.2 * inch])
+    t.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (0, 0), HexColor("#e6f7ef")),
+        ('BACKGROUND', (1, 0), (1, 0), HexColor("#fde8e8")),
+        ('BACKGROUND', (0, 2), (0, 2), HexColor("#e8f0fe")),
+        ('BACKGROUND', (1, 2), (1, 2), HexColor("#fef3cd")),
+        ('TEXTCOLOR', (0, 0), (-1, 0), PRIMARY_COLOR),
+        ('TEXTCOLOR', (0, 2), (-1, 2), PRIMARY_COLOR),
+        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+        ('FONTNAME', (0, 2), (-1, 2), 'Helvetica-Bold'),
+        ('FONTSIZE', (0, 0), (-1, -1), 9),
+        ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+        ('GRID', (0, 0), (-1, -1), 0.5, HexColor("#d1d5db")),
+        ('TOPPADDING', (0, 0), (-1, -1), 8),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
+    ]))
+    story.append(t)
+    story.append(Spacer(1, 20))
+
+
+def _build_pestel_table(story, styles, data):
+    """Build PESTEL analysis as a table."""
+    if not data or not isinstance(data, dict):
+        return
+    dims = ['political', 'economic', 'social', 'technological', 'environmental', 'legal']
+    labels = ['Political', 'Economic', 'Social', 'Technological', 'Environmental', 'Legal']
+    has_data = any(data.get(d) for d in dims)
+    if not has_data:
+        return
+
+    story.append(Paragraph("PESTEL Analysis", styles['SubsectionHeading']))
+
+    table_data = [["Dimension", "Score", "Key Factors"]]
+    for dim, label in zip(dims, labels):
+        val = data.get(dim, {})
+        if isinstance(val, dict):
+            score = str(val.get("score", "—"))
+            factors = ", ".join(val.get("factors", [])[:3]) or "—"
+        elif isinstance(val, (int, float)):
+            score = str(val)
+            factors = "—"
+        else:
+            continue
+        table_data.append([label, f"{score}/5", Paragraph(factors, styles['BodyText'])])
+
+    t = Table(table_data, colWidths=[1.5 * inch, 0.8 * inch, 4.1 * inch])
+    t.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, 0), PRIMARY_COLOR),
+        ('TEXTCOLOR', (0, 0), (-1, 0), HexColor("#ffffff")),
+        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+        ('FONTSIZE', (0, 0), (-1, 0), 9),
+        ('FONTSIZE', (0, 1), (-1, -1), 8),
+        ('BACKGROUND', (0, 1), (-1, -1), LIGHT_BG),
+        ('GRID', (0, 0), (-1, -1), 0.5, HexColor("#d1d5db")),
+        ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+    ]))
+    story.append(t)
+    story.append(Spacer(1, 20))
+
+
+def _build_five_forces_table(story, styles, data):
+    """Build Porter's Five Forces as a table."""
+    if not data or not isinstance(data, dict):
+        return
+    dims = ['competitive_rivalry', 'supplier_power', 'buyer_power', 'threat_of_substitution', 'threat_of_new_entry']
+    labels = ['Competitive Rivalry', 'Supplier Power', 'Buyer Power', 'Threat of Substitution', 'Threat of New Entry']
+    has_data = any(data.get(d) for d in dims)
+    if not has_data:
+        return
+
+    story.append(Paragraph("Porter's Five Forces", styles['SubsectionHeading']))
+
+    table_data = [["Force", "Intensity", "Rationale"]]
+    for dim, label in zip(dims, labels):
+        val = data.get(dim, {})
+        if isinstance(val, dict):
+            score = str(val.get("score", "—"))
+            rationale = val.get("rationale", "—")
+        elif isinstance(val, (int, float)):
+            score = str(val)
+            rationale = "—"
+        else:
+            continue
+        table_data.append([label, f"{score}/5", Paragraph(str(rationale), styles['BodyText'])])
+
+    t = Table(table_data, colWidths=[1.8 * inch, 0.8 * inch, 3.8 * inch])
+    t.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, 0), PRIMARY_COLOR),
+        ('TEXTCOLOR', (0, 0), (-1, 0), HexColor("#ffffff")),
+        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+        ('FONTSIZE', (0, 0), (-1, 0), 9),
+        ('FONTSIZE', (0, 1), (-1, -1), 8),
+        ('BACKGROUND', (0, 1), (-1, -1), LIGHT_BG),
+        ('GRID', (0, 0), (-1, -1), 0.5, HexColor("#d1d5db")),
+        ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+    ]))
+    story.append(t)
+    story.append(Spacer(1, 20))
+
+
+def _build_attractiveness_table(story, styles, data):
+    """Build Market Attractiveness scoring table."""
+    if not data or not isinstance(data, dict):
+        return
+    dims = ['market_size', 'growth_rate', 'profitability', 'competitive_intensity', 'regulatory_ease']
+    labels = ['Market Size', 'Growth Rate', 'Profitability', 'Competitive Intensity', 'Regulatory Ease']
+    has_data = any(data.get(d) for d in dims)
+    if not has_data:
+        return
+
+    story.append(Paragraph("Market Attractiveness Scorecard", styles['SubsectionHeading']))
+    overall = data.get("overall", "—")
+    story.append(Paragraph(f"Overall Score: <b>{overall}/5</b>", styles['BodyText']))
+
+    table_data = [["Dimension", "Score"]]
+    for dim, label in zip(dims, labels):
+        score = data.get(dim, "—")
+        table_data.append([label, f"{score}/5"])
+
+    t = Table(table_data, colWidths=[3 * inch, 1.2 * inch])
+    t.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, 0), PRIMARY_COLOR),
+        ('TEXTCOLOR', (0, 0), (-1, 0), HexColor("#ffffff")),
+        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+        ('FONTSIZE', (0, 0), (-1, 0), 9),
+        ('FONTSIZE', (0, 1), (-1, -1), 9),
+        ('BACKGROUND', (0, 1), (-1, -1), LIGHT_BG),
+        ('GRID', (0, 0), (-1, -1), 0.5, HexColor("#d1d5db")),
+        ('ALIGN', (1, 0), (1, -1), 'CENTER'),
+    ]))
+    story.append(t)
+    story.append(Spacer(1, 20))
+
+
+def _build_appendix(story, styles, data):
+    """Build the Appendix section."""
+    if not data or not isinstance(data, dict):
+        return
+
+    frameworks = data.get("frameworks_applied", [])
+    not_conducted = data.get("analyses_not_conducted", [])
+    sources = data.get("data_sources", [])
+    limitations = data.get("key_limitations", [])
+
+    has_content = any([frameworks, not_conducted, sources, limitations])
+    if not has_content:
+        return
+
+    story.append(PageBreak())
+    story.append(Paragraph("Appendix — Analytical Coverage & Limitations", styles['SectionHeading']))
+
+    if frameworks:
+        story.append(Paragraph("Frameworks Applied", styles['SubsectionHeading']))
+        for f in frameworks:
+            name = f if isinstance(f, str) else f.get("name", str(f))
+            story.append(Paragraph(f"\u2022 {name}", styles['BodyText']))
+
+    if not_conducted:
+        story.append(Paragraph("Analyses Not Conducted", styles['SubsectionHeading']))
+        for a in not_conducted:
+            if isinstance(a, str):
+                story.append(Paragraph(f"\u2022 {a}", styles['BodyText']))
+            elif isinstance(a, dict):
+                name = a.get("name", "")
+                reason = a.get("reason", "")
+                story.append(Paragraph(f"\u2022 <b>{name}</b>: {reason}", styles['BodyText']))
+
+    if sources:
+        story.append(Paragraph("Data Sources", styles['SubsectionHeading']))
+        for s in sources:
+            story.append(Paragraph(f"\u2022 {s if isinstance(s, str) else str(s)}", styles['BodyText']))
+
+    if limitations:
+        story.append(Paragraph("Key Limitations", styles['SubsectionHeading']))
+        for l in limitations:
+            story.append(Paragraph(f"\u2022 {l if isinstance(l, str) else str(l)}", styles['BodyText']))
 
 
 # =========================================================================

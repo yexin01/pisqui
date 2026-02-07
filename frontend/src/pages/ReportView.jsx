@@ -7,6 +7,7 @@ import {
   CheckCircle, BarChart3, Compass, Lock, Eye, Award,
   Building2, Users, DollarSign, Clock, MapPin
 } from 'lucide-react'
+import { SWOTMatrix, PESTELRadar, FiveForces, AttractivenessBar } from '../components/AnalyticsCharts'
 import '../styles/ReportView.css'
 
 /**
@@ -204,8 +205,71 @@ function PipelineBar({ reportData }) {
 // Market Entry layout (11 sections — visual)
 // =========================================================================
 
+function AppendixSection({ reportData }) {
+  const appendix = reportData?.appendix
+  if (!appendix || typeof appendix !== 'object') return null
+
+  const frameworks = appendix.frameworks_applied || []
+  const notConducted = appendix.analyses_not_conducted || []
+  const sources = appendix.data_sources || []
+  const limitations = appendix.key_limitations || []
+
+  const hasContent = frameworks.length > 0 || notConducted.length > 0 || sources.length > 0 || limitations.length > 0
+  if (!hasContent) return null
+
+  return (
+    <div className="appendix-section">
+      <h3 className="appendix-title">Appendix — Analytical Coverage & Limitations</h3>
+
+      {frameworks.length > 0 && (
+        <div className="appendix-subsection">
+          <h4 className="appendix-subtitle">Frameworks Applied</h4>
+          <div>{frameworks.map((f, i) => <span key={i} className="appendix-badge">{typeof f === 'string' ? f : f.name || JSON.stringify(f)}</span>)}</div>
+        </div>
+      )}
+
+      {notConducted.length > 0 && (
+        <div className="appendix-subsection">
+          <h4 className="appendix-subtitle">Analyses Not Conducted</h4>
+          <ul className="appendix-list">
+            {notConducted.map((a, i) => (
+              <li key={i}><strong>{typeof a === 'string' ? a : a.name || ''}</strong>{a.reason ? `: ${a.reason}` : ''}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {sources.length > 0 && (
+        <div className="appendix-subsection">
+          <h4 className="appendix-subtitle">Data Sources</h4>
+          <ul className="appendix-list">
+            {sources.map((s, i) => <li key={i}>{typeof s === 'string' ? s : JSON.stringify(s)}</li>)}
+          </ul>
+        </div>
+      )}
+
+      {limitations.length > 0 && (
+        <div className="appendix-subsection">
+          <h4 className="appendix-subtitle">Key Limitations</h4>
+          <ul className="appendix-list">
+            {limitations.map((l, i) => <li key={i}>{typeof l === 'string' ? l : JSON.stringify(l)}</li>)}
+          </ul>
+        </div>
+      )}
+    </div>
+  )
+}
+
+
 function MarketEntryLayout({ reportData }) {
   const confidenceLevel = reportData?.confidence_level || 'Medium'
+
+  // Check for structured analytics data
+  const hasSwot = reportData?.swot_analysis && typeof reportData.swot_analysis === 'object' && Object.keys(reportData.swot_analysis).length > 0
+  const hasPestel = reportData?.pestel_analysis && typeof reportData.pestel_analysis === 'object' && Object.keys(reportData.pestel_analysis).length > 0
+  const hasFiveForces = reportData?.porters_five_forces && typeof reportData.porters_five_forces === 'object' && Object.keys(reportData.porters_five_forces).length > 0
+  const hasAttractiveness = reportData?.market_attractiveness_score && typeof reportData.market_attractiveness_score === 'object' && Object.keys(reportData.market_attractiveness_score).length > 0
+  const hasCharts = hasSwot || hasPestel || hasFiveForces || hasAttractiveness
 
   return (
     <div className="report-content">
@@ -249,6 +313,30 @@ function MarketEntryLayout({ reportData }) {
           </section>
         )
       })}
+
+      {/* ── Analytical Frameworks (Charts) ─── */}
+      {hasCharts && (
+        <section className="report-section" style={{ background: '#0d0d0e', border: '1px solid rgba(99,102,241,0.1)' }}>
+          <div className="report-section-header">
+            <div className="report-section-icon" style={{ '--section-accent': '#6366f1' }}>
+              <BarChart3 size={22} strokeWidth={1.8} />
+            </div>
+            <div className="report-section-titles">
+              <span className="report-section-tag" style={{ color: '#6366f1' }}>ANALYTICS</span>
+              <h3 className="report-section-title">
+                <span style={{ color: '#6366f1' }}>12.</span> Analytical Frameworks
+              </h3>
+            </div>
+          </div>
+          {hasAttractiveness && <AttractivenessBar data={reportData.market_attractiveness_score} />}
+          {hasSwot && <SWOTMatrix data={reportData.swot_analysis} />}
+          {hasPestel && <PESTELRadar data={reportData.pestel_analysis} />}
+          {hasFiveForces && <FiveForces data={reportData.porters_five_forces} />}
+        </section>
+      )}
+
+      {/* ── Appendix ─── */}
+      <AppendixSection reportData={reportData} />
     </div>
   )
 }

@@ -9,8 +9,6 @@ import json
 import openai
 from app.config import settings
 from app.agents.base_with_retry import RetryMixin, LLMUsage
-from app.agents.prompt_templates import get_focus_overlay
-from app.agents.few_shots import get_few_shot
 
 # ---------------------------------------------------------------------------
 # Global preamble prepended to every agent's system prompt.
@@ -135,19 +133,9 @@ class BaseAgent(ABC, RetryMixin):
         """
         user_prompt = self.build_prompt(analysis_type, inputs, context)
 
-        # Inject per-analysis-type focus overlay if one exists
-        overlay = get_focus_overlay(analysis_type, self.name)
-        if overlay:
-            user_prompt = f"{user_prompt}\n\n{overlay}"
-
         try:
             # Use retry logic from RetryMixin
             full_system_prompt = f"{GLOBAL_SYSTEM_PREAMBLE}{self.system_prompt}"
-
-            # Inject few-shot example if available for this agent
-            few_shot = get_few_shot(self.name)
-            if few_shot:
-                full_system_prompt += f"\n\nEXAMPLE OUTPUT (calibrate your quality and style to this):\n{few_shot}"
 
             response = await self.call_llm_with_retry(
                 model=self.model,

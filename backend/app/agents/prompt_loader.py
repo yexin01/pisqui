@@ -3,6 +3,12 @@ Prompt Loader — reads markdown overlay / spec / CKB files from disk.
 
 No prompts should be hardcoded in agent code.  This module is the single
 interface for loading prompt content from the filesystem at runtime.
+
+Supports:
+  - Per-analysis prompts:  prompts/<analysis_type>/<file>.md
+  - Shared prompts:        prompts/_shared/<file>.md  (fallback)
+  - CKB modules:           knowledge/consulting/<analysis_type>/*.md
+  - Analysis specs:        analyses/<analysis_type>/<file>.md
 """
 from __future__ import annotations
 
@@ -17,6 +23,7 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 _BACKEND_ROOT = Path(__file__).resolve().parent.parent.parent
 _PROMPTS_ROOT = Path(__file__).resolve().parent / "prompts"
+_SHARED_ROOT = _PROMPTS_ROOT / "_shared"
 _CKB_ROOT = _BACKEND_ROOT / "knowledge" / "consulting"
 _ANALYSES_ROOT = _BACKEND_ROOT / "analyses"
 
@@ -24,18 +31,23 @@ _ANALYSES_ROOT = _BACKEND_ROOT / "analyses"
 def _read_md(path: Path) -> Optional[str]:
     """Read a markdown file; return None if missing."""
     if not path.is_file():
-        logger.warning("File not found: %s", path)
         return None
-    return path.read_text(encoding="utf-8")
+    text = path.read_text(encoding="utf-8").strip()
+    return text if text else None
 
 
 # =========================================================================
-# Prompt overlays  (backend/app/agents/prompts/<analysis_type>/...)
+# Prompt overlays  (prompts/<analysis_type>/... with _shared fallback)
 # =========================================================================
 
 def load_prompt(analysis_type: str, filename: str) -> Optional[str]:
-    """Load an arbitrary prompt file for a given analysis type."""
-    return _read_md(_PROMPTS_ROOT / analysis_type / filename)
+    """Load a prompt file, falling back to _shared/ if not found in the type dir."""
+    # Try analysis-specific first
+    content = _read_md(_PROMPTS_ROOT / analysis_type / filename)
+    if content:
+        return content
+    # Fallback to shared
+    return _read_md(_SHARED_ROOT / filename)
 
 
 def load_specialist_overlay(analysis_type: str, role: str) -> Optional[str]:
@@ -51,8 +63,18 @@ def load_moderator_synthesis(analysis_type: str) -> Optional[str]:
     return load_prompt(analysis_type, "moderator_synthesis.md")
 
 
+def load_research_prompt(analysis_type: str) -> Optional[str]:
+    """Load research prompt — analysis-specific or shared fallback."""
+    return load_prompt(analysis_type, "research_prompt.md")
+
+
+def load_json_repair_prompt() -> Optional[str]:
+    """Load the shared JSON repair prompt."""
+    return _read_md(_SHARED_ROOT / "json_repair_prompt.md")
+
+
 # =========================================================================
-# Consulting Knowledge Base  (backend/knowledge/consulting/<analysis_type>/...)
+# Consulting Knowledge Base  (knowledge/consulting/<analysis_type>/...)
 # =========================================================================
 
 def load_ckb_module(analysis_type: str, filename: str) -> Optional[str]:
@@ -64,7 +86,6 @@ def load_all_ckb_modules(analysis_type: str) -> str:
     """Load and concatenate all *non-placeholder* CKB files for an analysis type."""
     ckb_dir = _CKB_ROOT / analysis_type
     if not ckb_dir.is_dir():
-        logger.warning("CKB directory not found: %s", ckb_dir)
         return ""
 
     parts: list[str] = []
@@ -78,7 +99,7 @@ def load_all_ckb_modules(analysis_type: str) -> str:
 
 
 # =========================================================================
-# Analysis specifications  (backend/analyses/<analysis_type>/...)
+# Analysis specifications  (analyses/<analysis_type>/...)
 # =========================================================================
 
 def load_spec_file(analysis_type: str, filename: str) -> Optional[str]:

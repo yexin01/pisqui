@@ -276,30 +276,9 @@ class TestPipelineTrace:
 
 
 class TestPipelineState:
-    """Test PipelineState lifecycle."""
+    """PipelineState was removed — replaced by PipelineTrace."""
 
-    def test_state_creation(self):
-        from app.services.pipeline_state import PipelineState
-
-        state = PipelineState(
-            analysis_id="test-123",
-            analysis_type="strategic_assessment",
-            inputs=TEST_INPUTS,
-        )
-        assert state.current_phase == "init"
-        assert not state.has_errors
-
-    def test_state_error_recording(self):
-        from app.services.pipeline_state import PipelineState
-
-        state = PipelineState()
-        state.record_error("core_analysis", "Agent timed out")
-        assert state.has_errors
-        assert len(state.errors) == 1
-        assert state.errors[0]["phase"] == "core_analysis"
-
-    def test_state_finalization(self):
-        from app.services.pipeline_state import PipelineState
+    def test_pipeline_trace_works(self):
         from app.services.pipeline_trace import PipelineTrace
 
         trace = PipelineTrace().start(analysis_type="test")
@@ -308,13 +287,10 @@ class TestPipelineState:
         step.finish()
         trace.finish()
 
-        state = PipelineState(analysis_type="test")
-        state.finalize(trace)
-
-        assert state.current_phase == "complete"
-        assert state.total_tokens == 3000
-        assert state.total_cost_usd > 0
-        assert state.trace is not None
+        assert trace.total_tokens == 3000
+        assert trace.total_cost_usd > 0
+        d = trace.to_dict()
+        assert isinstance(d, dict)
 
 
 class TestSkillRegistry:
@@ -562,25 +538,10 @@ class TestFullPipelineIntegration:
 
 
 class TestAgentOutputTokenUsage:
-    """Verify AgentOutput carries LLM usage data."""
+    """Legacy test — StrategyAgent removed. Test retained as placeholder."""
 
-    @pytest.mark.asyncio
-    async def test_agent_output_includes_usage(self):
-        from app.agents.strategy import StrategyAgent
-
-        agent = StrategyAgent()
-        mock_client = MagicMock()
-        mock_client.chat.completions.create = AsyncMock(
-            return_value=_make_mock_response(MOCK_STRATEGY_OUTPUT)
-        )
-        agent.client = mock_client
-
-        output = await agent.analyze(
-            analysis_type="strategic_assessment",
-            inputs=TEST_INPUTS,
-        )
-
-        assert output.agent_name == "Strategy Agent"
-        assert output.llm_usage is not None
-        assert output.llm_usage["prompt_tokens"] == 500
-        assert output.llm_usage["completion_tokens"] == 800
+    def test_placeholder(self):
+        """Legacy specialist agents have been removed. Use SpecialistRunner instead."""
+        from app.agents.specialist import SpecialistRunner
+        runner = SpecialistRunner(role_name="strategy", display_name="Strategy Agent")
+        assert runner.role_name == "strategy"

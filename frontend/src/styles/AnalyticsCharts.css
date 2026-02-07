@@ -1,0 +1,314 @@
+/* ================================================================
+   Analytics Charts — Dark theme chart styles
+   ================================================================ */
+
+.chart-card {
+  background: #161617;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 20px;
+  padding: 32px;
+  margin-bottom: 24px;
+}
+
+.chart-title {
+  font-size: 18px !important;
+  font-weight: 700;
+  color: #f5f5f7 !important;
+  margin: 0 0 24px 0 !important;
+  letter-spacing: -0.01em;
+}
+
+/* ── SWOT Grid ───────────────────────────────────── */
+
+.swot-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.swot-quadrant {
+  background: var(--q-bg);
+  border: 1px solid color-mix(in srgb, var(--q-color) 20%, transparent);
+  border-radius: 14px;
+  padding: 20px;
+}
+
+.swot-quadrant-header {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--q-color);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 14px;
+}
+
+.swot-items {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.swot-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #d1d1d6;
+}
+
+.swot-dot {
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--q-color);
+  margin-top: 7px;
+}
+
+.swot-text {
+  flex: 1;
+}
+
+.swot-impact {
+  flex-shrink: 0;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.swot-impact--high { background: rgba(16,185,129,0.15); color: #10b981; }
+.swot-impact--medium { background: rgba(245,158,11,0.15); color: #f59e0b; }
+.swot-impact--low { background: rgba(239,68,68,0.15); color: #ef4444; }
+
+
+/* ── Radar Charts (PESTEL & Five Forces) ──────────── */
+
+.radar-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.radar-container svg {
+  margin-bottom: 24px;
+}
+
+/* PESTEL factor details */
+.pestel-factors {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.pestel-factor-group {
+  padding: 12px;
+  background: rgba(255,255,255,0.02);
+  border-radius: 10px;
+}
+
+.pestel-factor-label {
+  font-size: 12px;
+  font-weight: 700;
+  display: block;
+  margin-bottom: 6px;
+}
+
+.pestel-factor-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.pestel-factor-list li {
+  font-size: 13px;
+  color: #86868b;
+  line-height: 1.5;
+  padding: 2px 0;
+}
+
+.pestel-factor-list li::before {
+  content: '· ';
+  color: #6366f1;
+}
+
+/* Five Forces rationales */
+.forces-rationales {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.force-rationale {
+  display: grid;
+  grid-template-columns: 120px 40px 1fr;
+  gap: 10px;
+  align-items: baseline;
+  padding: 8px 12px;
+  background: rgba(255,255,255,0.02);
+  border-radius: 8px;
+}
+
+.force-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #d1d1d6;
+}
+
+.force-score {
+  font-size: 12px;
+  font-weight: 700;
+  color: #f59e0b;
+}
+
+.force-text {
+  font-size: 13px;
+  color: #86868b !important;
+  margin: 0 !important;
+  line-height: 1.5;
+}
+
+
+/* ── Bar Chart (Market Attractiveness) ────────────── */
+
+.attractiveness-overall {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.attractiveness-overall-score {
+  font-size: 48px;
+  font-weight: 800;
+  color: #f5f5f7;
+  line-height: 1;
+}
+
+.attractiveness-overall-label {
+  font-size: 16px;
+  color: #636366;
+  font-weight: 500;
+}
+
+.bar-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.bar-row {
+  display: grid;
+  grid-template-columns: 160px 1fr 50px;
+  gap: 14px;
+  align-items: center;
+}
+
+.bar-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #d1d1d6;
+  text-align: right;
+}
+
+.bar-track {
+  height: 10px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 5px;
+  transition: width 1s ease;
+}
+
+.bar-value {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+
+/* ── Appendix Section ────────────────────────────── */
+
+.appendix-section {
+  background: #0d0d0e;
+  border: 1px solid rgba(255,255,255,0.04);
+  border-radius: 20px;
+  padding: 32px;
+  margin-top: 40px;
+}
+
+.appendix-title {
+  font-size: 22px !important;
+  font-weight: 700;
+  color: #86868b !important;
+  margin: 0 0 24px 0 !important;
+}
+
+.appendix-subsection {
+  margin-bottom: 20px;
+}
+
+.appendix-subtitle {
+  font-size: 14px !important;
+  font-weight: 600;
+  color: #636366 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 0 0 10px 0 !important;
+}
+
+.appendix-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.appendix-list li {
+  font-size: 14px;
+  color: #86868b;
+  padding: 4px 0;
+  line-height: 1.6;
+}
+
+.appendix-list li::before {
+  content: '—  ';
+  color: #48484a;
+}
+
+.appendix-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: rgba(99,102,241,0.1);
+  color: #6366f1;
+  margin: 3px 4px 3px 0;
+}
+
+/* ── Responsive ──────────────────────────────────── */
+
+@media (max-width: 640px) {
+  .swot-grid {
+    grid-template-columns: 1fr;
+  }
+  .pestel-factors {
+    grid-template-columns: 1fr;
+  }
+  .bar-row {
+    grid-template-columns: 100px 1fr 40px;
+  }
+  .force-rationale {
+    grid-template-columns: 1fr;
+  }
+}

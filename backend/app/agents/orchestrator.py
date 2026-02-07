@@ -1,39 +1,41 @@
 """
-Deterministic Pipeline Orchestrator — Market Entry v1
+Deterministic Pipeline Orchestrator — analysis-agnostic runtime.
 
-Executes a fixed 3-phase pipeline that matches ``architecture.md``:
+Executes a fixed 3-phase pipeline matching ``architecture.md``:
 
   Phase 1  — Enrichment (sequential)
-    1) Gate check  (analysis must be in the registry)
-    2) Problem framing
-    3) Retrieval   (RAG / KB context)
-    4) Research    (ResearchBrief — evidence only)
+    1) Gate check  (analysis must be discovered by the registry)
+    2) Input gating  (mandatory fields check from input_schema.md)
+    3) Problem framing
+    4) Retrieval   (RAG / KB context — if available)
+    5) Research    (ResearchBrief — evidence only)
 
   Phase 2  — Core Analysis (parallel)
-    5) Specialist agents  (Strategy / GTM / Risk for Market Entry)
+    6) Specialist agents  (roles discovered from *_overlay.md files)
 
   Phase 3  — Validation & Synthesis (sequential)
-    6) Reviewer   (claim validation, confidence signals)
-    7) Moderator  (final report synthesis)
+    7) Reviewer   (claim validation, confidence signals)
+    8) Moderator  (final report synthesis)
 
-Key principles:
-  • No prompts hardcoded — everything loaded from overlay files.
-  • Structured artifacts passed between phases (Pydantic models).
-  • JSON outputs validated at every boundary.
-  • Extensible: add a new analysis by registering spec + prompts.
+Design principles:
+  - ZERO analysis-specific logic in this module.
+  - Roles discovered by registry; schemas resolved via _SCHEMA_REGISTRY.
+  - JSON validation + repair retry for every role output.
+  - Extensible: add analyses by creating spec + prompt files only.
 """
 from __future__ import annotations
 
 import asyncio
 import json
 import logging
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Type
 
 import openai
+from pydantic import BaseModel
 
 from app.agents.registry import (
     is_supported,
-    get_registry_entry,
+    get_analysis_bundle,
     get_specialist_roles,
     normalize_analysis_type,
 )
@@ -44,15 +46,23 @@ from app.agents.artifacts import (
     ResearchBrief,
     ResearchSource,
     ResearchFindingItem,
+    RoleResult,
     SpecialistOutputs,
-    StrategySpecialistOutput,
-    GTMSpecialistOutput,
-    RiskSpecialistOutput,
     ReviewerValidationOutput,
     MarketEntryReport,
     PipelineResult,
+    # Specialist schemas (Market Entry)
+    StrategySpecialistOutput,
+    GTMSpecialistOutput,
+    RiskSpecialistOutput,
 )
 from app.agents.specialist import SpecialistRunner
+from app.agents.json_validator import (
+    validate_json_keys,
+    validate_with_schema,
+    build_repair_prompt,
+    normalize_to_strings,
+)
 from app.agents.base_with_retry import RetryMixin
 from app.services.pipeline_trace import PipelineTrace
 from app.config import settings
@@ -61,80 +71,95 @@ logger = logging.getLogger(__name__)
 
 
 # =========================================================================
-# Helper: normalise raw LLM output so every value is a plain string
+# Schema registry — maps (analysis_type, role) → Pydantic schema class.
+# New analyses register their schemas here.
 # =========================================================================
 
-def _value_to_string(value) -> str:
-    """
-    Convert any JSON value to a readable plain-text string.
-
-    The LLM often returns lists or objects for fields that our Pydantic model
-    defines as ``str``.  This function gracefully flattens them:
-    - str  → returned as-is
-    - list of str → bullet list
-    - list of dicts → numbered paragraphs with key–value pairs
-    - dict → key–value lines
-    - other → json.dumps fallback
-    """
-    if isinstance(value, str):
-        return value
-    if value is None:
-        return ""
-
-    if isinstance(value, list):
-        parts = []
-        for i, item in enumerate(value, 1):
-            if isinstance(item, str):
-                parts.append(f"- {item}")
-            elif isinstance(item, dict):
-                lines = []
-                for k, v in item.items():
-                    label = k.replace("_", " ").title()
-                    lines.append(f"{label}: {v}")
-                parts.append(f"{i}. " + " | ".join(lines))
-            else:
-                parts.append(f"- {item}")
-        return "\n".join(parts)
-
-    if isinstance(value, dict):
-        lines = []
-        for k, v in value.items():
-            label = k.replace("_", " ").title()
-            lines.append(f"{label}: {v}")
-        return "\n".join(lines)
-
-    return json.dumps(value, default=str)
-
-
-def _normalize_report_fields(raw: Dict[str, Any]) -> Dict[str, str]:
-    """
-    Convert all values in *raw* to strings so they can be passed to
-    ``MarketEntryReport(**normalized)`` without validation errors.
-    """
-    return {k: _value_to_string(v) for k, v in raw.items()}
-
-
-# Schema classes per specialist role (for JSON validation)
-_SPECIALIST_SCHEMAS = {
-    "strategy": StrategySpecialistOutput,
-    "gtm": GTMSpecialistOutput,
-    "risk": RiskSpecialistOutput,
+_SCHEMA_REGISTRY: Dict[str, Dict[str, Type[BaseModel]]] = {
+    "market_entry": {
+        "strategy": StrategySpecialistOutput,
+        "gtm": GTMSpecialistOutput,
+        "risk": RiskSpecialistOutput,
+        "reviewer": ReviewerValidationOutput,
+        "moderator": MarketEntryReport,
+    },
 }
 
 
+def _get_schema(analysis_type: str, role: str) -> Optional[Type[BaseModel]]:
+    """Look up the Pydantic schema for a (type, role) pair."""
+    return _SCHEMA_REGISTRY.get(analysis_type, {}).get(role)
+
+
+# =========================================================================
+# Input gating — generic mandatory field extraction from input_schema.md
+# =========================================================================
+
+# Mapping from input_schema.md field names → common user input field names
+_INPUT_FIELD_ALIASES: Dict[str, List[str]] = {
+    "product_description": ["product_service", "product_description"],
+    "target_customer_type": ["target_customer_type", "target_market"],
+    "target_geography": ["target_geography", "target_market"],
+    "entry_objective": ["entry_objective", "entry_motivation"],
+    "key_constraints": ["key_constraints", "available_budget", "timeline", "regulatory_concerns"],
+}
+
+_MANDATORY_LABELS = [
+    "product_description",
+    "target_customer_type",
+    "target_geography",
+    "entry_objective",
+]
+
+
+def _check_mandatory_inputs(
+    inputs: Dict[str, Any],
+    analysis_type: str,
+) -> List[str]:
+    """
+    Return list of missing mandatory field labels.
+
+    Uses input_schema.md field names and checks against aliases in user inputs.
+    """
+    missing: List[str] = []
+    for label in _MANDATORY_LABELS:
+        aliases = _INPUT_FIELD_ALIASES.get(label, [label])
+        found = any(
+            inputs.get(alias) and str(inputs[alias]).strip()
+            for alias in aliases
+        )
+        if not found:
+            missing.append(label)
+
+    # "at least one constraint"
+    constraint_aliases = _INPUT_FIELD_ALIASES.get("key_constraints", [])
+    has_constraint = any(
+        inputs.get(alias) and str(inputs[alias]).strip()
+        for alias in constraint_aliases
+    )
+    if not has_constraint:
+        missing.append("key_constraints (at least one)")
+
+    return missing
+
+
+# =========================================================================
+# Orchestrator
+# =========================================================================
+
 class AgentOrchestrator(RetryMixin):
     """
-    Deterministic orchestrator for the analysis pipeline.
+    Analysis-agnostic orchestrator.
 
-    Currently supports Market Entry.  Extending to other types requires
-    only adding registry entries and corresponding spec / prompt files.
+    Discovers roles and prompts at runtime via the registry;
+    no analysis-specific logic beyond the schema registry mapping.
     """
 
     def __init__(self):
         self.client = openai.AsyncOpenAI(api_key=settings.OPENAI_API_KEY)
         self.model = settings.OPENAI_MODEL
 
-        # Optional services (may be unavailable in lightweight environments)
+        # Optional services
         self.kb_service = None
         self.rag_service = None
         if settings.ENABLE_RAG:
@@ -167,10 +192,7 @@ class AgentOrchestrator(RetryMixin):
 
         Returns a ``PipelineResult`` containing the final report **and** all
         intermediate artifacts for traceability.
-
-        Raises ``ValueError`` if *analysis_type* is not supported.
         """
-        # Normalise legacy IDs (e.g. market_entry_scan → market_entry)
         analysis_type = normalize_analysis_type(analysis_type)
 
         # ── Gate check ──────────────────────────────────────────────
@@ -180,12 +202,22 @@ class AgentOrchestrator(RetryMixin):
                 f"Missing spec or prompt files."
             )
 
-        entry = get_registry_entry(analysis_type)
+        bundle = get_analysis_bundle(analysis_type)
         trace = PipelineTrace().start(analysis_type=analysis_type)
         result = PipelineResult(
             analysis_type=analysis_type,
             analysis_id=analysis_id or "",
         )
+
+        # ── Input gating ───────────────────────────────────────────
+        missing_fields = _check_mandatory_inputs(inputs, analysis_type)
+        if missing_fields:
+            logger.warning("Missing mandatory fields: %s", missing_fields)
+            # Continue with degraded confidence rather than blocking
+            result.errors.append(
+                f"Missing mandatory inputs: {', '.join(missing_fields)}. "
+                f"Analysis will proceed with reduced confidence."
+            )
 
         try:
             # ════════════════════════════════════════════════════════
@@ -270,7 +302,7 @@ class AgentOrchestrator(RetryMixin):
                 role: SpecialistRunner(
                     role_name=role,
                     display_name=f"{role.title()} Agent",
-                    schema_class=_SPECIALIST_SCHEMAS.get(role),
+                    schema_class=_get_schema(analysis_type, role),
                 )
                 for role in roles
             }
@@ -286,25 +318,27 @@ class AgentOrchestrator(RetryMixin):
                 for role, runner in runners.items()
             ]
             raw_pairs = await asyncio.gather(*coros)
-            raw_outputs: Dict[str, Dict[str, Any]] = dict(raw_pairs)
 
-            specialist_outputs = SpecialistOutputs(
-                strategy=raw_outputs.get("strategy"),
-                gtm=raw_outputs.get("gtm"),
-                risk=raw_outputs.get("risk"),
-            )
-            # Attempt typed parsing (non-fatal)
-            for role, schema_cls in _SPECIALIST_SCHEMAS.items():
-                raw = raw_outputs.get(role)
-                if raw and "error" not in raw:
-                    try:
-                        parsed = schema_cls(**raw)
-                        setattr(specialist_outputs, f"{role}_parsed", parsed)
-                    except Exception:
-                        pass
+            specialist_outputs = SpecialistOutputs()
+            for role, raw_json in raw_pairs:
+                schema_cls = _get_schema(analysis_type, role)
+                is_error = "error" in raw_json
+                role_result = RoleResult(
+                    role=role,
+                    raw_json=raw_json,
+                    success=not is_error,
+                )
+                # Try typed parsing
+                if not is_error and schema_cls:
+                    ok, err = validate_with_schema(raw_json, schema_cls)
+                    if ok:
+                        role_result.parsed = schema_cls(**raw_json)
+                    else:
+                        role_result.errors.append(err or "Schema validation failed")
+                specialist_outputs.roles[role] = role_result
 
             result.specialist_outputs = specialist_outputs
-            phase2_step.finish(agents=len(raw_outputs))
+            phase2_step.finish(agents=len(roles))
 
             # ════════════════════════════════════════════════════════
             # PHASE 3 — VALIDATION & SYNTHESIS  (sequential)
@@ -332,7 +366,7 @@ class AgentOrchestrator(RetryMixin):
             result.success = False
             result.errors.append(str(exc))
 
-        # Finalise trace & metrics
+        # Finalise trace
         trace.finish()
         result.pipeline_trace = trace.to_dict()
 
@@ -357,32 +391,32 @@ class AgentOrchestrator(RetryMixin):
     def _build_framing(
         self, analysis_type: str, inputs: Dict[str, Any],
     ) -> ProblemFraming:
+        """Build problem framing from user inputs — generic approach."""
         company = inputs.get("company_name", "Unknown Company")
-        target_market = inputs.get("target_market", "the target market")
-        product = inputs.get("product_service", "the product/service")
+        target = inputs.get("target_market", inputs.get("target_geography", "the target market"))
+        product = inputs.get("product_service", inputs.get("product_description", "the product/service"))
 
         decision_question = (
-            f"Should {company} enter {target_market} with {product}?"
+            f"Should {company} enter {target} with {product}?"
         )
         scope_hypothesis = (
-            f"{company} is evaluating entry into {target_market}. "
+            f"{company} is evaluating entry into {target}. "
             f"Product/service: {product}. "
             f"Home market: {inputs.get('home_market', 'not specified')}."
         )
 
         constraints: List[str] = []
-        if inputs.get("available_budget"):
-            constraints.append(f"Budget: {inputs['available_budget']}")
-        if inputs.get("timeline"):
-            constraints.append(f"Timeline: {inputs['timeline']}")
-        if inputs.get("regulatory_concerns"):
-            constraints.append(f"Regulatory: {inputs['regulatory_concerns']}")
+        for field_name in ("available_budget", "timeline", "regulatory_concerns", "key_constraints"):
+            val = inputs.get(field_name)
+            if val and str(val).strip():
+                label = field_name.replace("_", " ").title()
+                constraints.append(f"{label}: {val}")
 
         unknowns: List[str] = []
-        for field in ("market_knowledge", "potential_partners"):
-            val = inputs.get(field, "")
+        for field_name in ("market_knowledge", "potential_partners"):
+            val = inputs.get(field_name, "")
             if not val or str(val).strip().lower() in ("", "unknown", "none", "n/a"):
-                unknowns.append(field.replace("_", " ").title())
+                unknowns.append(field_name.replace("_", " ").title())
 
         return ProblemFraming(
             analysis_type=analysis_type,
@@ -502,16 +536,13 @@ class AgentOrchestrator(RetryMixin):
             f"{overlay}"
         )
 
+        # Build user prompt with ALL specialist outputs (generic)
         user_parts = ["## SPECIALIST OUTPUTS FOR REVIEW\n"]
-        for label, data in [
-            ("Strategy Agent", specialist_outputs.strategy),
-            ("GTM Agent", specialist_outputs.gtm),
-            ("Risk Agent", specialist_outputs.risk),
-        ]:
-            if data:
+        for role, role_result in specialist_outputs.roles.items():
+            if role_result.success and role_result.raw_json:
                 user_parts.append(
-                    f"### {label}\n```json\n"
-                    f"{json.dumps(data, indent=2, default=str)[:3000]}\n```\n"
+                    f"### {role.title()} Agent\n```json\n"
+                    f"{json.dumps(role_result.raw_json, indent=2, default=str)[:3000]}\n```\n"
                 )
         if truth_objects:
             user_parts.append(f"\n## TRUTH OBJECTS SPEC\n{truth_objects[:2000]}\n")
@@ -536,17 +567,30 @@ class AgentOrchestrator(RetryMixin):
                 max_tokens=3000,
             )
             raw = json.loads(response.choices[0].message.content)
-            try:
-                return ReviewerValidationOutput(**raw)
-            except Exception:
-                return ReviewerValidationOutput(
-                    overall_confidence_recommendation=raw.get(
-                        "overall_confidence_recommendation", "Medium"
-                    ),
-                    reviewer_notes=raw.get(
-                        "reviewer_notes", json.dumps(raw, default=str)[:500]
-                    ),
-                )
+
+            # Validate + repair
+            schema_cls = _get_schema(analysis_type, "reviewer") or ReviewerValidationOutput
+            ok, err = validate_with_schema(raw, schema_cls)
+            if ok:
+                return schema_cls(**raw)
+
+            # Repair attempt
+            logger.warning("Reviewer output validation failed: %s — retrying", err)
+            repair = await self._repair_json(raw, err or "", schema_cls)
+            if repair is not None:
+                ok2, _ = validate_with_schema(repair, schema_cls)
+                if ok2:
+                    return schema_cls(**repair)
+
+            # Fallback
+            return ReviewerValidationOutput(
+                overall_confidence_recommendation=raw.get(
+                    "overall_confidence_recommendation", "Medium"
+                ),
+                reviewer_notes=raw.get(
+                    "reviewer_notes", json.dumps(raw, default=str)[:500]
+                ),
+            )
         except Exception as exc:
             logger.error("Reviewer failed: %s", exc)
             return ReviewerValidationOutput(
@@ -578,39 +622,72 @@ class AgentOrchestrator(RetryMixin):
             "You are the Moderator Agent within PISQUI. "
             "Return ONLY valid JSON matching the schema in your instructions.\n\n"
             "CRITICAL FORMAT RULES:\n"
-            "1. Every value in your JSON output must be a PLAIN STRING.\n"
-            "2. Do NOT use arrays or nested objects as values.\n"
-            "3. If a section contains multiple items (e.g. assumptions, risks, "
-            "options), format them as a single multi-line string using markdown-"
-            "style formatting: numbered lists (1. 2. 3.) or bullet points (- ).\n\n"
+            "1. The 11 narrative sections (executive_summary through confidence_assessment) "
+            "must be PLAIN STRINGS. Format multi-item sections as multi-line strings "
+            "with numbered lists or bullet points.\n"
+            "2. The 4 analytical framework fields (swot_analysis, pestel_analysis, "
+            "porters_five_forces, market_attractiveness_score) must be JSON OBJECTS "
+            "following the exact schemas below.\n"
+            "3. The appendix field must be a JSON OBJECT.\n\n"
             "CRITICAL DEPTH RULES:\n"
-            "- Each section MUST be substantive: at least 3-5 paragraphs or "
-            "equivalent detail for narrative sections.\n"
+            "- Each narrative section MUST be substantive: at least 3-5 paragraphs.\n"
             "- 'entry_options' must describe at least 3 distinct options with "
             "pros, cons, timeline, and cost for each.\n"
-            "- 'key_assumptions' must list at least 5 assumptions with brief "
-            "rationale for each.\n"
-            "- 'key_risks' must list at least 5 risks with likelihood, impact, "
-            "and mitigation for each.\n"
-            "- 'kill_criteria' must list at least 3 specific, measurable "
-            "conditions that would halt market entry.\n"
-            "- 'competitive_landscape' must name specific competitors with "
-            "their strengths, weaknesses, and market share estimates.\n"
-            "- Use concrete data, numbers, and specifics from the specialist "
-            "outputs — avoid vague generalities.\n\n"
+            "- 'key_assumptions' must list at least 5 assumptions with rationale.\n"
+            "- 'key_risks' must list at least 5 risks with likelihood, impact, mitigation.\n"
+            "- 'kill_criteria' must list at least 3 specific, measurable conditions.\n"
+            "- 'competitive_landscape' must name specific competitors with strengths, "
+            "weaknesses, and market share estimates.\n"
+            "- Narrative sections MUST reference the analytical frameworks explicitly, "
+            "e.g. 'As shown in the SWOT Analysis (see Appendix)', "
+            "'The PESTEL analysis reveals...', 'Porter's Five Forces indicate...'.\n\n"
+            "ANALYTICAL FRAMEWORK SCHEMAS (return as JSON objects, NOT strings):\n\n"
+            "\"swot_analysis\": {\n"
+            "  \"strengths\": [{\"point\": \"...\", \"impact\": \"High/Medium/Low\"}],\n"
+            "  \"weaknesses\": [{\"point\": \"...\", \"impact\": \"High/Medium/Low\"}],\n"
+            "  \"opportunities\": [{\"point\": \"...\", \"impact\": \"High/Medium/Low\"}],\n"
+            "  \"threats\": [{\"point\": \"...\", \"impact\": \"High/Medium/Low\"}]\n"
+            "}\n\n"
+            "\"pestel_analysis\": {\n"
+            "  \"political\": {\"score\": 1-5, \"factors\": [\"...\"]},\n"
+            "  \"economic\": {\"score\": 1-5, \"factors\": [\"...\"]},\n"
+            "  \"social\": {\"score\": 1-5, \"factors\": [\"...\"]},\n"
+            "  \"technological\": {\"score\": 1-5, \"factors\": [\"...\"]},\n"
+            "  \"environmental\": {\"score\": 1-5, \"factors\": [\"...\"]},\n"
+            "  \"legal\": {\"score\": 1-5, \"factors\": [\"...\"]}\n"
+            "}\n\n"
+            "\"porters_five_forces\": {\n"
+            "  \"competitive_rivalry\": {\"score\": 1-5, \"rationale\": \"...\"},\n"
+            "  \"supplier_power\": {\"score\": 1-5, \"rationale\": \"...\"},\n"
+            "  \"buyer_power\": {\"score\": 1-5, \"rationale\": \"...\"},\n"
+            "  \"threat_of_substitution\": {\"score\": 1-5, \"rationale\": \"...\"},\n"
+            "  \"threat_of_new_entry\": {\"score\": 1-5, \"rationale\": \"...\"}\n"
+            "}\n\n"
+            "\"market_attractiveness_score\": {\n"
+            "  \"market_size\": 1-5,\n"
+            "  \"growth_rate\": 1-5,\n"
+            "  \"profitability\": 1-5,\n"
+            "  \"competitive_intensity\": 1-5,\n"
+            "  \"regulatory_ease\": 1-5,\n"
+            "  \"overall\": 1-5\n"
+            "}\n\n"
+            "\"appendix\": {\n"
+            "  \"frameworks_applied\": [\"SWOT\", \"PESTEL\", \"Porter Five Forces\", ...],\n"
+            "  \"analyses_not_conducted\": [{\"name\": \"...\", \"reason\": \"...\"}],\n"
+            "  \"data_sources\": [\"...\"],\n"
+            "  \"key_limitations\": [\"...\"]\n"
+            "}\n\n"
+            "Use concrete data, numbers, and specifics from specialist outputs.\n\n"
             f"{overlay}"
         )
 
+        # Build user prompt with ALL specialist outputs (generic)
         user_parts = ["## VALIDATED SPECIALIST OUTPUTS\n"]
-        for label, data in [
-            ("Strategy Agent", specialist_outputs.strategy),
-            ("GTM Agent", specialist_outputs.gtm),
-            ("Risk Agent", specialist_outputs.risk),
-        ]:
-            if data:
+        for role, role_result in specialist_outputs.roles.items():
+            if role_result.success and role_result.raw_json:
                 user_parts.append(
-                    f"### {label}\n"
-                    f"{json.dumps(data, indent=2, default=str)[:3000]}\n"
+                    f"### {role.title()} Agent\n"
+                    f"{json.dumps(role_result.raw_json, indent=2, default=str)[:3000]}\n"
                 )
 
         user_parts.append(
@@ -638,21 +715,41 @@ class AgentOrchestrator(RetryMixin):
             )
             raw = json.loads(response.choices[0].message.content)
 
-            # Normalise: LLM often returns lists/dicts for fields that the
-            # Pydantic model defines as plain strings.
-            normalized = _normalize_report_fields(raw)
+            # Separate string fields from structured (dict/list) fields
+            schema_cls = _get_schema(analysis_type, "moderator") or MarketEntryReport
+            string_fields = set()
+            dict_fields = set()
+            for fname, finfo in schema_cls.model_fields.items():
+                annotation = finfo.annotation
+                if annotation is str or (hasattr(annotation, '__origin__') and annotation.__origin__ is str):
+                    string_fields.add(fname)
+                else:
+                    dict_fields.add(fname)
+
+            # Normalize only string fields; preserve dicts as-is
+            result_data = {}
+            for k, v in raw.items():
+                if k in dict_fields:
+                    result_data[k] = v  # keep structured data
+                elif k in string_fields:
+                    result_data[k] = normalize_to_strings({k: v}).get(k, "")
+                else:
+                    # Unknown field from LLM — try to keep
+                    result_data[k] = v
 
             try:
-                return MarketEntryReport(**normalized)
+                return schema_cls(**result_data)
             except Exception as ve:
-                logger.warning("MarketEntryReport validation after normalize: %s", ve)
-                # Last-resort fallback: pick only known fields
-                return MarketEntryReport(
-                    **{
-                        k: normalized.get(k, "")
-                        for k in MarketEntryReport.model_fields
-                    }
-                )
+                logger.warning("Moderator validation after normalize: %s", ve)
+                safe = {}
+                for k in schema_cls.model_fields:
+                    if k in result_data:
+                        safe[k] = result_data[k]
+                    elif k in string_fields:
+                        safe[k] = ""
+                    else:
+                        safe[k] = {}
+                return schema_cls(**safe)
         except Exception as exc:
             logger.error("Moderator failed: %s", exc)
             return MarketEntryReport(
@@ -662,7 +759,39 @@ class AgentOrchestrator(RetryMixin):
             )
 
     # ================================================================
-    # Report validation (kept for backward compat with analysis_service)
+    # JSON repair helper
+    # ================================================================
+
+    async def _repair_json(
+        self,
+        raw: Dict[str, Any],
+        error: str,
+        schema_cls: Type[BaseModel],
+    ) -> Optional[Dict[str, Any]]:
+        """Attempt one repair retry for a failed JSON output."""
+        required_keys = list(schema_cls.model_fields.keys())
+        repair_prompt = build_repair_prompt(error, required_keys, raw)
+        if not repair_prompt:
+            return None
+
+        try:
+            response = await self.call_llm_with_retry(
+                model=self.model,
+                messages=[
+                    {"role": "system", "content": "Fix the JSON output as instructed. Return ONLY valid JSON."},
+                    {"role": "user", "content": repair_prompt},
+                ],
+                response_format={"type": "json_object"},
+                temperature=0.0,
+                max_tokens=3000,
+            )
+            return json.loads(response.choices[0].message.content)
+        except Exception as exc:
+            logger.error("JSON repair failed: %s", exc)
+            return None
+
+    # ================================================================
+    # Report validation (backward compat)
     # ================================================================
 
     @staticmethod
@@ -675,7 +804,7 @@ class AgentOrchestrator(RetryMixin):
 
 
 # ====================================================================
-# Lazy singleton (same interface as before for analysis_service.py)
+# Lazy singleton
 # ====================================================================
 
 _orchestrator: Optional[AgentOrchestrator] = None
