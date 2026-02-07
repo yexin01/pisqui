@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, Brain, DollarSign, Target, TrendingUp, Users, Shield, CheckCircle, Globe } from 'lucide-react'
+import { ArrowRight, ChevronRight } from 'lucide-react'
 import ScrollReveal from '../components/ScrollReveal'
 import '../styles/Landing.css'
 import '../styles/ScrollReveal.css'
@@ -11,8 +11,8 @@ const Landing = () => {
       <nav className="landing-nav">
         <Link to="/" className="nav-logo">Pisqui</Link>
         <div className="nav-links">
-          <a href="#technology">Technology</a>
-          <a href="#agents">Agents</a>
+          <Link to="/how-it-works">How it works</Link>
+          <Link to="/comparison">Comparison</Link>
           <Link to="/dashboard" className="nav-cta">Get started</Link>
         </div>
       </nav>
@@ -43,156 +43,56 @@ const Landing = () => {
 
         <ScrollReveal animation="zoom-in" delay={100}>
           <h2 className="value-title">
-            10x faster.<br />
-            95% cheaper.<br />
+            Minutes, not months.<br />
+            99% cheaper.<br />
             Always consistent.
           </h2>
         </ScrollReveal>
 
         <ScrollReveal animation="fade-up" delay={300}>
           <p className="value-description">
-            Traditional consulting: $50,000. 6 weeks. Unpredictable.<br />
-            Pisqui: Minutes. Affordable. Guaranteed quality.
+            Traditional consulting: €50k–€150k+. 6–12 weeks. Opaque process.<br />
+            Pisqui: Under €50. Minutes. Full transparency.
           </p>
         </ScrollReveal>
 
         <div className="value-stats">
           <ScrollReveal animation="scale-up" delay={0}>
             <div className="stat-item">
-              <div className="stat-value">10x</div>
-              <div className="stat-label">Faster</div>
+              <div className="stat-value">7</div>
+              <div className="stat-label">Specialized agents</div>
             </div>
           </ScrollReveal>
           <ScrollReveal animation="scale-up" delay={100}>
             <div className="stat-item">
-              <div className="stat-value">95%</div>
+              <div className="stat-value">99%</div>
               <div className="stat-label">Less cost</div>
             </div>
           </ScrollReveal>
           <ScrollReveal animation="scale-up" delay={200}>
             <div className="stat-item">
-              <div className="stat-value">24/7</div>
-              <div className="stat-label">Available</div>
+              <div className="stat-value">Minutes</div>
+              <div className="stat-label">Not weeks</div>
             </div>
           </ScrollReveal>
           <ScrollReveal animation="scale-up" delay={300}>
             <div className="stat-item">
               <div className="stat-value">100%</div>
-              <div className="stat-label">Consistent</div>
+              <div className="stat-label">Traceable</div>
             </div>
           </ScrollReveal>
         </div>
-      </section>
 
-      {/* Technology Section */}
-      <section id="technology" className="tech-section">
-        <ScrollReveal animation="fade-up">
-          <div className="tech-label">Technology</div>
-        </ScrollReveal>
-
-        <ScrollReveal animation="zoom-in" delay={100}>
-          <h2 className="tech-title">
-            Seven specialized agents.<br />
-            One powerful system.
-          </h2>
-        </ScrollReveal>
-
-        <ScrollReveal animation="fade-up" delay={300}>
-          <p className="tech-description">
-            Each agent masters its domain.<br />
-            Together, they deliver consulting-grade insights.
-          </p>
+        <ScrollReveal animation="fade-up" delay={500}>
+          <div className="value-discover">
+            <Link to="/comparison" className="btn-discover">
+              See the full comparison
+              <ChevronRight size={18} strokeWidth={2} />
+            </Link>
+          </div>
         </ScrollReveal>
       </section>
 
-      {/* Agents Grid */}
-      <section id="agents" className="agents-section">
-        <div className="agents-grid">
-          <ScrollReveal animation="fade-up" delay={0}>
-            <div className="agent-card">
-              <div className="agent-icon">
-                <Users size={48} strokeWidth={1.5} />
-              </div>
-              <h3 className="agent-title">Moderator</h3>
-              <p className="agent-description">
-                Frames the business question.<br />Synthesizes all agent outputs.<br />Delivers a unified, decision-ready report.
-              </p>
-            </div>
-          </ScrollReveal>
-
-          <ScrollReveal animation="fade-up" delay={100}>
-            <div className="agent-card">
-              <div className="agent-icon">
-                <Target size={48} strokeWidth={1.5} />
-              </div>
-              <h3 className="agent-title">Strategy Consultant</h3>
-              <p className="agent-description">
-                Assesses market positioning.<br />Identifies growth levers.<br />Quantifies strategic trade-offs.
-              </p>
-            </div>
-          </ScrollReveal>
-
-          <ScrollReveal animation="fade-up" delay={200}>
-            <div className="agent-card">
-              <div className="agent-icon">
-                <DollarSign size={48} strokeWidth={1.5} />
-              </div>
-              <h3 className="agent-title">Finance Advisor</h3>
-              <p className="agent-description">
-                Builds financial models.<br />Evaluates ROI and payback.<br />Surfaces financial risks.
-              </p>
-            </div>
-          </ScrollReveal>
-
-          <ScrollReveal animation="fade-up" delay={300}>
-            <div className="agent-card">
-              <div className="agent-icon">
-                <TrendingUp size={48} strokeWidth={1.5} />
-              </div>
-              <h3 className="agent-title">GTM Specialist</h3>
-              <p className="agent-description">
-                Designs market entry strategies.<br />Develops growth plans.<br />Defines milestones and KPIs.
-              </p>
-            </div>
-          </ScrollReveal>
-
-          <ScrollReveal animation="fade-up" delay={400}>
-            <div className="agent-card">
-              <div className="agent-icon">
-                <Shield size={48} strokeWidth={1.5} />
-              </div>
-              <h3 className="agent-title">Risk Analyst</h3>
-              <p className="agent-description">
-                Identifies hidden risks.<br />Quantifies likelihood and impact.<br />Recommends mitigations.
-              </p>
-            </div>
-          </ScrollReveal>
-
-          <ScrollReveal animation="fade-up" delay={500}>
-            <div className="agent-card">
-              <div className="agent-icon">
-                <CheckCircle size={48} strokeWidth={1.5} />
-              </div>
-              <h3 className="agent-title">Reviewer</h3>
-              <p className="agent-description">
-                Validates all claims.<br />Ensures evidence-based recommendations.<br />Flags inconsistencies for correction.
-              </p>
-            </div>
-          </ScrollReveal>
-
-          <ScrollReveal animation="fade-up" delay={600}>
-            <div className="agent-card">
-              <div className="agent-icon">
-                <Globe size={48} strokeWidth={1.5} />
-              </div>
-              <h3 className="agent-title">Research Analyst</h3>
-              <p className="agent-description">
-                Fills data gaps with research.<br />Sources external benchmarks.<br />Supports agents with evidence.
-              </p>
-            </div>
-          </ScrollReveal>
-        </div>
-      </section>
 
       {/* Process Section */}
       <section className="process-section">
@@ -240,6 +140,15 @@ const Landing = () => {
             </div>
           </ScrollReveal>
         </div>
+
+        <ScrollReveal animation="fade-up" delay={500}>
+          <div className="process-discover">
+            <Link to="/how-it-works" className="btn-discover">
+              Discover the architecture
+              <ChevronRight size={18} strokeWidth={2} />
+            </Link>
+          </div>
+        </ScrollReveal>
       </section>
 
       {/* CTA Section */}

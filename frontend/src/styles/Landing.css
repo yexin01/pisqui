@@ -479,6 +479,40 @@
   margin: 0;
 }
 
+/* Discover buttons */
+.process-discover,
+.value-discover {
+  margin-top: 80px;
+  text-align: center;
+}
+
+.btn-discover {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 19px;
+  font-weight: 500;
+  color: #bf4800;
+  text-decoration: none;
+  padding: 14px 32px;
+  border: 1.5px solid rgba(191, 72, 0, 0.4);
+  border-radius: 980px;
+  background: rgba(191, 72, 0, 0.06);
+  transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.btn-discover:hover {
+  background: rgba(191, 72, 0, 0.15);
+  border-color: #bf4800;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(191, 72, 0, 0.2);
+  color: #ff6b35;
+}
+
+.btn-discover:active {
+  transform: translateY(0);
+}
+
 /* CTA Section */
 .cta-section {
   text-align: center;
