@@ -1,7 +1,9 @@
 import { Routes, Route, useLocation } from 'react-router-dom'
-import { Component } from 'react'
+import { Component, useEffect } from 'react'
 import Header from './components/Header'
 import Landing from './pages/Landing'
+import HowItWorks from './pages/HowItWorks'
+import Comparison from './pages/Comparison'
 import Dashboard from './pages/Dashboard'
 import AnalysisForm from './pages/AnalysisForm'
 import ReportView from './pages/ReportView'
@@ -64,18 +66,28 @@ function NotFound() {
   )
 }
 
+/** Scroll to top on route change */
+function ScrollToTop() {
+  const { pathname } = useLocation()
+  useEffect(() => { window.scrollTo(0, 0) }, [pathname])
+  return null
+}
+
 /**
  * PISQUI - Multi-Agent Strategic Decision Platform
  */
 function App() {
   const location = useLocation()
-  const isLandingPage = location.pathname === '/'
+  const isLandingPage = location.pathname === '/' || location.pathname === '/how-it-works' || location.pathname === '/comparison'
 
   return (
     <ErrorBoundary>
+      <ScrollToTop />
       {!isLandingPage && <Header />}
       <Routes>
         <Route path="/" element={<Landing />} />
+        <Route path="/how-it-works" element={<HowItWorks />} />
+        <Route path="/comparison" element={<Comparison />} />
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/analysis/:analysisType" element={<AnalysisForm />} />
         <Route path="/report/:analysisId" element={<ReportView />} />
