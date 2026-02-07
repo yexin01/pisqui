@@ -1,103 +1,174 @@
-# Product & Service Specifications — SolarEdge Italia
+# Product & Service Specifications — Kvalio B.V.
 
-## Integrated Rooftop Solar-Plus-Storage for C&I Buildings
+## Supplier Compliance and Audit Management Platform
 
 ---
 
-## 1. System Architecture
+## 1. Platform Architecture
 
-Our turnkey offering comprises four integrated components delivered as a single solution:
+Kvalio is a cloud-native, multi-tenant SaaS platform designed for mid-market manufacturers managing supplier compliance across quality, environmental, financial, and ESG dimensions.
 
-### 1.1 Solar Photovoltaic Array
+### 1.1 Core Platform Components
 
-- **Module technology**: Tier 1 monocrystalline PERC/TOPCon panels (currently sourcing from LONGi, Trina Solar, and JA Solar — selected per project based on availability and pricing)
-- **Module power**: 550–610 Wp per panel (bifacial where roof structure permits)
-- **System size range**: 500 kWp to 2 MWp
-- **Inverter platform**: String inverters (SMA Sunny Tripower X or Huawei SUN2000), selected based on project requirements and client preferences. We are hardware-agnostic — a key differentiator vs. vertically integrated competitors.
-- **Mounting system**: Ballasted flat-roof mounting (K2 Systems or Schletter) or pitched-roof clamps. Custom structural analysis performed for each project by our in-house engineering team.
-- **Design standard**: IEC 61215/61730 for modules, IEC 62109 for inverters, EN 50549-1 for grid connection.
+**Supplier Portal (External-facing)**:
+- Self-service supplier registration and onboarding
+- Document upload with automated classification (ISO certificates, insurance policies, financial statements, ESG questionnaires)
+- Supplier profile management (company info, contacts, certifications, compliance status)
+- Communication hub for compliance requests and follow-ups
+- Available in: Dutch, English (German in product roadmap H2 2026)
 
-### 1.2 Battery Energy Storage System (BESS)
+**Compliance Engine (Backend)**:
+- Rule-based compliance validation against configurable requirement sets
+- Document expiry tracking with automated renewal reminders (30/60/90 day alerts)
+- Multi-standard compliance mapping (a single supplier can be evaluated against ISO 9001, FSSC 22000, REACH, CSRD simultaneously)
+- Compliance gap identification and remediation workflow
 
-- **Chemistry**: Lithium iron phosphate (LiFePO4) — selected for safety, longevity, and thermal stability in commercial environments
-- **Storage capacity range**: 200 kWh to 2 MWh per installation
-- **Preferred suppliers**: BYD Battery-Box Premium (HVM/HVS series), Samsung SDI, or CATL (project-dependent)
-- **Cycle life**: ≥6,000 cycles at 80% depth of discharge (DoD), equating to ~15+ years of daily cycling
-- **Round-trip efficiency**: ≥95%
-- **Safety certifications**: UL 9540A fire safety, IEC 62619, UN 38.3 transport safety
-- **Integration**: DC-coupled preferred where possible (higher efficiency); AC-coupled available for retrofits
+**Risk Scoring Module**:
+- Composite risk score: weighted average of financial health (Creditsafe/Graydon data), compliance status, delivery performance, and ESG indicators
+- Financial health monitoring: automated quarterly credit score refresh
+- Configurable risk thresholds and alert rules per client
+- Risk trend analysis (12-month rolling risk trajectory per supplier)
 
-### 1.3 SolarMind™ Energy Management System
+**Audit Management Module (Add-on)**:
+- Audit planning: calendar-based scheduling with audit type templates (ISO 19011 aligned)
+- Audit execution: checklist-driven field audit tool (works offline on tablets)
+- Findings management: categorized findings (Critical / Major / Minor / Observation), corrective action assignment, deadline tracking, evidence upload
+- Audit reporting: automated audit summary generation, trend analysis across audit cycles
 
-Our proprietary AI-based platform is the core differentiator. SolarMind™ is a software-hardware system consisting of:
+**Reporting & Analytics Dashboard**:
+- CSRD Scope 3 supply chain disclosure reports (aligned with ESRS standards)
+- CSDDD due diligence documentation templates
+- ISO management review reports (supplier compliance summary for ISO audits)
+- Custom report builder for internal governance needs
+- Export: PDF, Excel, API
 
-**Edge Controller** (on-premises):
-- Industrial-grade Linux-based controller (Siemens IOT2050 or equivalent)
-- Real-time data acquisition from inverters, battery BMS, meters, and building loads via Modbus TCP/Sunspec
-- Local optimization engine running every 15 seconds
-- Operates autonomously if cloud connection is lost
+### 1.2 Technology Infrastructure
 
-**Cloud Platform** (Microsoft Azure, Europe region):
-- Multi-tenant SaaS architecture
-- Historical data storage and analytics
-- Machine learning models for:
-  - Solar generation forecasting (24h/72h ahead, using weather APIs and historical patterns)
-  - Load forecasting (building consumption patterns, calendar awareness, occupancy)
-  - Electricity price forecasting (day-ahead and intraday market)
-  - Battery degradation modeling (optimize cycle depth to maximize battery lifetime)
+| Component        | Technology                          |
+|------------------|-------------------------------------|
+| **Backend**      | Python 3.11, Django 4.2, Celery     |
+| **Database**     | PostgreSQL 15 (AWS RDS)             |
+| **Frontend**     | React 18, TypeScript, Material UI   |
+| **Hosting**      | AWS eu-west-1 (Ireland)             |
+| **File Storage** | AWS S3 (encrypted at rest, AES-256) |
+| **Search**       | Elasticsearch 8.x                   |
+| **Document AI**  | AWS Textract + custom OCR pipeline  |
+| **Authentication** | Auth0 (SSO support: SAML 2.0, OIDC) |
+| **API**          | REST, OpenAPI 3.0 documented        |
+| **Monitoring**   | Datadog (APM, logs, infrastructure) |
 
-**Optimization Algorithms**:
-- **Primary objective**: Minimize total energy cost for the building owner
-- **Secondary objectives** (configurable): Maximize self-sufficiency, minimize carbon emissions, maximize grid service revenue
-- **Decision variables**: Battery charge/discharge rate, grid export/import, EV charger scheduling (if applicable)
-- **Constraint handling**: Grid connection limits, battery SoC bounds, contractual obligations (O&M guarantees)
+### 1.3 Integrations
 
-**Dashboard & Reporting**:
-- Real-time energy flow visualization (solar → battery → building → grid)
-- Daily/weekly/monthly savings reports
-- Carbon offset tracking (aligned with GHG Protocol Scope 2)
-- Anomaly detection and proactive maintenance alerts
-- Multi-site portfolio view for clients with multiple installations
+**Currently Available** (Production):
+| Integration        | Type      | Coverage              |
+|--------------------|----------|-----------------------|
+| SAP Business One   | ERP      | Supplier master, POs  |
+| Exact Online       | ERP      | Supplier master, POs, invoices |
+| MS Dynamics 365 BC | ERP      | Supplier master, POs  |
+| Creditsafe         | Financial | Credit scores, company data (30+ countries incl. Sweden) |
+| Graydon            | Financial | Credit scores, company data (NL, BE, UK only) |
 
-### 1.4 Engineering, Procurement & Construction (EPC)
+**Not Available** (No Integration):
+| System             | Type      | Relevance to Sweden   |
+|--------------------|----------|-----------------------|
+| IFS Applications   | ERP      | ~25% of Swedish mid-market |
+| Visma Business     | ERP      | ~20% of Swedish mid-market |
+| Fortnox            | ERP/Accounting | ~10% of Swedish SMBs |
+| Monitor ERP        | ERP      | ~5% of Swedish mid-market |
+| Bisnode/Dun & Bradstreet | Financial | Nordic financial data standard |
 
-Our EPC delivery includes:
+---
 
-1. **Feasibility study** (2–3 weeks): Roof structural assessment, shading analysis (PVsyst simulation), grid connection assessment, financial modeling (IRR, payback, NPV), preliminary system design.
-2. **Detailed engineering** (3–4 weeks): Full electrical design, structural engineering, fire safety assessment, grid connection application (Netzbetreiber), building permit application (if required).
-3. **Procurement** (4–6 weeks): Component sourcing, logistics, customs clearance (for Italian components), insurance arrangement.
-4. **Installation** (3–6 weeks depending on system size): Mechanical mounting, electrical wiring, inverter/battery installation, commissioning, grid connection.
-5. **Handover & monitoring**: System commissioning, performance testing, SolarMind™ activation, O&M contract initiation.
+## 2. Security & Compliance
 
-**Total project timeline**: 12–20 weeks from contract signing to grid connection.
+| Certification / Standard | Status           |
+|--------------------------|------------------|
+| SOC 2 Type I             | Certified (2024) |
+| SOC 2 Type II            | In progress (expected Q2 2026) |
+| ISO 27001                | Gap analysis complete; certification planned H2 2026 |
+| GDPR                     | Compliant; DPA templates available |
+| Data hosting location    | AWS eu-west-1 (Dublin, Ireland) |
+| Encryption in transit    | TLS 1.3          |
+| Encryption at rest       | AES-256          |
+| Penetration testing      | Annual; last completed September 2025 (no critical findings) |
+| Uptime SLA               | 99.5% (measured monthly) |
 
-## 2. Performance Guarantees
+---
 
-We offer industry-leading performance guarantees backed by our O&M contract:
+## 3. Adaptations Required for Swedish Market
 
-| Guarantee                        | Level           | Duration    |
-|----------------------------------|-----------------|-------------|
-| **System availability**          | ≥97.0%          | 15 years    |
-| **Performance ratio (PR)**       | ≥85%            | 15 years    |
-| **Battery capacity retention**   | ≥70% of nominal | 10 years    |
-| **SolarMind™ uptime**            | ≥99.5%          | Contract duration |
-| **Response time (critical)**     | ≤4 hours        | 15 years    |
-| **Response time (non-critical)** | ≤48 hours       | 15 years    |
+Based on preliminary assessment, the following product and technical adaptations would be needed for Sweden:
 
-If we fail to meet availability or PR guarantees, we pay liquidated damages equal to the estimated lost energy revenue. This gives building owners confidence in the system's bankability.
+### 3.1 Critical (Must-Have for Market Entry)
 
-## 3. Adaptations Required for German Market
+1. **IFS ERP Integration**: IFS is used by approximately 25% of Swedish mid-market manufacturers. Without IFS integration, Kvalio cannot demonstrate value to this segment. Estimated development effort: 8-12 weeks (2 engineers). Cost estimate: €80K-€120K.
 
-Based on our preliminary assessment, the following technical adaptations are needed:
+2. **Visma ERP Integration**: Visma products are used by approximately 20% of Swedish mid-market. Similar effort to IFS. Cost estimate: €60K-€90K.
 
-1. **Grid code compliance**: German grid connection standards (VDE-AR-N 4105 for <135 kW, VDE-AR-N 4110 for >135 kW) differ from Italian standards (CEI 0-21). Our inverter configurations need recertification or we need to use pre-certified settings from SMA/Huawei for the German market.
+3. **Swedish Krona (SEK) Support**: Pricing, invoicing, and financial data display must support SEK. Currently EUR-only in billing and reporting. Estimated effort: 2-3 weeks. Cost: €15K-€20K.
 
-2. **Niederspannungsanschlussverordnung (NAV)**: Connection to the low-voltage grid in Germany requires compliance with NAV regulations. For systems >500 kW, a Mittelspannung (medium-voltage) connection may be required, involving a transformer station.
+4. **Bisnode/Dun & Bradstreet Integration**: Graydon does not cover Sweden. Bisnode (part of D&B) is the standard Nordic financial data provider. Integration needed for risk scoring module to function. Estimated effort: 3-4 weeks. Cost: €20K-€30K.
 
-3. **Smart meter integration**: German smart meter rollout (iMSys) is mandatory for systems >7 kW. SolarMind™ needs to integrate with the Messstellenbetreiber (metering point operator) infrastructure.
+### 3.2 Important (Needed Within 6 Months of Entry)
 
-4. **Language localization**: SolarMind™ dashboard, reports, and alerts must be available in German. Currently only available in Italian and English.
+5. **Swedish Language Support (Supplier Portal)**: While procurement teams at Swedish manufacturers typically operate in English internally, the supplier-facing portal should support Swedish for smaller Swedish suppliers who may not be English-proficient. Estimated effort: 4-6 weeks (translation + UI adaptation). Cost: €25K-€35K.
 
-5. **Data residency**: German clients may require data to be stored on EU-based servers (already the case with our Azure West Europe deployment, but may need specific German region for some clients).
+6. **Swedish Regulatory Templates**: Pre-configured compliance requirement templates for Swedish-specific regulations (Miljöbalken environmental compliance, Arbetsmiljöverket workplace safety for supplier facilities, Livsmedelsverket food safety requirements). Estimated effort: 3-4 weeks (requires Swedish regulatory expertise). Cost: €20K-€30K.
 
-6. **Labor certification**: Installation work in Germany requires Handwerkerqualifikation. We need either certified local employees or partnered Meisterbetriebe.
+7. **Fortnox and Monitor ERP Integrations**: Cover the remaining ~15% of the Swedish mid-market. Lower priority than IFS and Visma. Estimated effort: 6-8 weeks total. Cost: €40K-€60K.
+
+### 3.3 Nice-to-Have (12+ Month Horizon)
+
+8. **Swedish BankID Authentication**: Some Swedish companies prefer BankID for identity verification. Low priority for initial entry.
+
+9. **Collective Bargaining Agreement (CBA) Compliance Tracking**: Swedish supply chain compliance includes labor standards governed by CBAs between unions (IF Metall, Unionen) and employer organizations (Teknikföretagen). This is a unique Swedish requirement not present in the Dutch product. Building a CBA compliance module would be a differentiation opportunity but requires deep local expertise.
+
+### 3.4 Total Estimated Adaptation Cost
+
+| Priority     | Items | Estimated Cost Range |
+|--------------|-------|---------------------|
+| Critical     | 4     | €175K-€260K         |
+| Important    | 3     | €85K-€125K          |
+| Nice-to-Have | 2     | €30K-€50K           |
+| **Total**    | **9** | **€290K-€435K**     |
+
+**Key concern**: The critical adaptations alone (€175K-€260K) represent 50-74% of the total €350K Sweden entry budget. This leaves very limited budget for sales, marketing, travel, and operational costs.
+
+---
+
+## 4. Implementation Model
+
+### Standard Onboarding Process (Netherlands)
+
+| Phase                    | Duration    | Activities                                   |
+|--------------------------|-------------|----------------------------------------------|
+| **Kickoff & Configuration** | 2 weeks  | Requirements gathering, compliance rule setup, ERP connection |
+| **Supplier Data Migration**  | 2-3 weeks | Import existing supplier data, map to Kvalio structure |
+| **Supplier Portal Launch**   | 1-2 weeks | Invite suppliers to portal, document upload campaign |
+| **Training**                 | 1 week    | Procurement team training, admin training    |
+| **Go-Live & Stabilization**  | 2-4 weeks | Monitoring, issue resolution, optimization   |
+| **Total**                    | **8-12 weeks** |                                          |
+
+### Swedish Market Considerations
+
+- Onboarding would need to be conducted remotely (no local team) or with travel from Rotterdam
+- ERP integration for IFS/Visma would need to be developed and tested before first Swedish client can be fully onboarded
+- Supplier portal in English only (initially) may create friction for Swedish suppliers
+- Customer success support across CET+1 timezone (minor issue; Sweden is CET)
+
+---
+
+## 5. Product Roadmap (2026)
+
+| Quarter | Feature                                      | Priority   | Relevance to Sweden |
+|---------|----------------------------------------------|------------|---------------------|
+| Q1 2026 | SOC 2 Type II completion                     | High       | Moderate            |
+| Q1 2026 | CSDDD due diligence workflow module          | High       | High                |
+| Q2 2026 | German language support                      | High       | Low                 |
+| Q2 2026 | SAP S/4HANA integration                      | High       | Moderate            |
+| Q3 2026 | Enhanced CSRD Scope 3 reporting              | High       | High                |
+| Q3 2026 | AI-powered document classification (ML upgrade) | Medium  | Moderate            |
+| Q4 2026 | Supplier self-assessment automation          | Medium     | Moderate            |
+| Q4 2026 | Multi-site portfolio management              | Medium     | Low                 |
+
+**Observation**: The 2026 roadmap is primarily oriented toward Dutch market deepening and German expansion preparation. Swedish-specific features (IFS/Visma integration, Swedish language, SEK support, Bisnode integration) are not on the current roadmap and would need to be prioritized at the expense of other planned features.

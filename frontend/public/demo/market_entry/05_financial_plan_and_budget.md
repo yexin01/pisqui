@@ -1,143 +1,220 @@
-# Market Entry Financial Plan — Germany
+# Market Entry Financial Plan — Sweden
 
 ## Confidential — Internal Use Only
-## Prepared by: Luca Ferrari, CFO
+## Prepared by: Pieter van den Berg, CEO
 ## Date: January 2026
 
 ---
 
 ## 1. Budget Allocation
 
-Total allocated budget for Germany market entry: **€1,800,000** from internal cash flow.
+Total allocated budget for Sweden market entry: **€350,000** from existing cash reserves.
 
-Additionally, a **€1,000,000 revolving credit facility** from Intesa Sanpaolo is available as a contingency, with drawdown conditioned on positive traction within the first 6 months.
+No additional funding sources are available. The company's remaining runway (14 months at €180K/month burn) must not be jeopardized by the Sweden expansion. The €350K allocation was approved by the board as a "bounded experiment" — if it does not produce measurable traction within 9 months, the initiative will be paused.
 
 ### Budget Breakdown by Category
 
 | Category                         | Budget (€) | % of Total | Timing           |
 |----------------------------------|------------|------------|-------------------|
-| **Legal & Regulatory Setup**     | 120,000    | 6.7%       | Months 1–3        |
-| **Market Development & Sales**   | 340,000    | 18.9%      | Months 1–12       |
-| **Personnel (Local Hires)**      | 520,000    | 28.9%      | Months 3–18       |
-| **Pilot Projects (3 sites)**     | 480,000    | 26.7%      | Months 4–9        |
-| **Technology Adaptation**        | 140,000    | 7.8%       | Months 1–6        |
-| **Operations & Office**          | 120,000    | 6.7%       | Months 6–18       |
-| **Contingency Reserve**          | 80,000     | 4.4%       | As needed         |
-| **Total**                        | **1,800,000** | **100%** |                   |
+| **Product Adaptation**           | 140,000    | 40.0%      | Months 1-4        |
+| **Sales & Market Development**   | 95,000     | 27.1%      | Months 2-12       |
+| **Travel & Presence**            | 40,000     | 11.4%      | Months 1-12       |
+| **Legal & Corporate Setup**      | 30,000     | 8.6%       | Months 1-3        |
+| **Marketing & Content**          | 25,000     | 7.1%       | Months 3-12       |
+| **Contingency**                  | 20,000     | 5.7%       | As needed         |
+| **Total**                        | **350,000**| **100%**   |                   |
+
+---
 
 ## 2. Detailed Budget Items
 
-### 2.1 Legal & Regulatory Setup (€120K)
+### 2.1 Product Adaptation (€140K)
 
-- GmbH incorporation and Handelsregister registration: €15K
-- Tax advisor setup (Steuerberater), VAT registration: €8K
-- Regulatory compliance consultant (grid codes, certifications): €35K
-- Employment law counsel (Arbeitsrecht): €12K
-- Insurance setup (professional liability, product liability): €25K
-- Bundesnetzagentur registration and EEG compliance: €10K
-- IP protection (SolarMind™ trademark registration, DPMA): €8K
-- Miscellaneous legal: €7K
+This covers the critical technical work needed before we can sell effectively in Sweden:
 
-### 2.2 Market Development & Sales (€340K)
+- IFS ERP integration (development + testing): €90K
+- Bisnode/Dun & Bradstreet integration for Swedish financial data: €25K
+- SEK currency support (billing, reporting, dashboards): €15K
+- Swedish regulatory compliance templates: €10K
 
-- Industry events: Intersolar Europe (Munich, June), The smarter E Europe, regional Handwerkskammer events: €45K
-- Marketing collateral (German-language website, case studies, whitepapers): €35K
-- CRM and lead generation tools: €15K
-- Travel expenses (Italy–Germany, estimated 30 trips in Year 1): €40K
-- Business development manager salary+costs (1 person, 12 months): €95K
-- Channel partner development (BayWa r.e., IBC Solar): €40K
-- Anchor customer project management (LogiTrans relationship): €30K
-- German PR and media relations agency retainer (12 months): €25K
-- Digital marketing (LinkedIn, Google Ads — German market): €15K
+**Note**: We have chosen to prioritize IFS integration over Visma integration due to budget constraints. IFS represents the largest single ERP segment in our target market. Visma integration is deferred to Phase 2 (post-Series A funding). This means approximately 20% of the Swedish mid-market will not have ERP integration available at launch.
 
-### 2.3 Personnel — Local Hires (€520K, months 3–18)
+**Note 2**: Swedish language localization is deferred to Phase 2. We will launch with English-only UI and supplier portal. The rationale is that Swedish business professionals are English-proficient.
 
-| Role                          | Monthly Cost | Start Month | 15-month cost |
-|-------------------------------|-------------|-------------|---------------|
-| Country Manager (Germany)     | €10,500     | Month 3     | €157,500      |
-| Senior Project Engineer       | €8,200      | Month 4     | €114,800      |
-| Installation Team Lead        | €6,800      | Month 6     | €81,600       |
-| Administrative/Back-office    | €4,500      | Month 6     | €54,000       |
-| Junior Sales Engineer         | €5,800      | Month 6     | €69,600       |
-| **Total monthly (full team)** | **€35,800** |             | **€477,500**  |
-| Recruitment fees (15% for senior roles)      |             | €42,500       |
-| **Total Personnel**           |             |             | **€520,000**  |
+### 2.2 Sales & Market Development (€95K)
 
-**Recruitment strategy**: Use Michael Page Germany (renewable energy desk) for the Country Manager and Senior Project Engineer roles. For Installation Team Lead, leverage Handwerkskammer job boards and direct outreach to certified Elektrotechnik-Meister professionals.
+- VP Sales dedicated time allocation (30% of Willem de Groot's time for 12 months, loaded cost): €36K
+- Sales tools (LinkedIn Sales Navigator premium, Swedish company database, CRM customization): €8K
+- Conference attendance: Elmia Subcontractor (Jönköping, Nov 2026), Teknikföretagen events, SILF procurement conference: €18K
+- SDR contractor (part-time, 6 months, Swedish-speaking freelancer for outbound prospecting): €24K
+- Sales collateral (Swedish market case study, whitepapers, product demo environment): €9K
 
-### 2.4 Pilot Projects — 3 Sites (€480K)
+### 2.3 Travel & Presence (€40K)
 
-These are the three initial installations at LogiTrans German warehouse facilities. Budget is for working capital (component procurement, subcontractor labor) net of customer payments.
+- 12-15 prospect visits / partner meetings (Rotterdam-Stockholm/Gothenburg flights, 2-night stays): €30K
+- Co-working day passes (Stockholm) for meeting space: €3K
+- Team travel for conferences: €7K
 
-| Site            | System Size | Storage  | Project Value | Our Working Capital Need |
-|-----------------|------------|----------|---------------|--------------------------|
-| Hamburg depot   | 650 kW     | 300 kWh  | €510K         | €180K (35%)              |
-| Munich logistics| 850 kW     | 450 kWh  | €680K         | €170K (25%)              |
-| NRW warehouse   | 720 kW     | 350 kWh  | €565K         | €130K (23%)              |
-| **Total**       |            |          | **€1,755K**   | **€480K**                |
+### 2.4 Legal & Corporate Setup (€30K)
 
-**Payment terms assumption**: 30% advance, 40% at mechanical completion, 30% at commissioning. Working capital need is the gap between our procurement costs and customer advance payments.
+- Swedish Aktiebolag (AB) or branch office registration: €8K (decision pending — see regulatory memo)
+- Swedish tax registration (Skatteverket), VAT registration, F-skatt: €5K
+- Employment law consultation (for future local hire): €4K
+- Swedish DPA / data processing agreements template: €3K
+- Contract template localization (Swedish law terms): €6K
+- Insurance (professional liability, product liability — Swedish coverage): €4K
 
-### 2.5 Technology Adaptation (€140K)
+### 2.5 Marketing & Content (€25K)
 
-- SolarMind™ German localization (UI, reports, documentation): €35K
-- Grid code compliance engineering (VDE-AR-N 4110): €30K
-- Smart meter (iMSys) integration module: €25K
-- Azure Germany West Central region deployment: €15K
-- German Mieterstrom billing module: €20K
-- Testing and certification (TÜV Rheinland): €15K
+- Swedish market landing page (kvalio.com/se): €5K
+- LinkedIn advertising (Swedish manufacturing procurement audience): €8K
+- Content creation (2 whitepapers: "CSRD Supply Chain Compliance for Swedish Manufacturers" and "Supplier Risk Management in Nordic Manufacturing"): €7K
+- PR outreach to Swedish trade publications (Ny Teknik, Inköp & Logistik): €5K
 
-### 2.6 Operations & Office (€120K, months 6–18)
-
-- Office lease: co-working space initially (Munich, Werksviertel-Mitte district): €2,500/month × 12 = €30K
-- IT infrastructure, laptops, phones: €20K
-- Company vehicles (2 × VW ID.4 leasing): €1,200/month × 2 × 12 = €28,800 ≈ €30K
-- Tools and test equipment: €15K
-- D&O insurance, office insurance: €10K
-- Miscellaneous operational: €15K
+---
 
 ## 3. Revenue Projections
 
-| Period     | Projects | Avg. Value | Revenue   | Cumulative  |
-|------------|----------|------------|-----------|-------------|
-| Months 4–9 (pilot)  | 3  | €585K  | €1,755K   | €1,755K     |
-| Months 10–12 | 3    | €500K      | €1,500K   | €3,255K     |
-| Months 13–18 | 9    | €520K      | €4,680K   | €7,935K     |
+### Assumptions
 
-**Break-even**: We expect to reach monthly break-even (German operations only) by month 14, when we have a steady pipeline of 2+ projects per month.
+- **Average ACV (Sweden)**: €13,400 (based on market research; 45 suppliers avg at current per-supplier pricing)
+- **Sales cycle**: 6-9 months (per market research on Swedish buying behavior)
+- **Win rate**: 15% (conservative; no local references, competing against established alternatives)
+- **Leads required per client**: ~7 qualified opportunities to close 1 deal (1/15% = 6.7)
+- **Lead generation capacity**: VP Sales at 30% allocation + part-time SDR = estimated 4-6 qualified leads per month starting month 4
+- **Time to first deal**: 8-12 months from market entry start
 
-## 4. P&L Projection (18-month Entry Period)
+### Revenue Forecast
 
-| Line Item                    | Amount (€K)  |
-|------------------------------|-------------|
-| **Revenue**                  | 7,935       |
-| COGS (components, labor)     | (5,555)     |
-| **Gross Profit**             | 2,380       |
-| Gross Margin                 | 30%         |
-| Personnel                    | (520)       |
-| Market development           | (340)       |
-| Legal & regulatory           | (120)       |
-| Technology adaptation        | (140)       |
-| Operations & office          | (120)       |
-| **Total OpEx**               | (1,240)     |
-| **EBIT**                     | 1,140       |
-| **EBIT Margin**              | 14.4%       |
+| Period         | New Clients | Cumulative Clients | New ARR (€K) | Cumulative ARR (€K) |
+|----------------|-------------|--------------------|---------------|----------------------|
+| Months 1-6     | 0           | 0                  | 0             | 0                    |
+| Months 7-9     | 1           | 1                  | 13.4          | 13.4                 |
+| Months 10-12   | 2           | 3                  | 26.8          | 40.2                 |
+| Months 13-18   | 5           | 8                  | 67.0          | 107.2                |
 
-**Conclusion**: The Germany entry is projected to be accretive from a P&L perspective within the 18-month entry period, though cash flow will be negative in months 1–9 before pilot project revenues begin flowing.
+**Year 1 expected ARR from Sweden: €40K** (3 clients by month 12)
+**18-month expected ARR from Sweden: €107K** (8 clients by month 18)
 
-## 5. Risk-Adjusted Scenarios
+---
 
-### Scenario A: Base Case (above)
-- 15 projects in 18 months, €7.9M revenue, 14.4% EBIT margin.
+## 4. Unit Economics Analysis
 
-### Scenario B: Conservative (-30% projects)
-- 10 projects, €5.2M revenue, 7.8% EBIT margin. Still profitable but tight.
-- Contingency: delay office lease, keep team lean, draw on credit facility.
+### Customer Acquisition Cost (CAC)
 
-### Scenario C: Downside (-50% projects, +3-month delay)
-- 7 projects, €3.5M revenue, -2.1% EBIT margin (small loss of ~€74K).
-- Action required: Re-evaluate at month 9. Consider pivoting to subcontractor model.
+| Component                        | Annual Cost (€) | Notes                                   |
+|----------------------------------|----------------|-----------------------------------------|
+| VP Sales allocated time          | 36,000         | 30% of loaded cost                      |
+| SDR contractor                   | 24,000         | 6 months at €4K/month                   |
+| Travel (sales-related)           | 25,000         | ~10 prospect visits                     |
+| Marketing & content              | 25,000         | Allocated to Sweden                     |
+| Conference attendance            | 18,000         | 3 events                                |
+| **Total sales & marketing spend**| **128,000**    |                                         |
+| **Clients acquired (Year 1)**    | **3**          |                                         |
+| **CAC per client**               | **€42,700**    |                                         |
 
-### Scenario D: Upside (+30% projects)
-- 20 projects, €10.4M revenue, 18.5% EBIT margin.
-- Trigger: Accelerate local hiring, consider permanent Munich or Hamburg office.
+### CAC Payback Analysis
+
+| Metric                           | Netherlands    | Sweden (projected) |
+|----------------------------------|---------------|-------------------|
+| Average ACV                      | €18,200       | €13,400           |
+| Gross margin                     | 78%           | 78%               |
+| Gross profit per client/year     | €14,200       | €10,450           |
+| CAC                              | €8,500        | €42,700           |
+| **CAC Payback (months)**         | **7.2 months**| **49 months**     |
+| Target CAC Payback (SaaS benchmark) | <18 months | <18 months        |
+
+**Critical finding**: The projected CAC payback for Sweden is 49 months — nearly 3x the typical SaaS benchmark of 18 months, and almost 7x the current Dutch CAC payback. This is driven by:
+
+1. High CAC: remote selling, conferences, travel, and part-time SDR in a market with long sales cycles and no references
+2. Low ACV: per-supplier pricing model with Swedish companies monitoring fewer suppliers
+
+Even if the ACV is raised to €18K (matching NL average) through pricing adjustments, the CAC payback would still be approximately 35 months — well above the healthy range.
+
+### LTV:CAC Ratio
+
+| Metric                           | Netherlands    | Sweden (projected) |
+|----------------------------------|---------------|-------------------|
+| Average customer lifetime        | 4.6 years (based on 1.8% monthly churn) | 4.0 years (assumed, conservative) |
+| LTV (gross profit)               | €65,300       | €41,800           |
+| CAC                              | €8,500        | €42,700           |
+| **LTV:CAC ratio**                | **7.7x**      | **1.0x**          |
+
+An LTV:CAC ratio of 1.0x means the company barely recovers its acquisition costs over the full customer lifetime. The SaaS benchmark for healthy unit economics is >3.0x.
+
+---
+
+## 5. P&L Impact on Company
+
+### Scenario A: Base Case (3 Swedish clients by Month 12)
+
+| Line Item (Year 1)                    | Amount (€K)  |
+|---------------------------------------|-------------|
+| Swedish ARR generated                 | 40          |
+| Recognized revenue (partial year)     | ~15         |
+| Total Sweden spend                    | (350)       |
+| **Net contribution (Year 1)**         | **(335)**   |
+| Impact on monthly burn                | +€29K/month avg |
+| **Revised runway**                    | **~11.5 months** (from 14 months) |
+
+### Scenario B: Optimistic (5 Swedish clients by Month 12)
+
+| Line Item (Year 1)                    | Amount (€K)  |
+|---------------------------------------|-------------|
+| Swedish ARR generated                 | 67          |
+| Recognized revenue (partial year)     | ~25         |
+| Total Sweden spend                    | (350)       |
+| **Net contribution (Year 1)**         | **(325)**   |
+
+### Scenario C: Downside (1 Swedish client or zero by Month 12)
+
+| Line Item (Year 1)                    | Amount (€K)  |
+|---------------------------------------|-------------|
+| Swedish ARR generated                 | 0-13        |
+| Recognized revenue (partial year)     | 0-5         |
+| Total Sweden spend                    | (350)       |
+| **Net contribution (Year 1)**         | **(345-350)**|
+| **Revised runway**                    | **~11 months** |
+
+**Risk assessment**: In all scenarios, the Sweden expansion reduces company runway by 2.5-3 months. If the Series A raise (targeted Q4 2026) is delayed or fails, the reduced runway creates existential risk. The €350K Sweden budget represents approximately 2 months of total company burn rate.
+
+---
+
+## 6. Break-Even Analysis
+
+### When does Sweden break even (operating contribution)?
+
+Assuming ongoing annual costs of €80K for Swedish market operations post-Year 1 (SDR, travel, conferences, maintenance), Sweden reaches operating break-even when:
+
+- Annual gross profit from Swedish clients > €80K
+- Required ARR: €80K / 78% margin = ~€103K
+- Required clients: €103K / €13.4K ACV = ~8 clients
+
+At the projected client acquisition rate (5 clients per half-year once established), this is achievable by month 18-20 from entry.
+
+**However**, this does not account for the initial €350K sunk investment. Including the sunk cost recovery:
+
+- Total investment to recover: €350K + ongoing costs
+- Cumulative breakeven: approximately 36-42 months from market entry
+- This exceeds the typical VC patience horizon for market experiments
+
+---
+
+## 7. Comparison: Sweden vs. Alternative Markets
+
+The CEO and board considered three markets. A brief financial comparison:
+
+| Metric                    | Sweden        | Germany        | Belgium        |
+|---------------------------|---------------|----------------|----------------|
+| Target segment size       | ~1,400 companies | ~4,200 companies | ~900 companies |
+| ERP integration needed    | IFS, Visma (new) | SAP, Exact (existing) | Exact (existing) |
+| Product adaptation cost   | €140K-€260K   | €40K-€60K     | €15K-€25K     |
+| Language requirement      | Minimal (English OK) | German required | Dutch OK       |
+| Sales cycle (est.)        | 6-9 months    | 4-6 months     | 2-4 months     |
+| CEO network in market     | None          | Weak (via Unilever Hamburg) | Moderate (via NEVI Benelux) |
+| Projected ACV             | €13,400       | €17,500        | €17,000        |
+| Existing ERP integration coverage | 36%  | 45%            | 72%            |
+| Currency risk             | Yes (SEK)     | No (EUR)       | No (EUR)       |
+| Local competitors (direct)| Kodiak Hub, Worldfavor | Limited | Limited |
+
+**Observation**: On a purely financial basis, Belgium offers the lowest-risk, lowest-cost entry path with the fastest time-to-revenue. Germany offers the largest market with moderate adaptation needs. Sweden requires the most product investment, faces the strongest local competition, and yields the lowest projected ACVs.

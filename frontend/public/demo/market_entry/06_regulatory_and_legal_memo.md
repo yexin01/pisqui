@@ -1,6 +1,6 @@
-# Regulatory & Legal Memorandum — German Market Entry
+# Regulatory & Legal Memorandum — Swedish Market Entry
 
-## Prepared by: Studio Legale Bortolotti & Partners (Milan) in cooperation with Rechtsanwaltskanzlei Schneider (Munich)
+## Prepared by: Van Doorne N.V. (Amsterdam) in consultation with Setterwalls Advokatbyrå (Stockholm)
 ## Date: December 2025
 ## Classification: Confidential — Attorney-Client Privilege
 
@@ -8,123 +8,158 @@
 
 ## 1. Corporate Structure
 
-### Recommended Entity
+### Recommended Entity Options
 
-We recommend establishing a **GmbH** (Gesellschaft mit beschränkter Haftung) as the German subsidiary. This is the standard corporate form for foreign companies entering Germany and offers:
+Two viable options for establishing a Swedish legal presence:
 
-- Limited liability protection for the Italian parent company
-- Credibility with German customers and partners (GmbH is well-understood)
-- Flexibility in profit repatriation to Italy
-- Minimum share capital requirement: €25,000 (of which €12,500 must be paid in at incorporation)
+#### Option A: Swedish Branch Office (Filial)
 
-**Estimated incorporation timeline**: 4–6 weeks from submission to Handelsregister, provided all documents (notarized articles of association, managing director appointment, bank confirmation of capital deposit) are prepared in advance.
+A filial is a registered branch of the Dutch parent company (Kvalio B.V.) operating in Sweden. It is not a separate legal entity.
 
-### Tax Structure
+| Aspect                    | Detail                                     |
+|---------------------------|--------------------------------------------|
+| **Registration**          | Bolagsverket (Swedish Companies Registration Office) |
+| **Separate legal entity** | No (branch of Kvalio B.V.)                |
+| **Liability**             | Parent company has unlimited liability     |
+| **Swedish tax resident**  | Yes, for Swedish-source income             |
+| **Required capital**      | None                                       |
+| **Timeline to register**  | 2-4 weeks                                  |
+| **Estimated cost**        | €3K-€5K                                   |
+| **Annual compliance**     | Swedish annual report, tax return          |
 
-- **Corporate tax (Körperschaftsteuer)**: 15% + 5.5% Solidaritätszuschlag = 15.825%
-- **Trade tax (Gewerbesteuer)**: Varies by municipality. Munich: ~3.5% × 490% Hebesatz = effective ~17.15%. Total combined rate: ~33%
-- **VAT (Umsatzsteuer)**: 19% standard rate. Solar installation services are subject to the reverse-charge mechanism for B2B transactions.
-- **Transfer pricing**: Intercompany transactions between the Italian parent and German GmbH (e.g., SolarMind™ licensing, management fees, procurement services) must comply with the arm's-length principle under §1 AStG. Documentation requirements are strict.
+#### Option B: Swedish Subsidiary (Aktiebolag — AB)
 
-### Employment Law Considerations
+An AB is an independent Swedish limited liability company, wholly owned by Kvalio B.V.
 
-German employment law is significantly more protective than Italian law:
-- **Notice periods**: Minimum 4 weeks, increasing with tenure (up to 7 months after 20 years)
-- **Termination protection (Kündigungsschutzgesetz)**: Applies after 6 months for companies with >10 employees. Dismissal requires "socially justified" grounds.
-- **Works council (Betriebsrat)**: If we reach 5+ employees, staff can request formation of a works council. Must be considered in hiring timeline.
-- **Paid leave**: Minimum 24 working days/year (5-day week); market standard is 28–30 days
-- **Social security contributions**: Employer pays approximately 20–22% on top of gross salary
+| Aspect                    | Detail                                     |
+|---------------------------|--------------------------------------------|
+| **Registration**          | Bolagsverket                               |
+| **Separate legal entity** | Yes                                        |
+| **Liability**             | Limited to share capital (min SEK 25,000 / ~€2,200) |
+| **Swedish tax resident**  | Yes                                        |
+| **Required capital**      | SEK 25,000 minimum share capital           |
+| **Timeline to register**  | 3-6 weeks                                  |
+| **Estimated cost**        | €6K-€10K                                  |
+| **Annual compliance**     | Full Swedish annual report, tax return, auditor (if thresholds exceeded) |
 
-## 2. Regulatory Requirements for Solar Installation
+### Recommendation
 
-### 2.1 Grid Connection
+For an initial "bounded experiment" with limited headcount and revenue expectations, **Option A (filial)** is more practical and cost-effective. If the Sweden entry scales beyond Year 1 and local hiring exceeds 2-3 people, conversion to an AB is advisable for liability protection and local credibility.
 
-All solar installations must comply with the applicable grid connection codes:
+---
 
-| System Size | Standard | Voltage Level | Grid Operator Approval |
-|-------------|----------|---------------|------------------------|
-| <135 kW     | VDE-AR-N 4105 | Niederspannung (LV) | Simplified notification |
-| 135 kW – 950 kW | VDE-AR-N 4110 | Mittelspannung (MV) | Full application required |
-| >950 kW | VDE-AR-N 4120 | Mittelspannung/Hochspannung | Full application + grid study |
+## 2. Tax Structure
 
-For our target range (500 kW–2 MW), most projects will fall under **VDE-AR-N 4110** or **VDE-AR-N 4120**. This means:
+### Corporate Taxation
 
-1. **Grid connection application** (Netzanschlussbegehren) must be submitted to the local Netzbetreiber (DSO) at least 8 weeks before planned commissioning.
-2. **Grid compatibility study** (Netzverträglichkeitsprüfung) is required for systems >500 kW. The DSO has 8 weeks to respond. If the grid cannot accommodate the full export capacity, curtailment rules apply.
-3. **Commissioning protocol** (Inbetriebnahmeprotokoll) must be signed by a certified Elektrofachkraft and submitted to the DSO.
+- **Swedish corporate tax rate**: 20.6% (applicable to Swedish-source profits)
+- **Dutch-Swedish tax treaty**: In force. Eliminates double taxation. Branch profits taxed in Sweden; dividends from AB subsidiary may qualify for participation exemption in Netherlands.
+- **Transfer pricing**: Intercompany transactions (e.g., software licensing fees from Kvalio AB/filial to Kvalio B.V.) must comply with arm's-length principle. Swedish Tax Agency (Skatteverket) is active in TP enforcement. Documentation requirements apply.
 
-### 2.2 EEG Registration and Feed-in Tariff
+### VAT (Moms)
 
-All solar systems must be registered in the **Marktstammdatenregister (MaStR)** — the German energy market master data register — within one month of commissioning.
+- **Standard VAT rate**: 25%
+- **B2B SaaS services**: Reverse-charge mechanism applies for cross-border B2B sales between EU member states. If Kvalio sells to Swedish companies from the Netherlands (no Swedish entity), the Swedish customer self-assesses VAT.
+- **If Swedish entity established**: Kvalio's Swedish entity charges 25% moms on Swedish sales. Input VAT on Swedish expenses is recoverable.
+- **Registration**: VAT registration with Skatteverket is mandatory if establishing a filial or AB.
 
-For systems in our size range:
-- **750 kW – 2 MW**: Must participate in auction (Ausschreibung) for feed-in tariff, OR opt for "sonstige Direktvermarktung" (market-based sale via power purchase agreement or spot market). The auction route provides a guaranteed tariff but requires competitive bidding.
-- **<750 kW**: Can claim the regulated feed-in tariff (currently ~€0.068/kWh for partial feed-in) without auction.
+### F-skatt (Tax Registration for Business)
 
-**Recommendation**: For our initial projects, design systems at or below 750 kW to avoid the auction requirement and simplify project economics for clients.
+Any entity conducting business in Sweden must hold an F-skatt registration. This is a prerequisite for Swedish companies to engage Kvalio without withholding tax obligations. Registration is straightforward.
 
-### 2.3 Battery Storage Regulations
+---
 
-Battery installations are subject to:
-- **BImSchG (Federal Immission Control Act)**: Not typically applicable for rooftop BESS below 10 MWh, but local building codes may require fire safety assessment.
-- **DIN EN 62619**: Safety requirements for rechargeable batteries in industrial applications. Our LiFePO4 batteries are pre-certified.
-- **UL 9540A**: Thermal runaway safety testing. Required by most German insurers for commercial battery installations.
-- **VDE-AR-E 2510-50**: Grid integration requirements for battery storage systems. Mandates specific active/reactive power control capabilities.
+## 3. Employment Law
 
-### 2.4 Building Permits
+Swedish employment law is governed by the Employment Protection Act (Lagen om anställningsskydd, LAS) and numerous collective bargaining agreements (kollektivavtal).
 
-- Rooftop solar systems generally **do not require a building permit** (genehmigungsfrei) in most Bundesländer, provided they do not alter the building's structural integrity or fire safety classification.
-- **Exception**: Systems on listed buildings (Denkmalschutz) always require approval from the Untere Denkmalschutzbehörde.
-- Battery storage rooms may require a fire safety assessment (Brandschutznachweis) if located inside the building. Outdoor containerized BESS units are generally exempt.
+### Key Provisions
 
-## 3. Product Certification
+| Aspect                        | Swedish Law                                |
+|-------------------------------|--------------------------------------------|
+| **Probation period**          | Maximum 6 months                           |
+| **Notice period (employer)**  | 1-6 months depending on length of service  |
+| **Termination grounds**       | "Objective grounds" (saklig grund) required after probation. Two categories: personal reasons (personliga skäl) or redundancy (arbetsbrist) |
+| **Severance**                 | Not legally mandated, but common in practice (1-12 months salary) |
+| **Paid vacation**             | Minimum 25 days per year                   |
+| **Employer social security contributions** | 31.42% of gross salary (arbetsgivaravgifter) |
+| **Collective bargaining**     | Not mandatory but strongly normative. ~90% of Swedish workers are covered by CBAs. |
+| **Works council**             | Not applicable (Swedish model uses union representation instead) |
 
-### 3.1 CE Marking
+### Implications for Kvalio
 
-Our inverters and battery systems already carry CE marking for the Italian/EU market. However, the following German-specific compliance must be verified:
+- **Near-term (Year 1)**: Kvalio plans no Swedish employees. SDR work via freelance contractor. No employment law obligations.
+- **Contractor risk**: Sweden has strict rules distinguishing employees from contractors. A full-time, long-term contractor relationship (>6 months, exclusive, supervised) risks reclassification as employment. The SDR contractor arrangement should be structured carefully.
+- **Future hiring**: If Kvalio hires locally post-Year 1, it should expect employer costs of ~31.42% on top of gross salary, plus 25 vacation days. A Sales Manager in Stockholm (gross salary SEK 55,000-65,000/month, ~€4,800-€5,700/month) costs approximately €6,300-€7,500/month fully loaded.
 
-1. **Niederspannungsrichtlinie (2014/35/EU)**: Covered by existing CE marking.
-2. **EMV-Richtlinie (2014/30/EU)**: Electromagnetic compatibility. May require additional testing for the German grid environment, particularly for systems >500 kW connected to Mittelspannung.
-3. **Maschinenrichtlinie (2006/42/EG)**: Applicable to battery systems with automated mechanical components.
+---
 
-### 3.2 Grid Code Certificates
+## 4. Data Protection
 
-- All inverters must carry a **Einheitenzertifikat** (unit certificate) per VDE-AR-N 4110/4120, issued by an accredited certification body (e.g., TÜV Rheinland, DEKRA, VDE Testing).
-- The complete system must have an **Anlagenzertifikat** (system certificate) for grid connection approval.
-- **SMA and Huawei inverters** (our preferred brands) already hold German grid code certificates. No additional certification needed for the inverters themselves.
-- **SolarMind™ EMS**: As the EMS controls battery charge/discharge and grid export, it may be classified as a grid-relevant component requiring VDE compliance verification. We recommend proactive engagement with TÜV Rheinland to clarify this.
+Sweden's data protection is governed by GDPR (directly applicable as EU regulation) and the Swedish supplementary Data Protection Act (Dataskyddslag 2018:218).
 
-## 4. Data Protection (GDPR/DSGVO)
+### Key Considerations for Kvalio
 
-SolarMind™ collects and processes the following personal/operational data:
-- Building owner contact information
-- Energy consumption data (potentially reveals business activity patterns)
-- GPS location of installations
-- System performance data
+1. **Data Processing Agreement (DPA)**: Kvalio already has GDPR-compliant DPA templates. These require minor adaptation for Swedish-specific provisions (reference to Swedish DPA supervisory authority, Integritetsskyddsmyndigheten — IMY).
 
-Under the DSGVO (German implementation of GDPR):
-- A **Datenschutzbeauftragter** (Data Protection Officer) must be appointed if we regularly process personal data as a core activity (likely once we have 10+ installations).
-- **Data residency**: While GDPR does not strictly require data to be stored in Germany, many German commercial clients contractually require data to remain within Germany or the EU. Our Azure West Europe deployment (Netherlands) is compliant, but we recommend adding Azure Germany West Central (Frankfurt) as an option for sensitive clients.
-- **Auftragsverarbeitungsvertrag (AVV)**: We must execute data processing agreements with all subprocessors (Microsoft Azure, any third-party APIs used by SolarMind™).
+2. **Data hosting**: Kvalio's AWS eu-west-1 (Ireland) hosting is GDPR-compliant. Some Swedish companies may prefer data hosting within Sweden or the Nordics (AWS eu-north-1, Stockholm). This is a commercial preference, not a legal requirement, but should be evaluated if clients raise concerns.
 
-## 5. Insurance Requirements
+3. **Supplier personal data**: Kvalio processes supplier contact information (names, emails, phone numbers of supplier representatives). This constitutes personal data under GDPR. Supplier onboarding portal must include appropriate privacy notices and consent mechanisms.
 
-Minimum insurance coverage recommended for German operations:
+4. **Data Protection Officer (DPO)**: Not required at Kvalio's current scale. A DPO is mandatory only if core activities involve large-scale systematic monitoring of individuals or processing of special category data — neither applies to Kvalio.
 
-| Insurance Type                  | Minimum Coverage | Estimated Premium (Annual) |
-|--------------------------------|------------------|---------------------------|
-| **Betriebshaftpflicht** (General liability) | €5M | €8,000–12,000 |
-| **Berufshaftpflicht** (Professional indemnity) | €2M | €5,000–8,000 |
-| **Produkthaftpflicht** (Product liability) | €5M | €10,000–15,000 |
-| **Bauherrenhaftpflicht** (Construction liability) | €5M per project | €3,000–5,000/project |
-| **D&O Insurance** | €1M | €4,000–6,000 |
-| **Cyber Insurance** (for SolarMind™) | €2M | €6,000–10,000 |
+5. **IMY enforcement**: The Swedish data protection authority (IMY) has been active in enforcement, particularly around data transfers and cookie consent. Kvalio should ensure compliance with latest IMY guidance, especially regarding analytics and tracking tools used on kvalio.com/se.
 
-## 6. Key Recommendations
+---
 
-1. **Incorporate GmbH immediately** — this is the critical-path dependency for all other activities.
-2. **Engage Steuerberater early** — German tax compliance is complex; quarterly advance tax payments begin immediately.
-3. **Design initial projects ≤750 kW** to avoid EEG auction requirements.
-4. **Obtain Anlagenzertifikat pre-approval** from TÜV Rheinland for our standard system configurations before first project.
-5. **Draft standard AVV template** in German for SolarMind™ clients.
-6. **Secure comprehensive insurance package** before first installation begins.
+## 5. Intellectual Property
+
+### Trademark Protection
+
+- **Kvalio trademark**: Currently registered with Benelux IP Office (BOIP). Should be registered with the EU Intellectual Property Office (EUIPO) for EU-wide protection including Sweden. Estimated cost: €1,500-€2,500. Timeline: 4-6 months.
+- **Risk**: No trademark conflicts identified in preliminary EUIPO search. The name "Kvalio" has no prior registrations in relevant classes (Class 9: software, Class 42: SaaS services).
+
+### Software IP
+
+- All IP is owned by Kvalio B.V. (Dutch entity). Swedish operations will license the software from the parent company.
+- Open-source compliance: Kvalio uses Django (BSD), React (MIT), PostgreSQL (PostgreSQL License), Elasticsearch (SSPL/Elastic License 2.0). The Elasticsearch license should be reviewed for SaaS distribution compliance.
+
+---
+
+## 6. Contract Law
+
+### Swedish Contract Practices
+
+- Business contracts in Sweden are typically governed by Swedish law, with disputes resolved through the Swedish courts or Swedish Arbitration Institute (SCC).
+- Standard SaaS subscription agreements are well-understood in Sweden. Kvalio's existing terms should be reviewed by Swedish counsel for:
+  - Compliance with Swedish Distance Selling Act (if applicable to certain customer types)
+  - Appropriate choice-of-law clauses (Swedish law recommended for Swedish contracts)
+  - Limitation of liability provisions (Swedish courts may scrutinize overly broad exclusions)
+- **B2B SaaS contracts**: Generally enforceable as-is with minor adaptations. No Swedish-specific SaaS regulations beyond standard contract law.
+
+---
+
+## 7. Industry-Specific Regulations
+
+Kvalio's product does not process regulated data (financial, health, defense). However:
+
+1. **Supplier data sensitivity**: Some Swedish manufacturers in defense (Saab, BAE Systems Sweden) or critical infrastructure may have restrictions on supplier data being processed by foreign companies. Kvalio should clarify data handling policies for sensitive sectors.
+
+2. **NIS2 Directive**: Effective October 2024. Applies to "essential" and "important" entities including certain manufacturers. If Kvalio's clients fall under NIS2, they may impose additional security requirements on SaaS vendors (supply chain security provisions). Kvalio's SOC 2 Type I certification is helpful but may not be sufficient for NIS2-covered clients.
+
+---
+
+## 8. Summary of Legal Setup Requirements
+
+| Action                                  | Priority   | Estimated Cost | Timeline     |
+|-----------------------------------------|------------|---------------|--------------|
+| Register filial with Bolagsverket       | Critical   | €3K-€5K       | 2-4 weeks    |
+| Skatteverket registration (F-skatt, moms) | Critical | €2K-€3K       | 2-3 weeks    |
+| Swedish DPA template adaptation         | High       | €2K-€3K       | 1-2 weeks    |
+| Swedish SaaS contract template          | High       | €4K-€6K       | 2-3 weeks    |
+| EUIPO trademark registration            | Medium     | €1.5K-€2.5K   | 4-6 months   |
+| Insurance setup (Swedish coverage)      | Medium     | €3K-€4K/year  | 2-4 weeks    |
+| Elasticsearch license review            | Low        | €1K-€2K       | 1 week       |
+| **Total estimated legal setup cost**    |            | **€17K-€26K** |              |
+
+**Note**: The legal setup is straightforward and relatively inexpensive. Sweden's regulatory environment for SaaS companies is transparent and well-documented. There are no significant legal barriers to entry.

@@ -1,87 +1,225 @@
-# SolarEdge Italia S.r.l. — Company Brief
+# Kvalio B.V. — Company Brief
 
 ## Executive Overview
 
-SolarEdge Italia S.r.l. is a Milan-based provider of integrated rooftop solar-plus-storage systems for commercial and industrial (C&I) buildings. Founded in 2018 by CEO Marco Bianchi — a former SMA Solar Technology engineer — the company has grown into a recognized specialist in the Italian distributed energy market, serving over 180 commercial clients across Northern and Central Italy.
+Kvalio B.V. is a Rotterdam-based B2B SaaS company providing supplier compliance and audit management software to mid-market manufacturers. Founded in March 2022 by CEO Pieter van den Berg and CTO Mariana Sousa, the company has established itself as a credible player in the Dutch supplier management market, serving manufacturers who need to comply with increasingly stringent regulatory requirements around supply chain transparency, quality assurance, and ESG reporting.
 
 ### Key Facts
 
-| Metric              | Value                           |
-|---------------------|---------------------------------|
-| **Legal Name**      | SolarEdge Italia S.r.l.        |
-| **Founded**         | 2018, Milan, Italy              |
-| **CEO**             | Marco Bianchi                   |
-| **Employees**       | 45 (28 technical, 10 sales/ops, 7 corporate) |
-| **Annual Revenue**  | €12.4M (FY 2025)               |
-| **EBITDA Margin**   | 14.2%                           |
-| **Total Installations** | 180+ commercial rooftop systems |
-| **Backlog**         | €2.1M contracted                |
-| **HQ**              | Via della Moscova 18, 20121 Milan |
+| Metric                  | Value                                      |
+|-------------------------|--------------------------------------------|
+| **Legal Name**          | Kvalio B.V.                                |
+| **Founded**             | March 2022, Rotterdam, Netherlands         |
+| **CEO**                 | Pieter van den Berg                        |
+| **CTO**                 | Mariana Sousa                              |
+| **Employees**           | 22 (8 engineering, 5 sales/CS, 4 product, 3 ops, 2 founders) |
+| **Annual Recurring Revenue** | €780K (December 2025)                 |
+| **Net Dollar Retention**| 115%                                       |
+| **Gross Margin**        | 78%                                        |
+| **Total Funding**       | €3.1M (pre-seed + seed)                   |
+| **Monthly Burn Rate**   | ~€180K                                     |
+| **Runway**              | ~14 months (at current burn)               |
+| **Paying Clients**      | 43                                         |
+| **HQ**                  | Wilhelminakade 173, 3072 AP Rotterdam      |
+
+---
 
 ## Core Business
 
-Our primary business is the design, engineering, procurement, construction (EPC), and ongoing monitoring of rooftop photovoltaic systems combined with lithium-ion battery storage for medium-to-large commercial buildings. We target the 500 kW to 2 MW segment — a sweet spot where projects are large enough to justify custom engineering but small enough that building owners make independent procurement decisions (unlike utility-scale, which is driven by tenders and large energy companies).
+### The Problem We Solve
 
-### Value Proposition
+European mid-market manufacturers (€20M-€500M revenue) manage supplier relationships through fragmented, manual processes. A typical mid-market Dutch manufacturer works with 80-150 active suppliers and must ensure each one complies with:
 
-What differentiates us from competitors is our proprietary AI-based Energy Management System (EMS), branded **SolarMind™**. SolarMind™ continuously optimizes the balance between:
+- Quality management standards (ISO 9001, IATF 16949, FSSC 22000)
+- Environmental regulations (ISO 14001, REACH, RoHS)
+- Financial health requirements (creditworthiness, insurance coverage)
+- ESG disclosures (CSRD Scope 3 reporting, CSDDD due diligence)
+- Industry-specific certifications (food safety, chemical handling, machinery directives)
 
-- **Self-consumption** — using generated solar energy directly on-site to offset grid purchases.
-- **Battery charge/discharge** — storing excess generation during peak production and discharging during high-tariff periods.
-- **Grid feed-in** — selling surplus energy to the grid when market prices are favorable (GSE/Ritiro Dedicato in Italy).
+In practice, this means procurement teams spend 30-40% of their time on administrative compliance work: chasing expired certifications, collecting documents via email, scheduling audits, and generating reports for internal governance and external regulators.
 
-In a typical 800 kW installation with 400 kWh storage, SolarMind™ increases energy cost savings by 18–25% compared to systems using standard rule-based controllers. The software runs on-premises with a cloud dashboard, providing building owners real-time visibility into energy flows, savings, and system health.
+### Our Product
 
-### Revenue Model
+Kvalio provides a cloud-based platform (SaaS) that automates supplier compliance management:
 
-Our revenue comes from three streams:
+1. **Supplier Onboarding Portal**: Self-service portal where suppliers upload required documents (certifications, insurance policies, financial statements, ESG questionnaires). Automated document extraction and validation using OCR and rule-based checks.
 
-1. **EPC Project Revenue (~72%)**: One-time installation revenue from turnkey system delivery. Average project value: €320K–€650K, depending on system size and building complexity.
-2. **O&M Contracts (~18%)**: Recurring revenue from 15-year Operation & Maintenance agreements. We guarantee ≥97% system availability and ≥85% performance ratio. Typical annual O&M fee: €15K–€30K per site.
-3. **SolarMind™ Software License (~10%)**: Annual SaaS fee for the energy management platform. Priced at €3,500–€7,000/year depending on system size and number of optimization modules activated.
+2. **Continuous Compliance Monitoring**: Automated tracking of document expiry dates, certification renewal cycles, and regulatory changes. Proactive alerts to procurement teams when suppliers fall out of compliance.
+
+3. **Risk Scoring Engine**: Composite supplier risk score based on financial health (integrated with Creditsafe and Graydon data), compliance status, delivery performance data, and ESG ratings. Configurable weighting per client's risk appetite.
+
+4. **Audit Management Module**: Plan, schedule, execute, and track supplier audits. Standardized audit templates aligned with ISO 19011. Findings tracking with corrective action workflows and follow-up scheduling.
+
+5. **Regulatory Reporting Dashboard**: Pre-built reports for CSRD Scope 3 supply chain disclosures, CSDDD due diligence documentation, and ISO/industry-specific compliance summaries. Exportable for auditor review.
+
+### Technology Stack
+
+- **Backend**: Python (Django), PostgreSQL, hosted on AWS (eu-west-1, Ireland)
+- **Frontend**: React, TypeScript
+- **Integrations**: REST APIs for ERP connectivity (certified integrations with SAP Business One, Exact Online, Microsoft Dynamics 365 Business Central). Creditsafe API for financial data. Document AI pipeline for OCR.
+- **Security**: SOC 2 Type I certified (Type II in progress), GDPR compliant, ISO 27001 gap analysis completed (certification planned H2 2026)
+
+---
+
+## Revenue Model
+
+### Pricing Structure (Netherlands)
+
+Kvalio uses a per-supplier-monitored pricing model with a platform fee:
+
+| Component               | Pricing                          |
+|--------------------------|----------------------------------|
+| **Platform Fee**         | €350/month (base access)         |
+| **Per Supplier Monitored** | €18/supplier/month             |
+| **Audit Module**         | €150/month add-on               |
+| **Premium Integrations** | €100/month per ERP connector    |
+
+### Typical Dutch Client Economics
+
+| Metric                         | Value           |
+|--------------------------------|-----------------|
+| **Average # suppliers monitored** | 95            |
+| **Average ACV**                | €18,200         |
+| **Median ACV**                 | €16,500         |
+| **Highest ACV**                | €42,000 (enterprise client, 210 suppliers) |
+| **Lowest ACV**                 | €8,400 (small manufacturer, 40 suppliers) |
+| **Average contract length**    | 24 months       |
+| **Monthly churn (logo)**       | 1.8%            |
+| **Net dollar retention**       | 115%            |
+
+### Revenue Trajectory
+
+| Quarter    | ARR (€K) | QoQ Growth | Paying Clients |
+|------------|----------|------------|----------------|
+| Q1 2023    | 85       | --         | 5              |
+| Q2 2023    | 140      | +65%       | 9              |
+| Q3 2023    | 215      | +54%       | 14             |
+| Q4 2023    | 310      | +44%       | 20             |
+| Q1 2024    | 395      | +27%       | 25             |
+| Q2 2024    | 470      | +19%       | 29             |
+| Q3 2024    | 545      | +16%       | 33             |
+| Q4 2024    | 610      | +12%       | 36             |
+| Q1 2025    | 660      | +8%        | 38             |
+| Q2 2025    | 700      | +6%        | 40             |
+| Q3 2025    | 740      | +6%        | 42             |
+| Q4 2025    | 780      | +5%        | 43             |
+
+---
 
 ## Team & Capabilities
 
 ### Leadership
 
-- **Marco Bianchi, CEO**: 6 years at SMA Solar Technology (Niestetal, Germany) as Senior Power Electronics Engineer, then Product Manager. Deep network in the German solar industry. MBA from Bocconi University.
-- **Elena Rossi, CTO**: Previously lead architect at Enel X's distributed storage division. PhD in Electrical Engineering, Politecnico di Milano. Designed the SolarMind™ algorithm.
-- **Luca Ferrari, CFO**: Former controller at Prysmian Group, experienced in international expansion budgeting and multi-country financial operations.
-- **Chiara Colombo, VP Sales**: 10 years at ABB Solar Inverters. Manages our network of 35+ active clients in Lombardy, Veneto, and Emilia-Romagna.
+- **Pieter van den Berg, CEO & Co-founder**: 8 years at Unilever as Procurement Category Manager (Rotterdam and Hamburg), responsible for supplier qualification processes across 400+ suppliers. MBA from Rotterdam School of Management (RSM Erasmus). Deep network in Dutch manufacturing procurement circles through FME (Dutch employers' organization for the technology industry) and NEVI (Dutch Association for Purchasing Management). Age 36.
 
-### Technical Team
+- **Mariana Sousa, CTO & Co-founder**: Portuguese, 6 years as Senior Software Engineer and then Engineering Lead at Exact Software (Dutch ERP vendor). Expert in ERP integration architectures and Dutch mid-market software deployment. MSc Computer Science from TU Delft. Age 33.
 
-We employ 12 licensed electrical engineers (Periti Industriali and Ingegneri iscritti all'Albo), 8 certified PV installers, 4 battery system specialists, and 4 software developers maintaining SolarMind™. Our team holds the following certifications:
-- CEI 0-21 / CEI 0-16 grid connection compliance
-- UNI/PdR 30:2015 for PV system installation quality
-- ISO 9001:2015 Quality Management System
-- ISO 14001:2015 Environmental Management System
+- **Willem de Groot, VP Sales**: Joined January 2024. Previously Account Executive at Coupa Software (3 years, Benelux territory) and before that at Jaggaer (2 years). Strong knowledge of procurement software landscape. Manages all sales directly; no SDR team. Age 31.
 
-## Financial Performance
+- **Anika Patel, Head of Customer Success**: Joined June 2024. Previously at Fixico (Dutch B2B marketplace) in CS roles. Manages onboarding and retention for all 43 clients. Age 29.
 
-| Year | Revenue (€M) | EBITDA (€M) | EBITDA Margin | Projects Completed |
-|------|---------------|-------------|---------------|-------------------|
-| 2022 | 6.8           | 0.7         | 10.3%         | 28                |
-| 2023 | 8.9           | 1.1         | 12.4%         | 41                |
-| 2024 | 11.1          | 1.5         | 13.5%         | 52                |
-| 2025 | 12.4          | 1.76        | 14.2%         | 59                |
+### Team Composition
 
-The business is entirely self-funded with no external equity. Our banking relationship with Intesa Sanpaolo includes a €1M revolving credit facility (currently undrawn) and a €500K performance guarantee facility for project warranties.
+| Function       | Headcount | Key Skills                                    |
+|----------------|-----------|-----------------------------------------------|
+| Engineering    | 8         | Python/Django, React, AWS, integrations       |
+| Sales          | 3         | VP Sales + 2 AEs (Netherlands-focused)        |
+| Customer Success | 2       | Head of CS + 1 CS Manager                     |
+| Product        | 4         | 1 PM, 1 Designer, 2 Product Analysts          |
+| Operations     | 3         | Finance, legal, office management             |
+| Founders       | 2         | CEO (commercial), CTO (technical)             |
+| **Total**      | **22**    |                                               |
 
-## Current Market Position (Italy)
+### Notable Gaps
 
-In the Italian C&I rooftop solar market, we estimate our share at approximately 3.5% nationally and 8–10% in our core regions (Lombardy, Veneto, Emilia-Romagna). The Italian market for C&I solar (sub-5 MW) was approximately €1.8 billion in 2025, growing at roughly 12% annually.
+- No international experience on the team. All employees are Netherlands-based. One team member (CTO) has lived abroad (Portugal and Netherlands) but has no Nordic market experience.
+- No dedicated marketing function. Growth has been driven by CEO's personal network and VP Sales' outbound efforts.
+- No dedicated data/analytics or ML team. Risk scoring engine uses configurable rule-based logic, not machine learning.
 
-### Competitive Position in Italy
+---
 
-- **Strengths**: Best-in-class energy management software, strong regional reputation, 97%+ client retention on O&M contracts.
-- **Weaknesses**: Limited geographic footprint (primarily Northern Italy), no direct presence south of Rome, smaller balance sheet than large competitors.
-- **Key Italian Competitors**: Enel X (focuses on utility-scale and large C&I), Engie Italia (broad energy services), local EPCs (fragmented, no software differentiation).
+## Client Base
 
-## Why We Are Considering International Expansion
+### Client Segmentation
 
-1. **Italian market saturation in our core regions**: Our addressable market in Northern Italy is becoming increasingly competitive with margin pressure from generic EPC players.
-2. **Policy uncertainty**: The Italian government's stop-and-start approach to incentives (Superbonus changes in 2024) creates revenue volatility.
-3. **Customer pull**: Our largest client, LogiTrans S.p.A. (a multinational logistics company), has explicitly requested we service their 12 German warehouse facilities.
-4. **Differentiation advantage**: Our SolarMind™ EMS is genuinely differentiated. German competitors tend to be hardware-focused. There's a gap in the market for an integrated hardware+software provider in the 500 kW–2 MW C&I segment.
-5. **CEO network**: Marco Bianchi's 6-year tenure at SMA Solar gives us warm introductions to distributors, component suppliers, and potential channel partners across Germany.
+| Segment                    | Clients | Avg ACV  | % of ARR |
+|----------------------------|---------|----------|----------|
+| Food & Beverage Mfg        | 18      | €19,500  | 45%      |
+| Specialty Chemicals         | 12      | €20,100  | 31%      |
+| Industrial Equipment        | 8       | €14,200  | 15%      |
+| Other (packaging, textiles) | 5       | €14,000  | 9%       |
+
+### Client Concentration
+
+Top 5 clients represent 34% of total ARR:
+
+| Client (anonymized)         | Industry           | ACV     | Suppliers Monitored |
+|-----------------------------|--------------------|---------|---------------------|
+| Client A -- dairy processor  | Food & Bev         | €42,000 | 210                 |
+| Client B -- coating chemicals| Chemicals          | €36,000 | 180                 |
+| Client C -- food ingredients | Food & Bev         | €32,000 | 165                 |
+| Client D -- packaging mfg   | Industrial         | €28,500 | 140                 |
+| Client E -- agri-chemicals   | Chemicals          | €26,000 | 130                 |
+
+### How Clients Find Kvalio
+
+| Channel                          | % of New Clients (2025) |
+|----------------------------------|------------------------|
+| CEO personal network / referrals | 35%                    |
+| NEVI / FME events and workshops  | 25%                    |
+| Outbound (VP Sales, cold email)  | 20%                    |
+| Inbound (website, content)       | 12%                    |
+| Partner referrals (Exact Online) | 8%                     |
+
+---
+
+## Current Market Position (Netherlands)
+
+### Addressable Market
+
+The Dutch mid-market manufacturing sector (companies with €20M-€500M revenue) comprises approximately 2,800 companies. Of these, approximately 1,400 are in sectors with high supplier compliance requirements (food, chemicals, pharma, automotive supply chain). We estimate the Netherlands TAM for supplier compliance SaaS at €25M-€35M ARR.
+
+With 43 clients and €780K ARR, we represent approximately 2-3% market penetration.
+
+### Competitive Position in the Netherlands
+
+**Strengths**:
+- Purpose-built for mid-market (not over-engineered like enterprise tools, not under-powered like generic tools)
+- Strong product-market fit evidenced by 115% NDR and organic referrals
+- Deep Dutch manufacturing network (CEO's Unilever background, NEVI/FME relationships)
+- Certified ERP integrations (Exact Online is used by ~60% of Dutch mid-market manufacturers)
+
+**Weaknesses**:
+- Small team, limited capacity to serve more than one market simultaneously
+- No marketing engine -- growth is relationship-driven
+- Product features are specifically tuned for Dutch regulatory context (REACH enforcement via Dutch RIVM agency, KvK extracts integration, Dutch-specific labor compliance modules for temporary workers)
+- Limited brand recognition outside direct network
+
+---
+
+## Why We Are Considering Sweden as the First International Market
+
+1. **Regulatory tailwind**: CSRD and CSDDD create EU-wide demand for supply chain compliance tooling. Sweden has the same regulatory requirements as the Netherlands.
+
+2. **Market signal**: At the Procura+ Conference in Amsterdam (September 2025), our CEO had a 30-minute conversation with Erik Lindqvist, Head of Procurement at Scandia Maskin AB (a Swedish mid-market industrial equipment manufacturer, ~€80M revenue). Lindqvist expressed frustration with their current supplier management process and requested a product demo. The demo was conducted in October 2025 via video call. Lindqvist described the product as "interesting" and said he would "discuss it with his team." No follow-up communication has occurred since November 2025.
+
+3. **Investor pressure**: Our lead investor, Frontline Ventures, has explicitly stated that demonstrating international scalability is a prerequisite for leading or supporting our Series A round. Their partner suggested Sweden as "the obvious first Nordic market" given English proficiency and digital maturity.
+
+4. **Perceived cultural proximity**: Sweden is English-speaking in business contexts, has high digital adoption, and is within the EU. The team perceives it as a "low-friction" expansion target compared to Germany (complex, large) or France (language barrier).
+
+5. **Stepping stone thesis**: If Sweden works, it opens the door to Norway, Denmark, and Finland -- a combined Nordic market that the team estimates at 10x the Netherlands.
+
+---
+
+## Current International Readiness
+
+| Dimension                  | Status                                    |
+|----------------------------|-------------------------------------------|
+| Product localization (Swedish) | Not started. English-only UI available. |
+| Swedish regulatory mapping | Not completed. Assumption: "same as NL because EU." |
+| Swedish ERP integrations   | None. No integration with IFS, Visma, or Fortnox. |
+| Swedish financial data provider | Creditsafe covers Sweden. Graydon does not. |
+| Swedish market research    | Commissioned external report (see file 02). |
+| Local team / presence      | None. No one on the team speaks Swedish. |
+| Swedish reference clients  | None. One warm lead (Scandia Maskin, status: informal). |
+| Budget allocated           | €350K from existing runway, approved by board. |

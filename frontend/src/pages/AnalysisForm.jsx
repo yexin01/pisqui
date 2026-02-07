@@ -373,7 +373,7 @@ function AnalysisForm() {
                 <FlaskConical size={18} />
                 <div>
                   <strong>Demo Dataset Available</strong>
-                  <span>7 source documents — SolarEdge Italia entering Germany</span>
+                  <span>7 source documents — Kvalio B.V. entering Sweden</span>
                 </div>
               </div>
 
