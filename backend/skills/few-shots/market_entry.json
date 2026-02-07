@@ -1,0 +1,483 @@
+{
+  "task": "Market Entry Analysis",
+  "examples": [
+    {
+      "analysis_type": "market_entry",
+      "example_id": "example_01_customer_support_germany_ecommerce",
+      "scenario": {
+        "industry": "Customer Support SaaS",
+        "product": "AI-native, cloud-based omnichannel customer support platform",
+        "target_market": "Germany",
+        "segment": "Mid-market B2C e-commerce",
+        "time_horizon": "12–18 months"
+      },
+      "chapter_1_context_and_key_question": {
+        "client_situation": {
+          "company_type": "Nordic SaaS scale-up",
+          "current_markets": [
+            "Nordics"
+          ],
+          "customers": "250+ B2C e-commerce companies",
+          "arr_eur": 25000000,
+          "product_scope": [
+            "ticketing",
+            "chat",
+            "self-service",
+            "analytics"
+          ],
+          "current_performance": {
+            "churn": "low",
+            "product_market_fit": "proven in home market"
+          }
+        },
+        "decision_question": "Should the client enter the German mid-market B2C e-commerce customer support software market in the next 12–18 months, and if so, under what conditions and entry path?",
+        "top_level_recommendation_preview": {
+          "market_attractiveness": "structurally attractive and growing",
+          "key_challenges": [
+            "intense competition",
+            "high GDPR and data sovereignty expectations",
+            "local language and support quality requirements"
+          ],
+          "initial_recommendation": "Conditional go, subject to localization, GTM investment, and clear kill criteria"
+        }
+      },
+      "chapter_2_market_definition_and_scope": {
+        "one_sentence_definition": "AI-native, cloud-based omnichannel customer support software sold as SaaS to German mid-market B2C e-commerce and online retail businesses.",
+        "in_scope": {
+          "customer_type": "German mid-market B2C e-commerce",
+          "company_size": "50–500 FTE",
+          "operational_scale": "≥20k online orders per year",
+          "use_cases": [
+            "multi-channel customer inquiries",
+            "automation",
+            "customer service analytics"
+          ],
+          "geography": "Germany"
+        },
+        "out_of_scope": [
+          "micro-merchants with very low order volume",
+          "large enterprises with complex global CCaaS stacks",
+          "non-e-commerce verticals (finance, telco, healthcare)"
+        ],
+        "scope_rationale": "Keeps the market narrow enough to differentiate from generic CRM or IT helpdesk solutions"
+      },
+      "chapter_3_market_sizing": {
+        "available_evidence": {
+          "customer_self_service_software_germany_2024_usd": 1017600000,
+          "customer_self_service_software_germany_2030_usd": 3036500000,
+          "estimated_customer_support_software_range_2024_usd": "1.5–3.0bn",
+          "germany_b2c_ecommerce_revenue_2023_eur": 85400000000
+        },
+        "tam": {
+          "definition": "All customer support and self-service software spend in Germany",
+          "estimated_range_usd": "1.5–3.0bn",
+          "growth_outlook": "High single- to double-digit CAGR to 2030",
+          "confidence_level": "High (multiple independent sources)"
+        },
+        "sam": {
+          "definition": "Customer support software spend by German B2C e-commerce companies",
+          "quantification": "Not credibly quantifiable with public data",
+          "qualitative_assessment": "Material but minority share of national TAM",
+          "confidence_level": "Medium"
+        },
+        "som": {
+          "definition": "Revenue realistically capturable by the client in 3–5 years",
+          "quantification": "Not estimated due to lack of defensible vertical and size breakdowns",
+          "recommended_next_step": "Build bottom-up SOM after German pilots and observed win rates",
+          "confidence_level": "Low (pre-entry)"
+        },
+        "decision_implication": "Market size is sufficient; success depends on competitive differentiation and execution rather than demand"
+      },
+      "chapter_4_competitive_landscape": {
+        "direct_competitors": [
+          "Zendesk",
+          "Freshdesk",
+          "Intercom",
+          "Salesforce Service Cloud",
+          "SAP Service Cloud",
+          "Zoho Desk",
+          "RingCentral",
+          "Five9",
+          "8x8",
+          "Voiso"
+        ],
+        "indirect_competitors": [
+          "Shopify native support tools",
+          "Shopware plugins",
+          "HubSpot",
+          "Odoo"
+        ],
+        "substitutes": [
+          "in-house email and phone workflows",
+          "marketplace-native seller support tools"
+        ],
+        "competitive_dynamics": {
+          "market_structure": "Highly fragmented",
+          "buyer_preferences": [
+            "GDPR compliance",
+            "EU or Germany-based hosting",
+            "strong German-language support"
+          ],
+          "implications": [
+            "AI quality in German is a key differentiator",
+            "Deep e-commerce integrations required",
+            "Local references and trust are table stakes"
+          ]
+        }
+      },
+      "chapter_5_entry_barriers_and_constraints": {
+        "regulatory": {
+          "key_issues": [
+            "GDPR compliance",
+            "data residency",
+            "AI data usage transparency"
+          ],
+          "impact": "High"
+        },
+        "distribution": {
+          "key_channels": [
+            "local system integrators",
+            "e-commerce agencies",
+            "software marketplaces"
+          ],
+          "impact": "Medium–High"
+        },
+        "switching_costs": {
+          "drivers": [
+            "deep workflow embedding",
+            "integrations",
+            "user training"
+          ],
+          "impact": "High"
+        },
+        "ecosystem_and_data_effects": {
+          "description": "Incumbents benefit from large datasets and mature integration ecosystems",
+          "impact": "Medium"
+        }
+      },
+      "chapter_6_entry_options": {
+        "option_a": {
+          "name": "Niche e-commerce beachhead",
+          "description": "Focus exclusively on German mid-market e-commerce with pre-configured AI support workflows",
+          "prerequisites": [
+            "high-quality German-language AI",
+            "e-commerce and logistics integrations",
+            "local German-speaking sales and support"
+          ],
+          "pros": [
+            "clear differentiation",
+            "lower CAC via focused ICP",
+            "strong alignment with e-commerce growth"
+          ],
+          "cons": [
+            "smaller initial addressable segment",
+            "higher upfront product localization effort",
+            "risk of fast competitive response"
+          ]
+        },
+        "option_b": {
+          "name": "Partner-led entry",
+          "description": "Co-selling via German agencies, system integrators, and BPOs",
+          "prerequisites": [
+            "partner-friendly implementation",
+            "attractive revenue sharing",
+            "formal enablement program"
+          ],
+          "pros": [
+            "faster market access",
+            "reduced initial sales headcount",
+            "local trust via partners"
+          ],
+          "cons": [
+            "lower margins",
+            "partner dependency",
+            "additional partner management complexity"
+          ]
+        }
+      },
+      "chapter_7_risks_assumptions_and_kill_criteria": {
+        "key_assumptions": [
+          {
+            "assumption": "German mid-market e-commerce firms are willing to switch tools for superior AI ROI",
+            "risk": "Incumbents reach AI parity",
+            "validation_method": "Buyer interviews and pilot projects"
+          },
+          {
+            "assumption": "GDPR-compliant EU hosting is feasible at acceptable cost",
+            "risk": "Infrastructure and legal costs force uncompetitive pricing",
+            "validation_method": "Legal review and infra cost modeling"
+          },
+          {
+            "assumption": "Client AI outperforms competitors on German language e-commerce use cases",
+            "risk": "Language nuance reduces model quality",
+            "validation_method": "Benchmarks on real German support data"
+          }
+        ],
+        "kill_criteria": {
+          "evaluation_window_months": "18–24",
+          "criteria": [
+            "Fewer than 15–20 paying customers in ICP",
+            "Win rate below 15% in competitive deals",
+            "CAC payback period above 24 months",
+            "Repeated rejection due to compliance or pricing constraints"
+          ]
+        }
+      },
+      "chapter_8_final_recommendation": {
+        "attractiveness_summary": "Large and growing customer support software spend with sustained e-commerce demand",
+        "feasibility_summary": "High competition and regulatory burden, but manageable with focused strategy",
+        "final_recommendation": {
+          "decision": "Conditional Go",
+          "recommended_strategy": [
+            "E-commerce-focused beachhead",
+            "Selective partner-led motion"
+          ],
+          "conditions": [
+            "EU/German hosting from day one",
+            "Investment in German-language AI and integrations",
+            "Small senior local team",
+            "Strict adherence to predefined kill criteria"
+          ],
+          "fallback": "If conditions are not met or assumptions fail, do not enter and redeploy resources"
+        }
+      }
+    },
+    {
+      "analysis_type": "market_entry",
+      "example_id": "example_02_expense_management_japan_smb",
+      "scenario": {
+        "industry": "Fintech / Expense Management SaaS",
+        "product": "Cloud-based automated expense reporting and corporate card platform",
+        "target_market": "Japan",
+        "segment": "SMBs (10–200 employees)",
+        "time_horizon": "12–18 months"
+      },
+      "chapter_1_context_and_key_question": {
+        "client_situation": {
+          "company_type": "US-based Series B fintech startup",
+          "current_markets": [
+            "United States",
+            "United Kingdom"
+          ],
+          "customers": "3,000+ SMBs in US and UK",
+          "arr_usd": 18000000,
+          "product_scope": [
+            "expense reporting",
+            "corporate cards",
+            "receipt scanning",
+            "policy enforcement",
+            "accounting integrations"
+          ],
+          "current_performance": {
+            "churn": "moderate",
+            "product_market_fit": "strong in English-speaking markets"
+          }
+        },
+        "decision_question": "Should the client enter the Japanese SMB expense management market in the next 12–18 months?",
+        "top_level_recommendation_preview": {
+          "market_attractiveness": "Large economy but low near-term SaaS adoption for expense management in SMB segment",
+          "key_challenges": [
+            "deeply entrenched paper-based and legacy workflows",
+            "complex regulatory requirements around e-invoicing and tax compliance",
+            "extremely high localization costs",
+            "established domestic incumbents with deep distribution"
+          ],
+          "initial_recommendation": "No-Go: structural barriers outweigh opportunity given current resources and stage"
+        }
+      },
+      "chapter_2_market_definition_and_scope": {
+        "one_sentence_definition": "Cloud-based automated expense reporting and corporate card solutions sold as SaaS to Japanese SMBs with 10–200 employees.",
+        "in_scope": {
+          "customer_type": "Japanese SMBs across industries",
+          "company_size": "10–200 employees",
+          "operational_scale": "≥50 expense reports per month",
+          "use_cases": [
+            "expense reporting",
+            "receipt management",
+            "corporate card issuance",
+            "policy compliance"
+          ],
+          "geography": "Japan"
+        },
+        "out_of_scope": [
+          "large enterprises with ERP-integrated expense modules",
+          "sole proprietors and freelancers",
+          "non-expense financial management (payroll, invoicing, lending)"
+        ],
+        "scope_rationale": "Focuses on the segment where cloud-based automation offers the clearest value proposition vs. manual processes"
+      },
+      "chapter_3_market_sizing": {
+        "available_evidence": {
+          "japan_saas_market_2024_usd": 15000000000,
+          "japan_smb_count": 3600000,
+          "japan_expense_management_software_2024_usd": "400–700M",
+          "cloud_adoption_rate_japan_smbs_pct": 25
+        },
+        "tam": {
+          "definition": "All expense management software spend in Japan",
+          "estimated_range_usd": "400–700M",
+          "growth_outlook": "Mid single-digit CAGR, held back by slow SMB digital transformation",
+          "confidence_level": "Medium"
+        },
+        "sam": {
+          "definition": "Cloud-based expense management spend by Japanese SMBs (10–200 employees)",
+          "quantification": "Not reliably estimable; highly fragmented data",
+          "qualitative_assessment": "Small fraction of TAM due to low cloud adoption in this segment",
+          "confidence_level": "Low"
+        },
+        "som": {
+          "definition": "Revenue capturable by a foreign entrant in 3–5 years",
+          "quantification": "Negligible given structural barriers",
+          "recommended_next_step": "Only revisit if regulatory changes accelerate digital adoption",
+          "confidence_level": "Very Low"
+        },
+        "decision_implication": "Market size appears moderate on paper but realistically accessible spend for a foreign SaaS entrant is very limited"
+      },
+      "chapter_4_competitive_landscape": {
+        "direct_competitors": [
+          "Concur (SAP)",
+          "Rakumo",
+          "MoneyForward",
+          "freee",
+          "Tokium",
+          "HRMOS Expense"
+        ],
+        "indirect_competitors": [
+          "domestic accounting software with built-in expense modules",
+          "ERP vendors (OBC, PCA)"
+        ],
+        "substitutes": [
+          "paper-based expense reporting with manual approval",
+          "Excel spreadsheets with email-based workflows"
+        ],
+        "competitive_dynamics": {
+          "market_structure": "Dominated by domestic players with deep regulatory knowledge",
+          "buyer_preferences": [
+            "Japanese-language UI and support",
+            "compliance with Japanese tax law and e-invoice regulations",
+            "integration with domestic accounting software and banking systems"
+          ],
+          "implications": [
+            "Foreign entrants face severe trust and integration gaps",
+            "Domestic competitors benefit from regulatory expertise moats",
+            "Price sensitivity in SMB segment limits willingness to switch"
+          ]
+        }
+      },
+      "chapter_5_entry_barriers_and_constraints": {
+        "regulatory": {
+          "key_issues": [
+            "Japanese e-invoice and qualified invoice system compliance",
+            "tax withholding and consumption tax rules",
+            "data residency preferences"
+          ],
+          "impact": "Very High"
+        },
+        "distribution": {
+          "key_channels": [
+            "domestic resellers and accounting firms",
+            "IT distributors",
+            "online marketplaces"
+          ],
+          "impact": "Very High"
+        },
+        "switching_costs": {
+          "drivers": [
+            "deeply embedded manual workflows",
+            "employee retraining",
+            "integration with domestic accounting systems"
+          ],
+          "impact": "Very High"
+        },
+        "ecosystem_and_data_effects": {
+          "description": "Domestic players are deeply integrated with Japanese banking, accounting, and tax filing ecosystems that foreign products cannot easily replicate",
+          "impact": "Very High"
+        }
+      },
+      "chapter_6_entry_options": {
+        "option_a": {
+          "name": "Direct entry with localized product",
+          "description": "Build full Japanese localization, tax compliance, and domestic integrations; hire local team",
+          "prerequisites": [
+            "full Japanese UI and support",
+            "compliance with qualified invoice system",
+            "integrations with domestic banks and accounting software"
+          ],
+          "pros": [
+            "full control over positioning",
+            "direct customer relationships"
+          ],
+          "cons": [
+            "very high upfront investment (estimated $3–5M+)",
+            "12+ months before market readiness",
+            "requires deep local regulatory expertise",
+            "diverts engineering resources from core markets"
+          ]
+        },
+        "option_b": {
+          "name": "Partnership or acquisition",
+          "description": "Partner with or acquire a small domestic player to gain instant market access and regulatory compliance",
+          "prerequisites": [
+            "suitable acquisition target or willing partner",
+            "sufficient capital for M&A",
+            "integration capability"
+          ],
+          "pros": [
+            "faster access to compliant product and local customers",
+            "avoids building regulatory expertise from scratch"
+          ],
+          "cons": [
+            "high acquisition cost relative to company stage",
+            "integration risk",
+            "cultural and organizational challenges",
+            "limited suitable targets in a fragmented market"
+          ]
+        }
+      },
+      "chapter_7_risks_assumptions_and_kill_criteria": {
+        "key_assumptions": [
+          {
+            "assumption": "Japanese SMBs are ready to adopt cloud-based expense tools",
+            "risk": "Digital transformation in SMBs remains slow due to cultural and structural inertia",
+            "validation_method": "Market surveys and pilot program"
+          },
+          {
+            "assumption": "Product can achieve full Japanese regulatory compliance within budget",
+            "risk": "Compliance costs exceed estimates and consume disproportionate engineering resources",
+            "validation_method": "Regulatory gap analysis and cost modeling"
+          },
+          {
+            "assumption": "The client can build credible local distribution",
+            "risk": "Inability to recruit partner channels or local sales talent",
+            "validation_method": "Partner outreach and talent market assessment"
+          }
+        ],
+        "kill_criteria": {
+          "evaluation_window_months": "Not applicable — recommendation is No-Go",
+          "criteria": [
+            "Revisit only if Japan mandates digital expense reporting for SMBs",
+            "Revisit if client reaches $50M+ ARR with resources to fund multi-year localization",
+            "Revisit if a compelling acquisition target becomes available at reasonable valuation"
+          ]
+        }
+      },
+      "chapter_8_final_recommendation": {
+        "attractiveness_summary": "Japan is a large economy but the accessible SMB expense management market is small, slow-growing, and structurally resistant to foreign SaaS entrants",
+        "feasibility_summary": "Regulatory complexity, deeply entrenched domestic competitors, paper-based workflows, and high localization costs make entry prohibitively expensive relative to the client's current stage and resources",
+        "final_recommendation": {
+          "decision": "No-Go",
+          "recommended_strategy": [
+            "Do not enter Japan at this stage",
+            "Focus resources on deepening penetration in US and UK and expanding to adjacent English-speaking or EU markets"
+          ],
+          "conditions": [
+            "Revisit in 2–3 years if regulatory tailwinds emerge",
+            "Monitor Japanese e-invoice mandate adoption rates",
+            "Opportunistically evaluate acquisition targets"
+          ],
+          "fallback": "Redirect international expansion budget to higher-probability markets such as Canada, Australia, or Western Europe"
+        }
+      }
+    }
+  ]
+}
