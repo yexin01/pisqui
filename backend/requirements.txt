@@ -9,6 +9,7 @@ httpx==0.26.0
 # Database
 sqlalchemy==2.0.36
 aiosqlite==0.19.0
+asyncpg==0.30.0
 alembic==1.13.1
 
 # Tabular Processing
