@@ -1,0 +1,42 @@
+.rolling-text {
+  display: inline-block;
+  font-family: 'Geist Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-weight: 500;
+}
+
+.rolling-char {
+  display: inline-block;
+  position: relative;
+  overflow: hidden;
+  vertical-align: top;
+}
+
+.char-wrapper {
+  display: inline-block;
+  position: relative;
+  transition: transform 0.4s cubic-bezier(0.76, 0, 0.24, 1);
+  will-change: transform;
+  transform: translateZ(0);
+}
+
+.rolling-char:hover .char-wrapper {
+  transform: translateY(-100%);
+}
+
+.char-original,
+.char-alternate {
+  display: block;
+  height: 1em;
+  line-height: 1em;
+}
+
+.char-alternate {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  opacity: 0.9;
+}
+
+.char-original.char-hovered {
+  opacity: 0.7;
+}

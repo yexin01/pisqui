@@ -1,0 +1,197 @@
+import { useState, useEffect } from 'react'
+import { useNavigate, Link } from 'react-router-dom'
+import { getAnalyses } from '../services/api'
+import ScrollReveal from '../components/ScrollReveal'
+import { FileText, Clock, CheckCircle, XCircle } from 'lucide-react'
+import '../styles/History.css'
+import '../styles/ScrollReveal.css'
+
+/**
+ * History page - Apple-inspired design showing analysis history
+ */
+function History() {
+  const [analyses, setAnalyses] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    async function fetchAnalyses() {
+      try {
+        const data = await getAnalyses()
+        setAnalyses(data)
+      } catch (err) {
+        setError('Failed to load analysis history')
+      } finally {
+        setLoading(false)
+      }
+    }
+    fetchAnalyses()
+  }, [])
+
+  const formatAnalysisType = (type) => {
+    return type.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
+  }
+
+  const formatDate = (dateString) => {
+    return new Date(dateString).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    })
+  }
+
+  if (loading) {
+    return (
+      <div className="history-page">
+        <div className="history-loading">
+          <div className="history-spinner">
+            <div className="history-spinner-circle"></div>
+            <div className="history-spinner-circle"></div>
+          </div>
+          <p className="history-loading-text">Loading history</p>
+        </div>
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="history-page">
+        <div className="history-error">
+          <p>{error}</p>
+          <button className="btn-retry" onClick={() => window.location.reload()}>
+            Retry
+          </button>
+        </div>
+
+        {/* Footer */}
+        <footer className="landing-footer">
+          <div className="footer-content">
+            <div className="footer-section">
+              <div className="footer-title">Pisqui</div>
+              <p>Consulting. Reinvented.</p>
+            </div>
+            <div className="footer-section">
+              <div className="footer-heading">Product</div>
+              <Link to="/dashboard">Dashboard</Link>
+              <a href="#agents">Agents</a>
+              <Link to="/history">Examples</Link>
+            </div>
+            <div className="footer-section">
+              <div className="footer-heading">Analysis</div>
+              <span>Market Entry</span>
+              <span>Product Launch</span>
+              <span>Growth Strategy</span>
+            </div>
+          </div>
+          <div className="footer-bottom">
+            <p>Copyright © 2026 Pisqui Inc. All rights reserved.</p>
+          </div>
+        </footer>
+      </div>
+    )
+  }
+
+  return (
+    <div className="history-page">
+      <div className="history-container">
+        <ScrollReveal animation="fade-up">
+          <div className="history-header">
+            <div className="history-header-content">
+              <h1>Analysis History</h1>
+              <p>View and access your previous analyses</p>
+            </div>
+            <button className="btn-new-analysis" onClick={() => navigate('/dashboard')}>
+              New Analysis
+            </button>
+          </div>
+        </ScrollReveal>
+
+        {analyses.length === 0 ? (
+          <ScrollReveal animation="zoom-in" delay={100}>
+            <div className="history-empty">
+              <div className="history-empty-icon">
+                <FileText size={64} />
+              </div>
+              <h3>No analyses yet</h3>
+              <p>Run your first analysis to see it here</p>
+              <button className="btn-new-analysis" onClick={() => navigate('/dashboard')}>
+                Start Analysis
+              </button>
+            </div>
+          </ScrollReveal>
+        ) : (
+          <ScrollReveal animation="fade-up" delay={100}>
+            <div className="history-list">
+              {analyses.map((analysis, index) => (
+                <ScrollReveal key={analysis.analysis_id} animation="fade-up" delay={index * 50}>
+                  <div className="history-item">
+                    <p className="history-item-company">
+                      {analysis.company_name}
+                    </p>
+                    <p className="history-item-type">
+                      {formatAnalysisType(analysis.analysis_type)}
+                    </p>
+                    <div className="history-item-date">
+                      <Clock size={14} />
+                      {formatDate(analysis.created_at)}
+                    </div>
+                    <div className={`history-item-status ${analysis.status === 'completed' ? 'completed' : 'failed'}`}>
+                      {analysis.status === 'completed' ? (
+                        <>
+                          <CheckCircle size={14} />
+                          Completed
+                        </>
+                      ) : (
+                        <>
+                          <XCircle size={14} />
+                          Failed
+                        </>
+                      )}
+                    </div>
+                    <button
+                      className="btn-view-report"
+                      onClick={() => navigate(`/report/${analysis.analysis_id}`)}
+                    >
+                      View Report
+                    </button>
+                  </div>
+                </ScrollReveal>
+              ))}
+            </div>
+          </ScrollReveal>
+        )}
+      </div>
+
+      {/* Footer */}
+      <footer className="landing-footer">
+        <div className="footer-content">
+          <div className="footer-section">
+            <div className="footer-title">Pisqui</div>
+            <p>Consulting. Reinvented.</p>
+          </div>
+          <div className="footer-section">
+            <div className="footer-heading">Product</div>
+            <Link to="/dashboard">Dashboard</Link>
+            <a href="#agents">Agents</a>
+            <Link to="/history">Examples</Link>
+          </div>
+          <div className="footer-section">
+            <div className="footer-heading">Analysis</div>
+            <span>Market Entry</span>
+            <span>Product Launch</span>
+            <span>Growth Strategy</span>
+          </div>
+        </div>
+        <div className="footer-bottom">
+          <p>Copyright © 2026 Pisqui Inc. All rights reserved.</p>
+        </div>
+      </footer>
+    </div>
+  )
+}
+
+export default History

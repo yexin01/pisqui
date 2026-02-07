@@ -1,0 +1,363 @@
+/* History - Apple-inspired Design */
+
+.history-page {
+  background: #000000;
+  color: #f5f5f7;
+  min-height: 100vh;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.history-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 60px 24px 120px;
+}
+
+/* Header */
+.history-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 60px;
+}
+
+.history-header-content h1 {
+  font-size: 48px;
+  line-height: 1.08;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: #f5f5f7;
+  margin: 0 0 12px 0;
+}
+
+.history-header-content p {
+  font-size: 21px;
+  line-height: 1.381;
+  font-weight: 400;
+  letter-spacing: 0.011em;
+  color: #a1a1a6;
+  margin: 0;
+}
+
+.btn-new-analysis {
+  background: #bf4800;
+  color: #fff;
+  padding: 12px 24px;
+  border-radius: 980px;
+  font-size: 17px;
+  font-weight: 500;
+  border: none;
+  cursor: pointer;
+  transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  white-space: nowrap;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-new-analysis::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, transparent 100%);
+  opacity: 0;
+  transition: opacity 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.btn-new-analysis:hover {
+  background: #ff6b35;
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 12px 32px rgba(191, 72, 0, 0.5);
+}
+
+.btn-new-analysis:hover::before {
+  opacity: 1;
+}
+
+.btn-new-analysis:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* Empty State */
+.history-empty {
+  background: #161617;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 24px;
+  padding: 80px 40px;
+  text-align: center;
+}
+
+.history-empty-icon {
+  color: #636366;
+  margin-bottom: 24px;
+}
+
+.history-empty h3 {
+  font-size: 28px;
+  line-height: 1.14;
+  font-weight: 700;
+  color: #f5f5f7;
+  margin: 0 0 12px 0;
+}
+
+.history-empty p {
+  font-size: 17px;
+  line-height: 1.47;
+  color: #a1a1a6;
+  margin: 0 0 32px 0;
+}
+
+/* Analysis List */
+.history-list {
+  background: #161617;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 24px;
+  overflow: hidden;
+}
+
+.history-item {
+  padding: 28px 32px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  display: grid;
+  grid-template-columns: 2fr 2fr 2fr 1.5fr auto;
+  gap: 24px;
+  align-items: center;
+  transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  position: relative;
+}
+
+.history-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 3px;
+  height: 100%;
+  background: #bf4800;
+  opacity: 0;
+  transition: opacity 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.history-item:last-child {
+  border-bottom: none;
+}
+
+.history-item:hover {
+  background: rgba(255, 255, 255, 0.05);
+  transform: translateX(4px);
+}
+
+.history-item:hover::before {
+  opacity: 1;
+}
+
+.history-item-company {
+  font-size: 17px;
+  line-height: 1.47;
+  font-weight: 600;
+  color: #f5f5f7;
+  margin: 0;
+}
+
+.history-item-type {
+  font-size: 15px;
+  line-height: 1.47;
+  color: #a1a1a6;
+  margin: 0;
+}
+
+.history-item-date {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1.42859;
+  color: #86868b;
+}
+
+.history-item-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.history-item-status.completed {
+  color: #10b981;
+}
+
+.history-item-status.failed {
+  color: #ef4444;
+}
+
+.btn-view-report {
+  background: rgba(255, 255, 255, 0.05);
+  color: #f5f5f7;
+  padding: 8px 20px;
+  border-radius: 980px;
+  font-size: 15px;
+  font-weight: 500;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  white-space: nowrap;
+}
+
+.btn-view-report:hover {
+  background: rgba(255, 255, 255, 0.1);
+  transform: translateY(-1px);
+}
+
+/* Loading State */
+.history-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+}
+
+.history-spinner {
+  width: 60px;
+  height: 60px;
+  position: relative;
+  margin-bottom: 24px;
+}
+
+.history-spinner-circle {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border: 3px solid rgba(255, 255, 255, 0.1);
+  border-top-color: #bf4800;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+.history-spinner-circle:nth-child(2) {
+  width: 70%;
+  height: 70%;
+  top: 15%;
+  left: 15%;
+  border-top-color: #ff6b35;
+  animation-duration: 1.5s;
+  animation-direction: reverse;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.history-loading-text {
+  font-size: 21px;
+  line-height: 1.19048;
+  font-weight: 500;
+  color: #f5f5f7;
+}
+
+/* Error State */
+.history-error {
+  text-align: center;
+  padding: 80px 24px;
+}
+
+.history-error p {
+  font-size: 19px;
+  line-height: 1.47;
+  color: #ef4444;
+  margin: 0 0 24px 0;
+}
+
+.btn-retry {
+  background: #bf4800;
+  color: #fff;
+  padding: 12px 24px;
+  border-radius: 980px;
+  font-size: 17px;
+  font-weight: 500;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.btn-retry:hover {
+  background: #ff6b35;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(191, 72, 0, 0.4);
+}
+
+/* Responsive */
+@media (max-width: 1068px) {
+  .history-container {
+    padding: 60px 24px 100px;
+  }
+
+  .history-item {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 24px;
+  }
+
+  .history-item-company {
+    font-size: 19px;
+  }
+
+  .btn-view-report {
+    width: 100%;
+  }
+}
+
+@media (max-width: 820px) {
+  .history-container {
+    padding: 40px 20px 80px;
+  }
+
+  .history-header {
+    flex-direction: column;
+    gap: 24px;
+    align-items: stretch;
+  }
+
+  .history-header-content h1 {
+    font-size: 36px;
+  }
+
+  .history-header-content p {
+    font-size: 17px;
+  }
+
+  .btn-new-analysis {
+    width: 100%;
+  }
+
+  .history-empty {
+    padding: 60px 24px;
+  }
+}
+
+@media (max-width: 640px) {
+  .history-container {
+    padding: 32px 16px 60px;
+  }
+
+  .history-header-content h1 {
+    font-size: 32px;
+  }
+
+  .history-header-content p {
+    font-size: 15px;
+  }
+
+  .history-empty h3 {
+    font-size: 24px;
+  }
+
+  .history-empty p {
+    font-size: 15px;
+  }
+}

@@ -1,0 +1,82 @@
+/* Navigation - Apple-inspired matching Landing page */
+
+.landing-nav {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 0 max(20px, env(safe-area-inset-right));
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 100%;
+}
+
+.nav-logo {
+  font-size: 21px;
+  font-weight: 600;
+  color: #f5f5f7;
+  text-decoration: none;
+  letter-spacing: -0.01em;
+  transition: opacity 0.3s;
+}
+
+.nav-logo:hover {
+  opacity: 0.7;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
+.nav-links a {
+  font-size: 12px;
+  color: #f5f5f7;
+  text-decoration: none;
+  transition: opacity 0.3s;
+}
+
+.nav-links a:hover {
+  opacity: 0.7;
+}
+
+.nav-links a.active {
+  opacity: 1;
+  font-weight: 500;
+}
+
+.nav-cta {
+  background: #bf4800;
+  color: #fff;
+  padding: 4px 14px;
+  border-radius: 980px;
+  font-size: 12px;
+  font-weight: 400;
+  transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.nav-cta:hover {
+  background: #ff6b35;
+  opacity: 1 !important;
+  transform: scale(1.05);
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+  .nav-links {
+    gap: 20px;
+  }
+
+  .nav-links a:not(.nav-cta) {
+    display: none;
+  }
+
+  .nav-cta {
+    padding: 6px 16px;
+  }
+}

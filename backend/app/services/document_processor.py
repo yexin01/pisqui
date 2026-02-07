@@ -1,0 +1,510 @@
+"""
+Document Processing Service - Handles PDF upload and text extraction.
+
+This service:
+1. Accepts PDF files or raw text input
+2. Extracts text content from PDFs
+3. Structures the extracted data into JSON format
+4. Prepares data for analysis agents
+"""
+import io
+import json
+import re
+from typing import Dict, Any, Optional, List
+from datetime import datetime, timezone
+import openai
+from app.config import settings
+
+
+class DocumentProcessor:
+    """
+    Processes documents (PDF or text) and extracts structured data.
+    
+    The extraction pipeline:
+    1. Parse raw content (PDF → text, or use provided text)
+    2. Clean and normalize the text
+    3. Extract key entities and information using LLM
+    4. Structure into analysis-ready JSON format
+    """
+    
+    def __init__(self):
+        self.client = openai.AsyncOpenAI(api_key=settings.OPENAI_API_KEY)
+        self.model = settings.OPENAI_MODEL
+    
+    def extract_text_from_pdf(self, pdf_content: bytes) -> str:
+        """
+        Extract text content from a PDF file.
+        Delegates to pypdf (same library as PDFProcessor) for consistent extraction.
+        
+        Args:
+            pdf_content: Raw PDF bytes
+            
+        Returns:
+            Extracted text content
+        """
+        try:
+            import pypdf
+            pdf_file = io.BytesIO(pdf_content)
+            reader = pypdf.PdfReader(pdf_file)
+            
+            text_content = []
+            for page_num, page in enumerate(reader.pages):
+                page_text = page.extract_text()
+                if page_text:
+                    text_content.append(f"--- Page {page_num + 1} ---\n{page_text}")
+            
+            return "\n\n".join(text_content)
+            
+        except Exception as e:
+            raise ValueError(f"Failed to extract text from PDF: {str(e)}")
+    
+    def clean_text(self, text: str) -> str:
+        """
+        Clean and normalize extracted text.
+        
+        - Remove excessive whitespace
+        - Fix common OCR issues
+        - Normalize line breaks
+        """
+        # Remove excessive whitespace
+        text = re.sub(r'\s+', ' ', text)
+        # Fix common issues
+        text = re.sub(r'\s+([.,;:!?])', r'\1', text)
+        # Restore paragraph breaks
+        text = re.sub(r'(\.)\s+([A-Z])', r'\1\n\n\2', text)
+        return text.strip()
+    
+    async def extract_structured_data(
+        self,
+        raw_text: str,
+        analysis_type: str,
+        additional_context: Optional[str] = None
+    ) -> Dict[str, Any]:
+        """
+        Use LLM to extract structured data from raw text.
+        
+        This transforms unstructured document content into a structured
+        JSON format ready for analysis agents.
+        """
+        
+        extraction_prompts = {
+            # Mapped to actual AnalysisTypeEnum values
+            "strategic_assessment": self._get_growth_strategy_extraction_prompt(),
+            "gtm_channel_audit": self._get_market_entry_extraction_prompt(),
+            "pricing_packaging_review": self._get_competitive_positioning_extraction_prompt(),
+            "cash_runway_plan": self._get_investment_decision_extraction_prompt(),
+            "acquisition_retention_diagnostic": self._get_product_launch_extraction_prompt(),
+            "market_entry_scan": self._get_market_entry_extraction_prompt(),
+            # Legacy names kept for backward compatibility
+            "market_entry_strategy": self._get_market_entry_extraction_prompt(),
+            "product_launch_analysis": self._get_product_launch_extraction_prompt(),
+            "growth_strategy_assessment": self._get_growth_strategy_extraction_prompt(),
+            "competitive_positioning": self._get_competitive_positioning_extraction_prompt(),
+            "investment_decision_analysis": self._get_investment_decision_extraction_prompt(),
+            "digital_transformation_strategy": self._get_digital_transformation_extraction_prompt()
+        }
+        
+        system_prompt = extraction_prompts.get(analysis_type, self._get_generic_extraction_prompt())
+        
+        user_prompt = f"""Extract structured information from the following document for a {analysis_type.replace('_', ' ')} analysis.
+
+DOCUMENT CONTENT:
+{raw_text[:15000]}  # Limit to avoid token overflow
+
+{f"ADDITIONAL CONTEXT: {additional_context}" if additional_context else ""}
+
+Extract all relevant information and return as a valid JSON object. If information is not found, use null or provide your best inference marked as "[Inferred]"."""
+
+        try:
+            response = await self.client.chat.completions.create(
+                model=self.model,
+                messages=[
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": user_prompt}
+                ],
+                response_format={"type": "json_object"},
+                temperature=0.2,
+                max_tokens=2000
+            )
+            
+            extracted_data = json.loads(response.choices[0].message.content)
+            
+            # Add metadata
+            extracted_data["_metadata"] = {
+                "extraction_timestamp": datetime.now(timezone.utc).isoformat(),
+                "source_type": "document",
+                "analysis_type": analysis_type,
+                "character_count": len(raw_text)
+            }
+            
+            return extracted_data
+            
+        except Exception as e:
+            return {
+                "error": f"Extraction failed: {str(e)}",
+                "raw_text_preview": raw_text[:500],
+                "_metadata": {
+                    "extraction_timestamp": datetime.now(timezone.utc).isoformat(),
+                    "source_type": "document",
+                    "analysis_type": analysis_type,
+                    "status": "failed"
+                }
+            }
+    
+    def _get_market_entry_extraction_prompt(self) -> str:
+        return """You are a senior due diligence analyst specializing in market entry analysis.
+
+Extract the following information from the provided document and return as JSON:
+
+{
+    "company_profile": {
+        "company_name": "string",
+        "industry": "string",
+        "current_markets": "string",
+        "company_size": "string (revenue or employees)",
+        "founding_year": "string or null",
+        "headquarters": "string or null"
+    },
+    "target_market": {
+        "market_name": "string",
+        "market_size": "string (estimated TAM/SAM/SOM if available)",
+        "growth_rate": "string or null",
+        "key_segments": ["list of segments"],
+        "regulatory_environment": "string or null"
+    },
+    "competitive_landscape": {
+        "key_competitors": ["list of competitor names"],
+        "market_leaders": ["list of market leaders"],
+        "competitive_intensity": "Low/Medium/High"
+    },
+    "company_capabilities": {
+        "core_strengths": ["list of strengths"],
+        "relevant_experience": "string",
+        "available_resources": "string",
+        "budget_indication": "string or null"
+    },
+    "entry_considerations": {
+        "timeline": "string or null",
+        "entry_barriers": ["list of barriers"],
+        "success_factors": ["list of factors"],
+        "risks_identified": ["list of risks"]
+    },
+    "additional_notes": "string - any other relevant information"
+}
+
+Be thorough and extract all available information. Mark inferred data with [Inferred]."""
+
+    def _get_product_launch_extraction_prompt(self) -> str:
+        return """You are a senior due diligence analyst specializing in product launch analysis.
+
+Extract the following information from the provided document and return as JSON:
+
+{
+    "company_profile": {
+        "company_name": "string",
+        "industry": "string",
+        "existing_products": ["list of current products"],
+        "market_position": "string"
+    },
+    "product_details": {
+        "product_name": "string",
+        "product_description": "string",
+        "product_category": "string",
+        "unique_features": ["list of features"],
+        "development_stage": "string",
+        "intellectual_property": "string or null"
+    },
+    "target_market": {
+        "target_audience": "string",
+        "customer_segments": ["list of segments"],
+        "market_size": "string or null",
+        "customer_pain_points": ["list of pain points"]
+    },
+    "commercial_strategy": {
+        "pricing_strategy": "string",
+        "price_point": "string or null",
+        "distribution_channels": ["list of channels"],
+        "marketing_approach": "string or null"
+    },
+    "launch_plan": {
+        "launch_timeline": "string",
+        "launch_budget": "string or null",
+        "key_milestones": ["list of milestones"],
+        "go_to_market_strategy": "string"
+    },
+    "competitive_analysis": {
+        "competing_products": ["list of competing products"],
+        "competitive_advantages": ["list of advantages"],
+        "competitive_threats": ["list of threats"]
+    },
+    "additional_notes": "string"
+}
+
+Be thorough and extract all available information. Mark inferred data with [Inferred]."""
+
+    def _get_growth_strategy_extraction_prompt(self) -> str:
+        return """You are a senior due diligence analyst specializing in growth strategy analysis.
+
+Extract the following information from the provided document and return as JSON:
+
+{
+    "company_profile": {
+        "company_name": "string",
+        "industry": "string",
+        "current_revenue": "string",
+        "employee_count": "string or null",
+        "years_in_business": "string or null"
+    },
+    "current_state": {
+        "business_model": "string",
+        "market_position": "string",
+        "key_products_services": ["list"],
+        "geographic_presence": "string",
+        "customer_base": "string"
+    },
+    "growth_objectives": {
+        "growth_target": "string (percentage or absolute)",
+        "time_horizon": "string",
+        "priority_areas": ["list of focus areas"],
+        "strategic_vision": "string"
+    },
+    "resources_constraints": {
+        "available_capital": "string or null",
+        "human_resources": "string or null",
+        "technology_capabilities": "string or null",
+        "key_constraints": ["list of constraints"]
+    },
+    "growth_options": {
+        "options_considered": ["list of growth options"],
+        "organic_opportunities": ["list"],
+        "inorganic_opportunities": ["list - M&A, partnerships"],
+        "market_expansion_options": ["list"]
+    },
+    "risk_factors": {
+        "internal_risks": ["list"],
+        "external_risks": ["list"],
+        "market_risks": ["list"]
+    },
+    "additional_notes": "string"
+}
+
+Be thorough and extract all available information. Mark inferred data with [Inferred]."""
+
+    def _get_competitive_positioning_extraction_prompt(self) -> str:
+        return """You are a senior due diligence analyst specializing in competitive positioning analysis.
+
+Extract the following information from the provided document and return as JSON:
+
+{
+    "company_profile": {
+        "company_name": "string",
+        "industry": "string",
+        "market_share": "string or null",
+        "brand_perception": "string or null"
+    },
+    "current_positioning": {
+        "value_proposition": "string",
+        "target_segments": ["list of customer segments"],
+        "key_differentiators": ["list"],
+        "positioning_statement": "string or null"
+    },
+    "competitive_landscape": {
+        "direct_competitors": [
+            {
+                "name": "string",
+                "market_share": "string or null",
+                "strengths": ["list"],
+                "weaknesses": ["list"]
+            }
+        ],
+        "indirect_competitors": ["list"],
+        "new_entrants": ["list or null"],
+        "substitute_products": ["list or null"]
+    },
+    "competitive_analysis": {
+        "competitive_advantages": ["list"],
+        "competitive_weaknesses": ["list"],
+        "opportunities": ["list"],
+        "threats": ["list"]
+    },
+    "market_dynamics": {
+        "market_trends": ["list"],
+        "customer_preferences": ["list"],
+        "technology_shifts": ["list or null"],
+        "regulatory_changes": ["list or null"]
+    },
+    "strategic_options": {
+        "positioning_options": ["list of potential positions"],
+        "differentiation_opportunities": ["list"],
+        "defensive_strategies": ["list"]
+    },
+    "additional_notes": "string"
+}
+
+Be thorough and extract all available information. Mark inferred data with [Inferred]."""
+
+    def _get_investment_decision_extraction_prompt(self) -> str:
+        return """You are a senior due diligence analyst specializing in investment decision analysis.
+
+Extract the following information from the provided document and return as JSON:
+
+{
+    "company_profile": {
+        "company_name": "string",
+        "industry": "string",
+        "current_financial_position": "string",
+        "credit_rating": "string or null"
+    },
+    "investment_overview": {
+        "investment_description": "string",
+        "investment_type": "string (CapEx, M&A, R&D, etc.)",
+        "investment_amount": "string",
+        "investment_timeline": "string"
+    },
+    "financial_projections": {
+        "expected_returns": "string",
+        "payback_period": "string",
+        "npv_estimate": "string or null",
+        "irr_estimate": "string or null",
+        "revenue_impact": "string or null",
+        "cost_savings": "string or null"
+    },
+    "strategic_rationale": {
+        "strategic_fit": "string",
+        "synergies": ["list of expected synergies"],
+        "competitive_impact": "string",
+        "market_opportunity": "string"
+    },
+    "risk_assessment": {
+        "financial_risks": ["list"],
+        "operational_risks": ["list"],
+        "market_risks": ["list"],
+        "execution_risks": ["list"]
+    },
+    "alternatives": {
+        "alternative_uses_of_capital": ["list"],
+        "opportunity_cost": "string or null",
+        "do_nothing_scenario": "string"
+    },
+    "funding_structure": {
+        "funding_source": "string",
+        "debt_equity_mix": "string or null",
+        "financial_constraints": ["list"]
+    },
+    "additional_notes": "string"
+}
+
+Be thorough and extract all available information. Mark inferred data with [Inferred]."""
+
+    def _get_digital_transformation_extraction_prompt(self) -> str:
+        return """You are a senior due diligence analyst specializing in digital transformation analysis.
+
+Extract the following information from the provided document and return as JSON:
+
+{
+    "company_profile": {
+        "company_name": "string",
+        "industry": "string",
+        "company_size": "string",
+        "geographic_scope": "string"
+    },
+    "current_digital_state": {
+        "digital_maturity_level": "string (Beginner/Developing/Mature/Advanced)",
+        "current_technology_stack": ["list of technologies"],
+        "legacy_systems": ["list"],
+        "digital_capabilities": ["list"],
+        "data_infrastructure": "string"
+    },
+    "transformation_objectives": {
+        "transformation_goals": ["list of goals"],
+        "priority_areas": ["list"],
+        "success_metrics": ["list of KPIs"],
+        "timeline": "string"
+    },
+    "operational_context": {
+        "key_pain_points": ["list of current challenges"],
+        "process_inefficiencies": ["list"],
+        "customer_experience_gaps": ["list"],
+        "employee_experience_gaps": ["list"]
+    },
+    "resources_constraints": {
+        "available_budget": "string",
+        "internal_capabilities": "string",
+        "external_support_needed": ["list"],
+        "organizational_readiness": "string"
+    },
+    "technology_considerations": {
+        "target_technologies": ["list"],
+        "integration_requirements": ["list"],
+        "security_requirements": ["list"],
+        "compliance_requirements": ["list"]
+    },
+    "change_management": {
+        "stakeholder_alignment": "string",
+        "training_needs": ["list"],
+        "cultural_barriers": ["list"],
+        "change_readiness": "string"
+    },
+    "additional_notes": "string"
+}
+
+Be thorough and extract all available information. Mark inferred data with [Inferred]."""
+
+    def _get_generic_extraction_prompt(self) -> str:
+        return """You are a senior due diligence analyst.
+
+Extract all relevant business information from the provided document and return as a structured JSON object.
+
+Include:
+- Company information (name, industry, size, etc.)
+- Financial data (revenue, budget, investments, etc.)
+- Strategic information (goals, plans, market position, etc.)
+- Competitive information (competitors, market share, etc.)
+- Risk factors and challenges
+- Any other relevant business intelligence
+
+Structure the JSON logically based on the content found."""
+
+    async def process_document(
+        self,
+        content: bytes | str,
+        analysis_type: str,
+        is_pdf: bool = False,
+        additional_context: Optional[str] = None
+    ) -> Dict[str, Any]:
+        """
+        Main entry point for document processing.
+        
+        Args:
+            content: PDF bytes or raw text string
+            analysis_type: The type of analysis to prepare for
+            is_pdf: Whether the content is a PDF file
+            additional_context: Any additional context from the user
+            
+        Returns:
+            Structured JSON data ready for analysis
+        """
+        # Step 1: Extract raw text
+        if is_pdf:
+            raw_text = self.extract_text_from_pdf(content)
+        else:
+            raw_text = content if isinstance(content, str) else content.decode('utf-8')
+        
+        # Step 2: Clean the text
+        cleaned_text = self.clean_text(raw_text)
+        
+        # Step 3: Extract structured data
+        structured_data = await self.extract_structured_data(
+            cleaned_text,
+            analysis_type,
+            additional_context
+        )
+        
+        # Add raw text for reference
+        structured_data["_raw_text_preview"] = cleaned_text[:2000]
+        
+        return structured_data
+
+
+# Singleton instance
+document_processor = DocumentProcessor()

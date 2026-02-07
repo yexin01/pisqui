@@ -1,0 +1,70 @@
+/* Scroll Reveal Animations */
+
+.scroll-reveal {
+  transition: opacity 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+              transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+/* Fade Up */
+.scroll-reveal.fade-up {
+  opacity: 0;
+  transform: translateY(40px);
+}
+
+.scroll-reveal.fade-up.revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Fade In */
+.scroll-reveal.fade-in {
+  opacity: 0;
+}
+
+.scroll-reveal.fade-in.revealed {
+  opacity: 1;
+}
+
+/* Scale Up */
+.scroll-reveal.scale-up {
+  opacity: 0;
+  transform: scale(0.95);
+}
+
+.scroll-reveal.scale-up.revealed {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Slide In Left */
+.scroll-reveal.slide-left {
+  opacity: 0;
+  transform: translateX(-60px);
+}
+
+.scroll-reveal.slide-left.revealed {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* Slide In Right */
+.scroll-reveal.slide-right {
+  opacity: 0;
+  transform: translateX(60px);
+}
+
+.scroll-reveal.slide-right.revealed {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* Zoom In */
+.scroll-reveal.zoom-in {
+  opacity: 0;
+  transform: scale(0.8);
+}
+
+.scroll-reveal.zoom-in.revealed {
+  opacity: 1;
+  transform: scale(1);
+}

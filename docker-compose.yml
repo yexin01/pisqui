@@ -1,0 +1,79 @@
+# PISQUI - Multi-Agent Strategic Decision Platform
+# Docker Compose Configuration
+#
+# Usage:
+#   docker compose up --build
+#
+# This will start:
+#   - Frontend on http://localhost:3000
+#   - Backend on http://localhost:8000
+#   - Qdrant vector database on http://localhost:6333
+
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.7.3
+    container_name: pisqui-qdrant
+    ports:
+      - "6333:6333"  # REST API
+      - "6334:6334"  # gRPC
+    volumes:
+      - qdrant-data:/qdrant/storage
+    environment:
+      - QDRANT__SERVICE__GRPC_PORT=6334
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:6333/readyz"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: pisqui-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - OPENAI_MODEL=${OPENAI_MODEL:-gpt-4o}
+      - DATABASE_URL=sqlite+aiosqlite:///./data/pisqui.db
+      - DEBUG=false
+      - FRONTEND_URL=http://localhost:3000
+      # Vector Database
+      - QDRANT_HOST=qdrant
+      - QDRANT_PORT=6333
+      # Web Search
+      - TAVILY_API_KEY=${TAVILY_API_KEY}
+      # Feature Flags
+      - ENABLE_RAG=true
+      - ENABLE_WEB_RESEARCH=true
+    volumes:
+      - pisqui-data:/app/data
+    depends_on:
+      - qdrant
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: pisqui-frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  pisqui-data:
+    driver: local
+  qdrant-data:
+    driver: local

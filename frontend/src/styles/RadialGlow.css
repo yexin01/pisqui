@@ -1,0 +1,27 @@
+.radial-glow {
+  position: relative;
+  isolation: isolate;
+}
+
+.radial-glow::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: radial-gradient(
+    600px circle at var(--glow-x) var(--glow-y),
+    rgba(99, 102, 241, 0.15),
+    transparent 40%
+  );
+  opacity: var(--glow-opacity);
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.radial-glow > * {
+  position: relative;
+  z-index: 1;
+}
