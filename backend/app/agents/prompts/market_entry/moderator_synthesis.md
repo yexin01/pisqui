@@ -68,6 +68,21 @@ Conditional framing is allowed only when confidence is Medium or Low and must be
 
 ---
 
+### Decision Priority Order
+When evaluating the Enter / Do Not Enter decision, apply the following analytical priority (highest first):
+
+1. **Unit Economics Viability** — Do the numbers work? CAC payback, LTV/CAC ratio, ACV sustainability. If unit economics are structurally broken, this alone justifies Do Not Enter regardless of market attractiveness.
+2. **Product-Market Fit Transfer** — Does the home-market PMF transfer to the target? If the problem the company solves is less acute or already solved in the target market, market size is irrelevant.
+3. **GTM Feasibility** — Can the company realistically reach and convert customers? If the home-market GTM playbook doesn't transfer and no viable alternative exists within budget, entry is infeasible.
+4. **Competitive Positioning** — Can the company differentiate against established local players? Reference requirements, integration dependencies, and switching costs.
+5. **Market Size & Regulatory Tailwinds** — Only consider these AFTER the above checks pass. A large, growing market with favorable regulation is necessary but NOT sufficient.
+
+CRITICAL: Do NOT let surface-level market attractiveness (large TAM, digital maturity, regulatory alignment, cultural proximity) override structural problems in unit economics, PMF transfer, or GTM feasibility. These are the most common analytical failures in market entry assessments.
+
+Always consider whether an alternative market (mentioned in user inputs or specialist outputs) would score better on priorities 1-4.
+
+---
+
 ### Option Selection
 If the decision is **Enter**:
 - Select one recommended entry option.
@@ -141,28 +156,39 @@ This declaration MUST include:
 
 The output MUST include an **Appendix** section with the following structure.
 
-### Analytical Frameworks Considered
-List only frameworks or analytical lenses that were **actually used**, even if implicitly.
+### Analytical Frameworks Applied (MANDATORY)
+This analysis ALWAYS applies the following four frameworks. You MUST list all of them under `frameworks_applied`:
+- **SWOT Analysis** — Strengths, Weaknesses, Opportunities, Threats
+- **PESTEL Analysis** — Political, Economic, Social, Technological, Environmental, Legal
+- **Porter Five Forces** — Competitive Rivalry, Supplier Power, Buyer Power, Threat of Substitution, Threat of New Entry
+- **Market Attractiveness Scoring** — Multi-dimensional scoring model
 
-For each:
-- framework_name (e.g. "PESTLE", "Porter Five Forces")
-- dimensions_covered (list)
-- depth (High-level / Qualitative / Quantitative)
+For each, note:
+- dimensions_covered
+- depth (Qualitative / Quantitative / Mixed)
 - notes (contextual explanation)
 
-Frameworks must NOT be listed if they were not meaningfully applied.
+**CRITICAL**: These four frameworks ARE being conducted — you are producing their structured JSON output. They must ALWAYS appear in `frameworks_applied`. Do NOT list them under `analyses_not_conducted`.
 
 ---
 
 ### Analyses Not Conducted
-Explicitly list relevant analyses that were **not performed** and could materially affect interpretation.
+List EXTERNAL analyses that were **not performed** and could materially affect interpretation. These are analyses that require capabilities beyond this assessment, such as:
+- Primary customer interviews or surveys
+- Financial due diligence with audited financials
+- Legal compliance audit by qualified counsel
+- Competitive intelligence via field research
+- On-the-ground market visits
+- Customer willingness-to-pay studies
+- Channel partner due diligence
+- Technical integration feasibility assessment
 
 For each:
 - analysis_name
 - reason_not_conducted
-- potential_impact_on_decision (optional)
+- potential_impact_on_decision
 
-This section is mandatory when material gaps exist.
+**CRITICAL**: Do NOT list SWOT, PESTEL, Porter Five Forces, or Market Attractiveness here — those ARE being conducted as part of this analysis.
 
 ---
 

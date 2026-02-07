@@ -450,8 +450,9 @@ function ReportView() {
         { at: 8, text: 'Conducting research and enriching data...' },
         { at: 20, text: 'Specialist agents analyzing in parallel...' },
         { at: 45, text: 'Reviewer validating claims and evidence...' },
-        { at: 60, text: 'Moderator synthesizing final report...' },
-        { at: 80, text: 'Finalizing — almost there...' },
+        { at: 60, text: 'Moderator synthesizing report (2-pass deep analysis)...' },
+        { at: 100, text: 'Verifying factual grounding of all claims...' },
+        { at: 120, text: 'Finalizing — almost there...' },
       ]
       setProcessingPhase(phases[0].text)
 
@@ -473,7 +474,7 @@ function ReportView() {
             setError('Analysis failed. Please try again.')
           }
         } catch { /* continue polling */ }
-        if (elapsed > 180) {
+        if (elapsed > 600) {
           clearInterval(pollRef.current)
           setProcessing(false)
           setError('Analysis is taking longer than expected. Please check back later.')
@@ -522,7 +523,7 @@ function ReportView() {
             {processingPhase}
           </p>
           <p style={{ color: '#48484a', fontSize: '13px', marginTop: '8px' }}>
-            This typically takes 30–90 seconds
+            This typically takes 60–180 seconds
           </p>
         </div>
       </div>
@@ -593,7 +594,7 @@ function ReportView() {
             </span>
           </div>
           <p style={{ color: '#48484a', fontSize: '14px', marginTop: '20px', maxWidth: '600px', marginLeft: 'auto', marginRight: 'auto', lineHeight: '1.6' }}>
-            Produced by a deterministic 3-phase multi-agent pipeline: Research &amp; Enrichment, Specialist Analysis (Strategy, GTM, Risk), Reviewer Validation &amp; Moderator Synthesis.
+            Produced by a deterministic 3-phase multi-agent pipeline: Research &amp; Enrichment, Specialist Analysis (Strategy, GTM, Risk, Finance), Reviewer Validation &amp; Moderator Synthesis.
           </p>
         </div>
 

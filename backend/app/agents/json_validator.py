@@ -70,7 +70,7 @@ def build_repair_prompt(
             "Return ONLY corrected JSON."
         )
 
-    output_str = json.dumps(previous_output, indent=2, default=str)[:3000]
+    output_str = json.dumps(previous_output, indent=2, default=str)[:6000]
     keys_str = ", ".join(required_keys)
 
     return (

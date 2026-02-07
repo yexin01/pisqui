@@ -74,7 +74,22 @@ Competitor fields:
 - rationale
 - positioning_notes (optional)
 
-### 4) EntryOptions_contribution (optional but recommended)
+### 4) PMF_Transfer_Assessment (required)
+Fields:
+- home_market_pmf_drivers (list of strings — what drives product-market fit in the home market)
+- target_market_differences (list of {dimension, home_market, target_market, implication})
+- pmf_transfer_verdict ("Strong Transfer" / "Partial Transfer" / "Weak Transfer" / "No Transfer")
+- adaptation_requirements (list of strings — what must change for PMF in the target market)
+- evidence_basis (list of strings — what data supports this assessment)
+- limitations (optional)
+
+This section MUST explicitly compare home vs target market along these dimensions:
+- Problem intensity (is the pain the product solves equally acute?)
+- Existing alternatives (do target market buyers have "good enough" solutions?)
+- Buying behavior (does the sales motion that works at home translate?)
+- Regulatory drivers (are they truly equivalent or superficially similar?)
+
+### 5) EntryOptions_contribution (optional but recommended)
 Provide strategic contributions only (do not finalize the set):
 - option_ideas (list of {option_name, description})
 - prerequisites (list per option)
@@ -112,6 +127,7 @@ Return a single JSON object with exactly these top-level keys:
 - market_scope_spec
 - market_sizing_estimate
 - competitor_landscape
+- pmf_transfer_assessment
 - entry_options_contribution
 
 Each value must match the field definitions above.

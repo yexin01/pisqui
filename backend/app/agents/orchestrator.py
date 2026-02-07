@@ -55,6 +55,7 @@ from app.agents.artifacts import (
     StrategySpecialistOutput,
     GTMSpecialistOutput,
     RiskSpecialistOutput,
+    FinanceSpecialistOutput,
 )
 from app.agents.specialist import SpecialistRunner
 from app.agents.json_validator import (
@@ -80,6 +81,7 @@ _SCHEMA_REGISTRY: Dict[str, Dict[str, Type[BaseModel]]] = {
         "strategy": StrategySpecialistOutput,
         "gtm": GTMSpecialistOutput,
         "risk": RiskSpecialistOutput,
+        "finance": FinanceSpecialistOutput,
         "reviewer": ReviewerValidationOutput,
         "moderator": MarketEntryReport,
     },
@@ -218,6 +220,8 @@ class AgentOrchestrator(RetryMixin):
                 f"Missing mandatory inputs: {', '.join(missing_fields)}. "
                 f"Analysis will proceed with reduced confidence."
             )
+            # Surface missing fields so agents can reason about data gaps
+            inputs["_missing_mandatory_fields"] = missing_fields
 
         try:
             # ════════════════════════════════════════════════════════
@@ -536,22 +540,39 @@ class AgentOrchestrator(RetryMixin):
             f"{overlay}"
         )
 
-        # Build user prompt with ALL specialist outputs (generic)
+        # Build user prompt with FULL specialist outputs (no truncation).
+        # Previously each output was [:3000] and specs were [:2000], which
+        # caused the reviewer to miss claims at the end of each output.
         user_parts = ["## SPECIALIST OUTPUTS FOR REVIEW\n"]
         for role, role_result in specialist_outputs.roles.items():
             if role_result.success and role_result.raw_json:
+                serialized = json.dumps(
+                    role_result.raw_json, indent=2, default=str,
+                )
                 user_parts.append(
-                    f"### {role.title()} Agent\n```json\n"
-                    f"{json.dumps(role_result.raw_json, indent=2, default=str)[:3000]}\n```\n"
+                    f"### {role.title()} Agent\n```json\n{serialized}\n```\n"
                 )
         if truth_objects:
-            user_parts.append(f"\n## TRUTH OBJECTS SPEC\n{truth_objects[:2000]}\n")
+            user_parts.append(f"\n## TRUTH OBJECTS SPEC\n{truth_objects}\n")
         if evidence_map:
-            user_parts.append(f"\n## EVIDENCE MAP\n{evidence_map[:2000]}\n")
+            user_parts.append(f"\n## EVIDENCE MAP\n{evidence_map}\n")
         if evidence_std:
             user_parts.append(
-                f"\n## EVIDENCE STANDARDS (CKB)\n{evidence_std[:2000]}\n"
+                f"\n## EVIDENCE STANDARDS (CKB)\n{evidence_std}\n"
             )
+
+        # Pass user inputs so reviewer can trace claims back to source data
+        user_parts.append("\n## ORIGINAL USER INPUTS [SOURCE: USER DATA]\n")
+        user_parts.append(
+            "Use these to verify whether specialist claims are grounded "
+            "in client-provided data.\n"
+        )
+        for k, v in enriched.user_inputs.items():
+            if v and k not in ("_metadata", "_missing_mandatory_fields"):
+                user_parts.append(
+                    f"- **{k.replace('_', ' ').title()}**: "
+                    f"{str(v)[:800]}"
+                )
 
         user_prompt = "\n".join(user_parts)
 
@@ -564,7 +585,7 @@ class AgentOrchestrator(RetryMixin):
                 ],
                 response_format={"type": "json_object"},
                 temperature=0.1,
-                max_tokens=3000,
+                max_tokens=6000,
             )
             raw = json.loads(response.choices[0].message.content)
 
@@ -605,7 +626,12 @@ class AgentOrchestrator(RetryMixin):
         reviewer_output: ReviewerValidationOutput,
         enriched: EnrichedContext,
     ) -> MarketEntryReport:
-        """Run the Moderator using its synthesis overlay prompt."""
+        """Run the Moderator in two parallel passes + grounding check.
+
+        Pass A: Sections 1-6 (analytical deep-dive), each >=1500 words.
+        Pass B: Sections 7-11 (decision & risk) + frameworks + appendix.
+        Grounding: Verify all claims trace back to specialist/user data.
+        """
         overlay = prompt_loader.load_moderator_synthesis(analysis_type)
         if not overlay:
             logger.error("No moderator synthesis prompt found")
@@ -618,29 +644,13 @@ class AgentOrchestrator(RetryMixin):
         contract = prompt_loader.load_analysis_contract(analysis_type) or ""
         truth_objects = prompt_loader.load_truth_objects(analysis_type) or ""
 
-        system_prompt = (
-            "You are the Moderator Agent within PISQUI. "
-            "Return ONLY valid JSON matching the schema in your instructions.\n\n"
-            "CRITICAL FORMAT RULES:\n"
-            "1. The 11 narrative sections (executive_summary through confidence_assessment) "
-            "must be PLAIN STRINGS. Format multi-item sections as multi-line strings "
-            "with numbered lists or bullet points.\n"
-            "2. The 4 analytical framework fields (swot_analysis, pestel_analysis, "
-            "porters_five_forces, market_attractiveness_score) must be JSON OBJECTS "
-            "following the exact schemas below.\n"
-            "3. The appendix field must be a JSON OBJECT.\n\n"
-            "CRITICAL DEPTH RULES:\n"
-            "- Each narrative section MUST be substantive: at least 3-5 paragraphs.\n"
-            "- 'entry_options' must describe at least 3 distinct options with "
-            "pros, cons, timeline, and cost for each.\n"
-            "- 'key_assumptions' must list at least 5 assumptions with rationale.\n"
-            "- 'key_risks' must list at least 5 risks with likelihood, impact, mitigation.\n"
-            "- 'kill_criteria' must list at least 3 specific, measurable conditions.\n"
-            "- 'competitive_landscape' must name specific competitors with strengths, "
-            "weaknesses, and market share estimates.\n"
-            "- Narrative sections MUST reference the analytical frameworks explicitly, "
-            "e.g. 'As shown in the SWOT Analysis (see Appendix)', "
-            "'The PESTEL analysis reveals...', 'Porter's Five Forces indicate...'.\n\n"
+        # Build shared evidence context (identical for both passes)
+        evidence = self._build_moderator_evidence(
+            enriched, specialist_outputs, reviewer_output, contract, truth_objects,
+        )
+
+        # Framework schemas (used only in Pass B)
+        framework_schemas = (
             "ANALYTICAL FRAMEWORK SCHEMAS (return as JSON objects, NOT strings):\n\n"
             "\"swot_analysis\": {\n"
             "  \"strengths\": [{\"point\": \"...\", \"impact\": \"High/Medium/Low\"}],\n"
@@ -672,50 +682,113 @@ class AgentOrchestrator(RetryMixin):
             "  \"overall\": 1-5\n"
             "}\n\n"
             "\"appendix\": {\n"
-            "  \"frameworks_applied\": [\"SWOT\", \"PESTEL\", \"Porter Five Forces\", ...],\n"
+            "  \"frameworks_applied\": [\"SWOT Analysis\", \"PESTEL Analysis\", "
+            "\"Porter Five Forces\", \"Market Attractiveness Scoring\"],\n"
             "  \"analyses_not_conducted\": [{\"name\": \"...\", \"reason\": \"...\"}],\n"
             "  \"data_sources\": [\"...\"],\n"
             "  \"key_limitations\": [\"...\"]\n"
             "}\n\n"
-            "Use concrete data, numbers, and specifics from specialist outputs.\n\n"
-            f"{overlay}"
+            "APPENDIX RULES:\n"
+            "- frameworks_applied MUST ALWAYS include \"SWOT Analysis\", \"PESTEL Analysis\", "
+            "\"Porter Five Forces\", and \"Market Attractiveness Scoring\" because you ARE "
+            "producing all four of these as structured JSON objects in this response.\n"
+            "- analyses_not_conducted should list EXTERNAL analyses that were NOT performed, "
+            "such as: primary customer interviews, financial due diligence with audited "
+            "financials, legal compliance audit, competitive intelligence field research, "
+            "on-the-ground market visits, customer willingness-to-pay studies, etc.\n"
+            "- Do NOT list SWOT, PESTEL, Five Forces, or Market Attractiveness under "
+            "\"analyses_not_conducted\" — you ARE conducting those.\n\n"
         )
 
-        # Build user prompt with ALL specialist outputs (generic)
-        user_parts = ["## VALIDATED SPECIALIST OUTPUTS\n"]
-        for role, role_result in specialist_outputs.roles.items():
-            if role_result.success and role_result.raw_json:
-                user_parts.append(
-                    f"### {role.title()} Agent\n"
-                    f"{json.dumps(role_result.raw_json, indent=2, default=str)[:3000]}\n"
-                )
-
-        user_parts.append(
-            f"\n## REVIEWER OUTPUT\n"
-            f"{json.dumps(reviewer_output.model_dump(), indent=2, default=str)[:2000]}\n"
+        # Common base system instructions
+        base_system = (
+            "You are the Moderator Agent within PISQUI.\n"
+            "Return ONLY valid JSON with the exact keys specified.\n\n"
+            "CRITICAL DEPTH RULES:\n"
+            "- Each narrative section MUST be AT LEAST 1500 WORDS. This is a hard "
+            "minimum. Sections shorter than 1500 words are unacceptable.\n"
+            "- Write full, substantive, decision-grade consulting analysis.\n"
+            "- Use concrete data points, specific numbers, named competitors, "
+            "and detailed multi-paragraph reasoning throughout.\n"
+            "- Do NOT abbreviate, summarize briefly, or use filler. Every paragraph "
+            "must add analytical value.\n"
+            "- Include multiple sub-topics within each section, with evidence citations "
+            "referencing specialist findings by specific data points.\n"
+            "- For list sections (assumptions, risks, kill criteria), provide at least "
+            "7-10 items with full explanations (not one-liners).\n"
+            "- All narrative section values must be PLAIN STRINGS (not nested JSON).\n\n"
+            f"{overlay}\n\n"
         )
 
-        if contract:
-            user_parts.append(f"\n## ANALYSIS CONTRACT\n{contract[:1500]}\n")
-        if truth_objects:
-            user_parts.append(f"\n## TRUTH OBJECTS\n{truth_objects[:1500]}\n")
+        # --- PASS A: Sections 1-6 (analytical deep-dive) ---
+        pass_a_system = (
+            base_system
+            + "YOU ARE GENERATING PASS A — ANALYTICAL SECTIONS.\n"
+            "Produce ONLY these 6 sections, each as a plain string of "
+            "at least 1500 words:\n\n"
+            "1. executive_summary — Comprehensive overview of the entire analysis, "
+            "touching on market opportunity, competitive dynamics, entry feasibility, "
+            "financial viability, and the final recommendation with key conditions.\n"
+            "2. market_definition — Precise definition of the target market including "
+            "segments, customer types, use cases, geography, regulatory context, "
+            "and how this market relates to the company's current positioning.\n"
+            "3. market_size_and_attractiveness — Detailed TAM/SAM/SOM analysis with "
+            "sizing methodology, growth drivers, profitability benchmarks, and "
+            "comparison to the home market.\n"
+            "4. competitive_landscape — Named competitors with market shares, "
+            "strengths, weaknesses, pricing, positioning, and competitive moats. "
+            "Include substitutes and indirect competitors.\n"
+            "5. entry_barriers — Regulatory, financial, operational, cultural, and "
+            "competitive barriers with severity assessment and mitigation paths.\n"
+            "6. entry_options — At least 3 distinct entry strategies with detailed "
+            "pros, cons, timeline, estimated cost, risk profile, and recommended "
+            "sequencing for each.\n\n"
+            "Return JSON with EXACTLY these 6 keys. Each value is a string.\n"
+            "Use numbered lists and bullet points within the strings for structure.\n"
+        )
 
-        user_prompt = "\n".join(user_parts)
+        # --- PASS B: Sections 7-11 + frameworks + appendix ---
+        pass_b_system = (
+            base_system
+            + "YOU ARE GENERATING PASS B — DECISION & FRAMEWORK SECTIONS.\n"
+            "Produce these 5 narrative sections (each a plain string, >=1500 words):\n\n"
+            "7. recommendation — Clear Enter/Do Not Enter decision with full "
+            "justification, recommended entry option, alternative options with "
+            "trade-offs, implementation priorities, and conditions for success.\n"
+            "8. key_assumptions — At least 7 assumptions with rationale, risk if "
+            "wrong, and how to validate each. Group by category.\n"
+            "9. key_risks — At least 7 risks with likelihood, impact, mitigation "
+            "strategy, early warning signals, and ownership. Cover market, "
+            "operational, financial, and strategic risk categories.\n"
+            "10. kill_criteria — At least 5 specific, measurable stop conditions "
+            "with thresholds, measurement methods, review cadence, and escalation "
+            "procedure for each.\n"
+            "11. confidence_assessment — Assessment of evidence quality, data gaps, "
+            "analytical limitations, and what additional information would materially "
+            "change the recommendation.\n\n"
+            "ALSO produce these structured JSON objects (NOT strings):\n"
+            + framework_schemas
+            + "Narrative sections MUST reference the analytical frameworks, "
+            "e.g. 'As shown in the SWOT Analysis', 'The PESTEL analysis reveals...', "
+            "'Porter's Five Forces indicate...'.\n\n"
+            "Return JSON with these keys: recommendation, key_assumptions, "
+            "key_risks, kill_criteria, confidence_assessment, swot_analysis, "
+            "pestel_analysis, porters_five_forces, market_attractiveness_score, "
+            "appendix.\n"
+        )
 
         try:
-            response = await self.call_llm_with_retry(
-                model=self.model,
-                messages=[
-                    {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": user_prompt},
-                ],
-                response_format={"type": "json_object"},
-                temperature=0.3,
-                max_tokens=8000,
+            # Run both passes in parallel for speed
+            logger.info("Moderator: launching 2-pass parallel generation")
+            pass_a_raw, pass_b_raw = await asyncio.gather(
+                self._moderator_pass(pass_a_system, evidence),
+                self._moderator_pass(pass_b_system, evidence),
             )
-            raw = json.loads(response.choices[0].message.content)
 
-            # Separate string fields from structured (dict/list) fields
+            # Merge results from both passes
+            merged = {**pass_a_raw, **pass_b_raw}
+
+            # Normalize & validate
             schema_cls = _get_schema(analysis_type, "moderator") or MarketEntryReport
             string_fields = set()
             dict_fields = set()
@@ -726,19 +799,17 @@ class AgentOrchestrator(RetryMixin):
                 else:
                     dict_fields.add(fname)
 
-            # Normalize only string fields; preserve dicts as-is
             result_data = {}
-            for k, v in raw.items():
+            for k, v in merged.items():
                 if k in dict_fields:
-                    result_data[k] = v  # keep structured data
+                    result_data[k] = v
                 elif k in string_fields:
                     result_data[k] = normalize_to_strings({k: v}).get(k, "")
                 else:
-                    # Unknown field from LLM — try to keep
                     result_data[k] = v
 
             try:
-                return schema_cls(**result_data)
+                report = schema_cls(**result_data)
             except Exception as ve:
                 logger.warning("Moderator validation after normalize: %s", ve)
                 safe = {}
@@ -749,7 +820,14 @@ class AgentOrchestrator(RetryMixin):
                         safe[k] = ""
                     else:
                         safe[k] = {}
-                return schema_cls(**safe)
+                report = schema_cls(**safe)
+
+            # Grounding verification — detect and correct hallucinations
+            report = await self._run_grounding_check(
+                report, specialist_outputs, enriched, analysis_type,
+            )
+            return report
+
         except Exception as exc:
             logger.error("Moderator failed: %s", exc)
             return MarketEntryReport(
@@ -757,6 +835,218 @@ class AgentOrchestrator(RetryMixin):
                 recommendation="Unable to produce recommendation.",
                 confidence_assessment="Low",
             )
+
+    async def _moderator_pass(
+        self, system_prompt: str, user_prompt: str,
+    ) -> Dict[str, Any]:
+        """Execute a single moderator generation pass."""
+        response = await self.call_llm_with_retry(
+            model=self.model,
+            messages=[
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ],
+            response_format={"type": "json_object"},
+            temperature=0.3,
+            max_tokens=16384,
+        )
+        return json.loads(response.choices[0].message.content)
+
+    def _build_moderator_evidence(
+        self,
+        enriched: EnrichedContext,
+        specialist_outputs: SpecialistOutputs,
+        reviewer_output: ReviewerValidationOutput,
+        contract: str,
+        truth_objects: str,
+    ) -> str:
+        """Build the shared evidence context string for moderator passes."""
+        parts: List[str] = []
+
+        # 1. User inputs
+        parts.append("## ORIGINAL USER INPUTS [SOURCE: USER DATA]\n")
+        for k, v in enriched.user_inputs.items():
+            if v and k not in ("_metadata", "_missing_mandatory_fields"):
+                parts.append(f"- **{k.replace('_', ' ').title()}**: {v}")
+        missing = enriched.user_inputs.get("_missing_mandatory_fields")
+        if missing:
+            parts.append(
+                f"\n**WARNING — Missing mandatory fields**: {', '.join(missing)}\n"
+            )
+
+        # 2. Full specialist outputs (no truncation)
+        parts.append("\n## VALIDATED SPECIALIST OUTPUTS\n")
+        for role, role_result in specialist_outputs.roles.items():
+            if role_result.success and role_result.raw_json:
+                parts.append(
+                    f"### {role.title()} Agent\n"
+                    f"{json.dumps(role_result.raw_json, indent=2, default=str)}\n"
+                )
+
+        # 3. Reviewer output (no truncation)
+        parts.append(
+            f"\n## REVIEWER OUTPUT\n"
+            f"{json.dumps(reviewer_output.model_dump(), indent=2, default=str)}\n"
+        )
+
+        # 4. Research findings if available
+        if enriched.research_brief and enriched.research_brief.findings:
+            parts.append("\n## EXTERNAL RESEARCH FINDINGS [SOURCE: RESEARCH]\n")
+            for rf in enriched.research_brief.findings:
+                if isinstance(rf, dict):
+                    parts.append(
+                        f"- **{rf.get('title', 'Finding')}**: "
+                        f"{rf.get('snippet', rf.get('summary', ''))}"
+                    )
+                elif hasattr(rf, 'title'):
+                    parts.append(
+                        f"- **{rf.title}**: {rf.snippet or rf.summary or ''}"
+                    )
+                else:
+                    parts.append(f"- {rf}")
+
+        # 5. Analysis contract and truth objects
+        if contract:
+            parts.append(f"\n## ANALYSIS CONTRACT\n{contract}\n")
+        if truth_objects:
+            parts.append(f"\n## TRUTH OBJECTS\n{truth_objects}\n")
+
+        return "\n".join(parts)
+
+    async def _run_grounding_check(
+        self,
+        report: MarketEntryReport,
+        specialist_outputs: SpecialistOutputs,
+        enriched: EnrichedContext,
+        analysis_type: str,
+    ) -> MarketEntryReport:
+        """Post-synthesis verification: check all factual claims are grounded.
+
+        Compares each section of the moderator report against the specialist
+        outputs and user inputs. If fabricated claims are detected, the
+        affected sections are corrected in place.
+        """
+        system_prompt = (
+            "You are a Fact-Grounding Verification Agent. Your ONLY job is to check "
+            "that every factual claim in the report is grounded in the provided "
+            "source data (specialist outputs and user inputs).\n\n"
+            "For each report section, check for:\n"
+            "1. Specific numbers, percentages, market sizes, or statistics NOT present "
+            "in the source data\n"
+            "2. Competitor names, company names, or market facts that appear fabricated\n"
+            "3. Assertions about the user's company that contradict user inputs\n"
+            "4. Conclusions that materially contradict specialist findings\n"
+            "5. Citations or references to studies/reports that don't exist in the inputs\n\n"
+            "WHAT IS NOT A HALLUCINATION (do NOT flag these):\n"
+            "- Logical inferences clearly derived from source data\n"
+            "- Standard analytical reasoning (e.g., 'high competition suggests margin "
+            "pressure')\n"
+            "- Paraphrasing or restructuring of source claims\n"
+            "- General industry knowledge used to contextualize findings\n"
+            "- Reasonable estimates explicitly labeled as estimates\n\n"
+            "Return ONLY valid JSON:\n"
+            "{\n"
+            "  \"verified\": true/false,\n"
+            "  \"issues\": [\n"
+            "    {\n"
+            "      \"section\": \"section_key\",\n"
+            "      \"claim\": \"the problematic claim text\",\n"
+            "      \"issue\": \"why it is not grounded\",\n"
+            "      \"severity\": \"critical/medium/low\"\n"
+            "    }\n"
+            "  ],\n"
+            "  \"corrected_sections\": {\n"
+            "    \"section_key\": \"full corrected section text\"\n"
+            "  }\n"
+            "}\n\n"
+            "If NO issues found: {\"verified\": true, \"issues\": [], "
+            "\"corrected_sections\": {}}\n\n"
+            "Provide corrected_sections ONLY for sections with critical-severity "
+            "issues. Corrections must preserve full section length and depth — "
+            "replace fabricated claims with properly grounded alternatives.\n"
+        )
+
+        # Build verification context
+        source_parts: List[str] = ["## SOURCE DATA (Ground Truth)\n"]
+
+        source_parts.append("### User Inputs\n")
+        source_parts.append(json.dumps(
+            {k: v for k, v in enriched.user_inputs.items() if k != "_metadata"},
+            indent=2, default=str,
+        ))
+
+        source_parts.append("\n\n### Specialist Outputs\n")
+        for role, r in specialist_outputs.roles.items():
+            if r.success and r.raw_json:
+                source_parts.append(
+                    f"#### {role.title()}\n"
+                    f"{json.dumps(r.raw_json, indent=2, default=str)}\n"
+                )
+
+        source_parts.append("\n## REPORT TO VERIFY\n")
+        report_dump = report.model_dump()
+        for k, v in report_dump.items():
+            if isinstance(v, str) and v:
+                source_parts.append(f"### {k}\n{v}\n")
+
+        user_prompt = "\n".join(source_parts)
+
+        try:
+            response = await self.call_llm_with_retry(
+                model=self.model,
+                messages=[
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": user_prompt},
+                ],
+                response_format={"type": "json_object"},
+                temperature=0.0,
+                max_tokens=8000,
+            )
+            raw = json.loads(response.choices[0].message.content)
+
+            if raw.get("verified", True):
+                logger.info("Grounding check passed — all claims verified")
+                return report
+
+            # Log detected issues
+            issues = raw.get("issues", [])
+            critical_count = sum(
+                1 for i in issues if i.get("severity") == "critical"
+            )
+            logger.warning(
+                "Grounding check found %d issues (%d critical)",
+                len(issues), critical_count,
+            )
+            for issue in issues:
+                logger.warning(
+                    "  [%s] %s: %s",
+                    issue.get("severity", "?"),
+                    issue.get("section", "?"),
+                    issue.get("claim", "?")[:200],
+                )
+
+            # Apply corrections for critical issues
+            corrected = raw.get("corrected_sections", {})
+            if corrected:
+                report_data = report.model_dump()
+                for section_key, corrected_text in corrected.items():
+                    if (
+                        section_key in report_data
+                        and isinstance(report_data[section_key], str)
+                        and isinstance(corrected_text, str)
+                        and len(corrected_text) > 100  # sanity check
+                    ):
+                        report_data[section_key] = corrected_text
+                        logger.info(
+                            "Grounding: corrected section '%s'", section_key,
+                        )
+                return type(report)(**report_data)
+
+            return report
+
+        except Exception as exc:
+            logger.warning("Grounding check failed (non-fatal): %s", exc)
+            return report  # return unchecked rather than failing
 
     # ================================================================
     # JSON repair helper
@@ -783,7 +1073,7 @@ class AgentOrchestrator(RetryMixin):
                 ],
                 response_format={"type": "json_object"},
                 temperature=0.0,
-                max_tokens=3000,
+                max_tokens=6000,
             )
             return json.loads(response.choices[0].message.content)
         except Exception as exc:

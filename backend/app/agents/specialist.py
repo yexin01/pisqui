@@ -93,20 +93,17 @@ class SpecialistRunner(RetryMixin):
                 f"No overlay found for {analysis_type}/{self.role_name}_overlay.md"
             )
 
-        # 2. Load CKB methodology content for reference injection
-        ckb_content = prompt_loader.load_all_ckb_modules(analysis_type)
-
-        # 3. Assemble prompts
+        # 2. Assemble prompts
+        # NOTE: CKB methodology is already included in context_text via
+        # EnrichedContext.to_prompt_text(). Previously CKB was loaded again
+        # here, duplicating content, wasting tokens, and applying an
+        # independent [:4000] truncation. Now context_text is the single
+        # source of truth for all context data.
         system_prompt = f"{_SPECIALIST_PREAMBLE}{overlay}"
 
         user_prompt = f"## CONTEXT FOR ANALYSIS\n\n{context_text}"
-        if ckb_content:
-            user_prompt += (
-                f"\n\n## CONSULTING METHODOLOGY REFERENCE (CKB)\n\n"
-                f"{ckb_content[:4000]}"
-            )
 
-        # 4. First LLM call
+        # 3. First LLM call
         raw_output = await self._call_llm(system_prompt, user_prompt)
 
         # 5. Validate
@@ -124,7 +121,7 @@ class SpecialistRunner(RetryMixin):
             f"Your previous JSON output had validation errors:\n{error_msg}\n\n"
             f"Fix the JSON to match the required schema exactly. "
             f"Return ONLY corrected JSON.\n\n"
-            f"Previous output:\n{json.dumps(raw_output, indent=2)[:2000]}"
+            f"Previous output:\n{json.dumps(raw_output, indent=2)[:4000]}"
         )
         try:
             raw_retry = await self._call_llm(system_prompt, fix_prompt)
@@ -153,7 +150,7 @@ class SpecialistRunner(RetryMixin):
             ],
             response_format={"type": "json_object"},
             temperature=0.2,
-            max_tokens=3000,
+            max_tokens=4000,
         )
         return json.loads(response.choices[0].message.content)
 

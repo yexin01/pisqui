@@ -48,7 +48,7 @@ class TestRegistry:
     def test_get_specialist_roles(self):
         from app.agents.registry import get_specialist_roles
         roles = get_specialist_roles("market_entry")
-        assert set(roles) == {"strategy", "gtm", "risk"}
+        assert set(roles) == {"strategy", "gtm", "risk", "finance"}
 
     def test_get_supported_analyses_includes_market_entry(self):
         from app.agents.registry import get_supported_analyses
@@ -80,6 +80,12 @@ class TestPromptLoader:
         content = load_specialist_overlay("market_entry", "risk")
         assert content is not None
         assert "BarrierRegister" in content
+
+    def test_load_finance_overlay(self):
+        from app.agents.prompt_loader import load_specialist_overlay
+        content = load_specialist_overlay("market_entry", "finance")
+        assert content is not None
+        assert "unit_economics_assessment" in content
 
     def test_load_reviewer_rules(self):
         from app.agents.prompt_loader import load_reviewer_rules
@@ -290,6 +296,29 @@ _RISK_RESPONSE = {
     "kill_criteria": {"kill_criteria": []},
 }
 
+_FINANCE_RESPONSE = {
+    "unit_economics_assessment": {
+        "home_market_unit_economics": "€50 CAC, €500 LTV",
+        "target_market_unit_economics": "€80 CAC, €400 LTV",
+        "ltv_cac_ratio": "5:1",
+        "payback_period": "6 months",
+        "key_cost_drivers": ["Sales team", "Localization"],
+        "verdict": "Viable with adjustments",
+    },
+    "budget_feasibility_assessment": {
+        "budget_line_items": [],
+        "total_estimated_cost": "€400K",
+        "budget_vs_available": "Within budget",
+        "runway_impact": "Minimal",
+        "verdict": "Feasible",
+    },
+    "financial_risk_signals": {
+        "financial_risks": [],
+        "kill_criteria": [],
+        "overall_financial_risk_level": "Low",
+    },
+}
+
 _REVIEWER_RESPONSE = {
     "verified_claims": [],
     "weak_claims": [],
@@ -319,6 +348,7 @@ _MOCK_RESPONSES = [
     _STRATEGY_RESPONSE,
     _GTM_RESPONSE,
     _RISK_RESPONSE,
+    _FINANCE_RESPONSE,
     _REVIEWER_RESPONSE,
     _MODERATOR_RESPONSE,
 ]
@@ -379,6 +409,7 @@ async def test_pipeline_with_mocked_llm():
     assert result.specialist_outputs.strategy is not None
     assert result.specialist_outputs.gtm is not None
     assert result.specialist_outputs.risk is not None
+    assert result.specialist_outputs.finance is not None
     assert result.reviewer_output is not None
     assert result.pipeline_trace is not None
 

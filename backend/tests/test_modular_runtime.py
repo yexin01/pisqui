@@ -67,7 +67,7 @@ class TestRegistry:
     def test_role_discovery_finds_strategy_gtm_risk(self):
         from app.agents.registry import get_specialist_roles
         roles = get_specialist_roles("market_entry")
-        assert set(roles) == {"strategy", "gtm", "risk"}
+        assert set(roles) == {"strategy", "gtm", "risk", "finance"}
 
     def test_unsupported_type_returns_empty_roles(self):
         from app.agents.registry import get_specialist_roles
@@ -351,6 +351,10 @@ class TestOrchestrator:
             "section_confidence": [],
             "overall_confidence_recommendation": "Medium",
             "reviewer_notes": "OK",
+            # Finance specialist keys
+            "unit_economics_assessment": {},
+            "budget_feasibility_assessment": {},
+            "financial_risk_signals": {},
         })
 
         mock_response = MagicMock()
@@ -390,5 +394,5 @@ class TestOrchestrator:
         assert result.report.executive_summary == "Test summary"
         assert result.report.recommendation == "Enter the market"
         assert result.specialist_outputs is not None
-        assert len(result.specialist_outputs.roles) == 3
+        assert len(result.specialist_outputs.roles) == 4
         assert result.reviewer_output is not None

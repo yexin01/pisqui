@@ -49,12 +49,20 @@ Fields:
 - barriers (list of Barrier)
 
 Barrier fields:
-- barrier_type (regulatory / distribution / switching_costs / incumbent_advantage / other)
+- barrier_type (regulatory / distribution / switching_costs / incumbent_advantage / financial_viability / other)
 - description
 - impact_level (High / Medium / Low)
 - mitigation_options (optional list of high-level mitigation or monitoring approaches)
 - evidence_note (what supports this barrier)
 - limitations (optional)
+
+CRITICAL: The `financial_viability` barrier type MUST be used when any of the following are detected:
+- Unit economics (CAC payback, LTV/CAC) fall below commonly accepted thresholds
+- Budget is insufficient for the required investment timeline
+- Entry costs exceed available runway capacity
+- The pricing model structurally underperforms in the target market
+
+Do NOT omit financial barriers just because a separate Finance agent exists. Financial viability is a first-class barrier category.
 
 ---
 

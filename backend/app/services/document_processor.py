@@ -107,19 +107,24 @@ class DocumentProcessor:
         
         system_prompt = extraction_prompts.get(analysis_type, self._get_generic_extraction_prompt())
         
-        # Allow more text for market_entry (rich documents)
-        text_limit = 30000 if analysis_type == "market_entry" else 15000
+        # Market entry may receive 7+ concatenated documents (~40-60K chars).
+        # Previous limit of 30K silently dropped the last 1-2 documents.
+        text_limit = 60000 if analysis_type == "market_entry" else 15000
+        truncated = len(raw_text) > text_limit
         user_prompt = f"""Extract structured information from the following document for a {analysis_type.replace('_', ' ')} analysis.
 
 DOCUMENT CONTENT:
 {raw_text[:text_limit]}
 
 {f"ADDITIONAL CONTEXT: {additional_context}" if additional_context else ""}
+{"NOTE: The source text was " + str(len(raw_text)) + " characters but was truncated to " + str(text_limit) + ". Some information may be missing from later sections." if truncated else ""}
 
 Extract all relevant information and return as a valid JSON object. If information is not found, use null or provide your best inference marked as "[Inferred]"."""
 
         try:
-            max_tok = 4000 if analysis_type == "market_entry" else 2000
+            # Increased from 4000 to 6000 for market_entry to capture rich
+            # multi-document detail (pricing tables, CAC analysis, etc.)
+            max_tok = 6000 if analysis_type == "market_entry" else 2000
             response = await self.client.chat.completions.create(
                 model=self.model,
                 messages=[

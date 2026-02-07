@@ -89,10 +89,22 @@ class EnrichedContext(BaseModel):
     additional_context: str = ""
 
     def to_prompt_text(self) -> str:
-        """Render the enriched context as a text block for LLM consumption."""
+        """
+        Render the enriched context with priority-based ordering and
+        explicit source-type labels for evidence traceability.
+
+        Priority order (highest first):
+          1. Problem Framing — always full
+          2. Data Quality Warnings — missing fields, known gaps
+          3. User-Provided Data — primary evidence, never truncated
+          4. Company Documents (RAG) — up to 15 chunks, full text
+          5. External Research — findings WITH snippets
+          6. Consulting Methodology (CKB) — reference only, lower priority
+          7. Additional Context
+        """
         parts: list[str] = []
 
-        # Framing
+        # ── Priority 1: Problem Framing (always full) ──────────────
         pf = self.problem_framing
         parts.append("## PROBLEM FRAMING")
         parts.append(f"Decision Question: {pf.decision_question}")
@@ -102,34 +114,91 @@ class EnrichedContext(BaseModel):
         if pf.unknowns:
             parts.append(f"Unknowns: {'; '.join(pf.unknowns)}")
 
-        # User inputs
-        parts.append("\n## USER INPUTS")
+        # ── Priority 2: Data Quality Warnings ──────────────────────
+        missing = self.user_inputs.get("_missing_mandatory_fields", [])
+        if missing:
+            parts.append("\n## WARNING: MISSING MANDATORY INPUTS")
+            parts.append(
+                f"The following required fields were NOT provided by the user: "
+                f"{', '.join(missing)}."
+            )
+            parts.append(
+                "You MUST flag this gap in your output. Reduce confidence for "
+                "any conclusion that depends on these missing inputs. Do NOT "
+                "silently infer values for missing mandatory fields."
+            )
+
+        # ── Priority 3: User-Provided Data (primary evidence) ─────
+        parts.append("\n## USER-PROVIDED DATA [SOURCE: USER DATA]")
+        parts.append(
+            "These are facts provided directly by the client. "
+            "Treat as primary evidence unless contradicted by verified external data."
+        )
         for k, v in self.user_inputs.items():
-            if v and k not in ("additional_context",):
-                parts.append(f"- {k.replace('_', ' ').title()}: {v}")
+            if v and k not in ("additional_context", "_metadata", "_missing_mandatory_fields"):
+                parts.append(f"\n### {k.replace('_', ' ').title()}")
+                parts.append(str(v))
 
-        # CKB content
-        if self.ckb_content:
-            parts.append("\n## CONSULTING KNOWLEDGE BASE (CKB)")
-            parts.append(self.ckb_content[:4000])
-
-        # RAG chunks
+        # ── Priority 4: Company Documents (RAG chunks) ─────────────
         if self.rag_chunks:
-            parts.append("\n## DOCUMENT CONTEXT")
-            for i, ch in enumerate(self.rag_chunks[:5], 1):
+            parts.append("\n## COMPANY & UPLOADED DOCUMENTS [SOURCE: COMPANY DOCUMENTS]")
+            parts.append(
+                "Document excerpts retrieved from uploaded files. "
+                "These are factual evidence from company-specific sources."
+            )
+            for i, ch in enumerate(self.rag_chunks[:15], 1):
                 fname = ch.get("source_filename", "Document")
-                parts.append(f"\n[Doc-{i}] {fname}")
-                parts.append(ch.get("text", "")[:500])
+                kb_type = ch.get("kb_type", "unknown")
+                label = f"[Doc-{i}] {fname}"
+                if kb_type:
+                    label += f" (KB: {kb_type})"
+                parts.append(f"\n{label}")
+                # Full chunk text — no truncation
+                parts.append(ch.get("text", ""))
 
-        # Research findings
+        # ── Priority 5: External Research ──────────────────────────
         if self.research_brief and self.research_brief.findings:
-            parts.append("\n## EXTERNAL RESEARCH FINDINGS")
-            for i, f in enumerate(self.research_brief.findings[:10], 1):
-                parts.append(f"[Research-{i}] {f.claim}")
-                if f.source_reference:
-                    parts.append(f"  Source: {f.source_reference}")
+            parts.append("\n## EXTERNAL RESEARCH [SOURCE: EXTERNAL RESEARCH]")
+            parts.append(
+                "Third-party data retrieved at runtime. "
+                "Verify credibility before treating as fact."
+            )
+            for i, f in enumerate(self.research_brief.findings[:15], 1):
+                parts.append(f"\n[Research-{i}] {f.claim}")
+                # Include snippet/evidence — previously dropped
+                snippet = f.snippet or f.summary_or_snippet
+                if snippet:
+                    parts.append(f"  Evidence: {snippet}")
+                if f.source_reference or f.source_ref:
+                    parts.append(f"  Source: {f.source_reference or f.source_ref}")
+                if f.scope or f.scope_or_context:
+                    parts.append(f"  Scope: {f.scope or f.scope_or_context}")
 
-        # Extra context
+            if self.research_brief.gaps:
+                parts.append("\n### Research Gaps Identified")
+                for gap in self.research_brief.gaps:
+                    parts.append(f"- {gap}")
+
+            if self.research_brief.conflicts:
+                parts.append("\n### Conflicting Research Findings")
+                for c in self.research_brief.conflicts:
+                    parts.append(
+                        f"- CONFLICT: '{c.claim_a}' (from {c.source_a}) "
+                        f"vs '{c.claim_b}' (from {c.source_b}). "
+                        f"Nature: {c.nature}"
+                    )
+
+        # ── Priority 6: Consulting Methodology (CKB) ──────────────
+        if self.ckb_content:
+            parts.append("\n## CONSULTING METHODOLOGY [SOURCE: CONSULTING KNOWLEDGE]")
+            parts.append(
+                "Use for analytical frameworks and reasoning methods ONLY. "
+                "CKB content is NEVER a source for factual claims or numbers. "
+                "Consulting knowledge informs HOW to reason, not WHAT is true."
+            )
+            parts.append(self.ckb_content)
+
+        # ── Priority 7: Additional Context ─────────────────────────
         if self.additional_context:
             parts.append(f"\n## ADDITIONAL CONTEXT\n{self.additional_context}")
 
@@ -207,11 +276,28 @@ class EntryOptionsContribution(BaseModel):
     key_tradeoffs: List[str] = Field(default_factory=list)
 
 
+class PMFDimensionComparison(BaseModel):
+    dimension: str = ""
+    home_market: str = ""
+    target_market: str = ""
+    implication: str = ""
+
+
+class PMFTransferAssessment(BaseModel):
+    home_market_pmf_drivers: List[str] = Field(default_factory=list)
+    target_market_differences: List[PMFDimensionComparison] = Field(default_factory=list)
+    pmf_transfer_verdict: str = ""  # Strong/Partial/Weak/No Transfer
+    adaptation_requirements: List[str] = Field(default_factory=list)
+    evidence_basis: List[str] = Field(default_factory=list)
+    limitations: Optional[str] = None
+
+
 class StrategySpecialistOutput(BaseModel):
     """Validated output from the Strategy specialist."""
     market_scope_spec: MarketScopeSpec = Field(default_factory=MarketScopeSpec)
     market_sizing_estimate: MarketSizingEstimate = Field(default_factory=MarketSizingEstimate)
     competitor_landscape: CompetitorLandscape = Field(default_factory=CompetitorLandscape)
+    pmf_transfer_assessment: Optional[PMFTransferAssessment] = None
     entry_options_contribution: Optional[EntryOptionsContribution] = None
 
 
@@ -246,6 +332,32 @@ class BarrierSignal(BaseModel):
     limitations: Optional[str] = None
 
 
+class PricingModelFeasibility(BaseModel):
+    home_market_pricing_model: str = ""
+    target_market_pricing_norms: str = ""
+    unit_volume_comparison: str = ""
+    acv_impact_assessment: str = ""
+    pricing_adaptation_needed: str = ""  # None/Minor/Significant/Fundamental Restructure
+    recommended_adjustments: List[str] = Field(default_factory=list)
+    limitations: Optional[str] = None
+
+
+class GTMTransferElement(BaseModel):
+    gtm_element: str = ""
+    home_effectiveness: str = ""
+    target_applicability: str = ""
+    rationale: str = ""
+
+
+class HomeMarketGTMComparison(BaseModel):
+    home_market_gtm_summary: str = ""
+    target_market_buying_culture: str = ""
+    transferability_assessment: List[GTMTransferElement] = Field(default_factory=list)
+    gtm_transfer_verdict: str = ""  # Directly Transferable / Needs Adaptation / Not Transferable
+    key_gaps: List[str] = Field(default_factory=list)
+    limitations: Optional[str] = None
+
+
 class GTMSpecialistOutput(BaseModel):
     """Validated output from the GTM specialist."""
     gtm_feasibility_assessment: GTMFeasibilityAssessment = Field(
@@ -254,6 +366,8 @@ class GTMSpecialistOutput(BaseModel):
     entry_options_gtm_contribution: List[GTMEntryOptionContribution] = Field(
         default_factory=list,
     )
+    pricing_model_feasibility: Optional[PricingModelFeasibility] = None
+    home_market_gtm_comparison: Optional[HomeMarketGTMComparison] = None
     barrier_signals: List[BarrierSignal] = Field(default_factory=list)
 
 
@@ -267,6 +381,68 @@ class RiskSpecialistOutput(BaseModel):
     key_risks: Dict[str, Any] = Field(default_factory=lambda: {"risks": []})
     key_assumptions: Dict[str, Any] = Field(default_factory=lambda: {"assumptions": []})
     kill_criteria: Dict[str, Any] = Field(default_factory=lambda: {"kill_criteria": []})
+
+
+# =========================================================================
+# Phase 2 — Finance specialist output (Market Entry)
+# =========================================================================
+
+class UnitEconomicsAssessment(BaseModel):
+    target_market_acv_estimate: str = ""
+    home_market_acv: str = ""
+    acv_delta_pct: str = ""
+    cac_estimate: str = ""
+    cac_payback_months: str = ""
+    ltv_cac_ratio: str = ""
+    pricing_model_viability: str = ""
+    benchmark_comparison: str = ""
+    limitations: Optional[str] = None
+
+
+class BudgetLineItem(BaseModel):
+    category: str = ""
+    estimated_cost: str = ""
+    priority: str = ""
+
+
+class BudgetFeasibilityAssessment(BaseModel):
+    total_budget: str = ""
+    required_investment_breakdown: List[BudgetLineItem] = Field(default_factory=list)
+    budget_gap_or_surplus: str = ""
+    runway_impact_months: str = ""
+    budget_sufficiency_verdict: str = ""
+    limitations: Optional[str] = None
+
+
+class FinancialRiskItem(BaseModel):
+    risk: str = ""
+    severity: str = ""
+    rationale: str = ""
+
+
+class FinancialKillCriterion(BaseModel):
+    condition: str = ""
+    trigger_signal: str = ""
+    rationale: str = ""
+
+
+class FinancialRiskSignals(BaseModel):
+    financial_risks: List[FinancialRiskItem] = Field(default_factory=list)
+    kill_criteria_financial: List[FinancialKillCriterion] = Field(default_factory=list)
+    break_even_timeline: str = ""
+
+
+class FinanceSpecialistOutput(BaseModel):
+    """Validated output from the Finance specialist."""
+    unit_economics_assessment: UnitEconomicsAssessment = Field(
+        default_factory=UnitEconomicsAssessment,
+    )
+    budget_feasibility_assessment: BudgetFeasibilityAssessment = Field(
+        default_factory=BudgetFeasibilityAssessment,
+    )
+    financial_risk_signals: FinancialRiskSignals = Field(
+        default_factory=FinancialRiskSignals,
+    )
 
 
 # =========================================================================
@@ -299,6 +475,11 @@ class SpecialistOutputs(BaseModel):
         r = self.roles.get("risk")
         return r.raw_json if r and r.success else None
 
+    @property
+    def finance(self) -> Optional[Dict[str, Any]]:
+        r = self.roles.get("finance")
+        return r.raw_json if r and r.success else None
+
     def get_raw(self, role: str) -> Optional[Dict[str, Any]]:
         """Get raw JSON for any role."""
         r = self.roles.get(role)
@@ -323,6 +504,13 @@ class SectionConfidence(BaseModel):
     rationale: str = ""
 
 
+class AnalyticalCoverageItem(BaseModel):
+    dimension_name: str = ""
+    relevance: str = ""  # High / Medium / Low
+    coverage_status: str = ""  # Covered / Partially Covered / Not Covered
+    notes: str = ""
+
+
 class ReviewerValidationOutput(BaseModel):
     """Structured output from the Reviewer."""
     verified_claims: List[ReviewedClaim] = Field(default_factory=list)
@@ -330,6 +518,7 @@ class ReviewerValidationOutput(BaseModel):
     unsupported_claims: List[ReviewedClaim] = Field(default_factory=list)
     conflicting_claims: List[ReviewedClaim] = Field(default_factory=list)
     section_confidence: List[SectionConfidence] = Field(default_factory=list)
+    analytical_coverage_review: List[AnalyticalCoverageItem] = Field(default_factory=list)
     overall_confidence_recommendation: str = "Medium"
     reviewer_notes: str = ""
 
