@@ -7,13 +7,24 @@ This module provides retry capabilities for OpenAI API calls to handle:
 - Service unavailability
 
 Uses exponential backoff to avoid overwhelming the API.
+Also captures token usage from each successful call for cost tracking.
 """
 import asyncio
 import logging
-from typing import Any, Dict
+from dataclasses import dataclass, field
+from typing import Any, Dict, Optional
 import openai
 
 logger = logging.getLogger(__name__)
+
+
+@dataclass
+class LLMUsage:
+    """Token usage from a single LLM call."""
+    model: str = ""
+    prompt_tokens: int = 0
+    completion_tokens: int = 0
+    total_tokens: int = 0
 
 
 class RetryMixin:
@@ -28,7 +39,13 @@ class RetryMixin:
                     messages=[...],
                     ...
                 )
+    
+    After each successful call, `self.last_llm_usage` contains the
+    token breakdown so callers can feed it into PipelineTrace.
     """
+
+    # Populated after every successful call_llm_with_retry invocation
+    last_llm_usage: Optional[LLMUsage] = None
 
     async def call_llm_with_retry(
         self,
@@ -54,6 +71,20 @@ class RetryMixin:
             try:
                 # Call OpenAI API
                 response = await self.client.chat.completions.create(**kwargs)
+
+                # Capture token usage for cost tracking
+                usage = getattr(response, "usage", None)
+                model_name = kwargs.get("model", "")
+                if usage:
+                    self.last_llm_usage = LLMUsage(
+                        model=model_name,
+                        prompt_tokens=usage.prompt_tokens or 0,
+                        completion_tokens=usage.completion_tokens or 0,
+                        total_tokens=usage.total_tokens or 0,
+                    )
+                else:
+                    self.last_llm_usage = LLMUsage(model=model_name)
+
                 return response
 
             except openai.RateLimitError as e:

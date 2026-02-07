@@ -1,6 +1,9 @@
 """
 Per-analysis-type prompt overlays for specialist agents.
 
+PRIMARY SOURCE: Filesystem-based SKILL.md files via SkillRegistry.
+FALLBACK: Hardcoded _FOCUS_OVERLAYS dict (kept for backward compatibility).
+
 Each analysis type can specify additional focus areas that get injected into
 the agent's user prompt. This steers the generic Strategy / Finance / GTM
 agents toward the most relevant concerns for the given analysis.
@@ -9,6 +12,9 @@ If an analysis type has no entry for a particular agent, the agent uses its
 default prompt only (no extra focus).
 """
 from typing import Dict, Optional
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 # ---------------------------------------------------------------------------
@@ -143,6 +149,21 @@ _FOCUS_OVERLAYS: Dict[str, Dict[str, str]] = {
 
 
 def get_focus_overlay(analysis_type: str, agent_name: str) -> Optional[str]:
-    """Return the focus overlay for an agent + analysis type, or None."""
+    """Return the focus overlay for an agent + analysis type, or None.
+    
+    Tries SkillRegistry first (filesystem SKILL.md files), then falls back
+    to the hardcoded _FOCUS_OVERLAYS dict.
+    """
+    # Try SkillRegistry first
+    try:
+        from app.services.skill_registry import get_skill_registry
+        registry = get_skill_registry()
+        overlay = registry.get_focus_overlay(analysis_type, agent_name)
+        if overlay:
+            return overlay
+    except Exception as e:
+        logger.debug(f"SkillRegistry lookup failed, using fallback: {e}")
+
+    # Fallback to hardcoded overlays
     type_overlays = _FOCUS_OVERLAYS.get(analysis_type, {})
     return type_overlays.get(agent_name)

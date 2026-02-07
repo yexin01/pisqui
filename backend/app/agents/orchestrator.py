@@ -42,6 +42,8 @@ from app.services.citation_service import CitationService
 from app.services.validation_service import ValidationService
 from app.services.analysis_types import get_agents_for_type
 from app.services.pipeline_trace import PipelineTrace
+from app.services.pipeline_state import PipelineState
+from app.services.metrics import PipelineMetrics
 from app.schemas import (
     ReportContent, KBProvenance, MissingDataAnnotation, CKBVerificationResult,
 )
@@ -130,6 +132,16 @@ class AgentOrchestrator:
         # Observability trace for the entire run
         trace = PipelineTrace().start(analysis_type=analysis_type)
 
+        # Pipeline state — single typed object threaded through all phases
+        state = PipelineState(
+            analysis_id=analysis_id or "",
+            analysis_type=analysis_type,
+            inputs=inputs,
+            use_rag=use_rag,
+            conduct_research=conduct_research,
+        )
+        state.set_phase("data_collection")
+
         # Clear citation tracker for this analysis
         self.citation_service.clear()
 
@@ -205,12 +217,21 @@ class AgentOrchestrator:
             kb_query_result=kb_query_result,
         )
 
+        # Update pipeline state after Phase 1
+        state.problem_framing = problem_framing
+        state.enriched_context = enriched_context
+        state.rag_chunk_count = len(rag_context)
+        state.research_conducted = research_output is not None
+        state.research_source_count = research_output.sources_consulted if research_output else 0
+
         # =================================================================
         # PHASE 2: CORE ANALYSIS (Parallel)
         # =================================================================
         active_agent_names = get_agents_for_type(analysis_type)
         active_agents = [getattr(self, name) for name in active_agent_names]
         logger.info(f"Phase 2: Running {len(active_agents)} specialist agents in parallel: {active_agent_names}")
+        state.set_phase("core_analysis")
+        state.active_agent_names = list(active_agent_names)
 
         phase2_step = trace.begin_step("core_analysis")
         agent_tasks = [
@@ -241,11 +262,24 @@ class AgentOrchestrator:
                         confidence="Low"
                     ))
         phase2_step.finish(agents_run=len(agent_outputs))
+        # Record per-agent token usage into the trace step
+        for output in agent_outputs:
+            if output.llm_usage:
+                phase2_step.record_llm_usage(
+                    model=output.llm_usage.get("model", ""),
+                    prompt_tokens=output.llm_usage.get("prompt_tokens", 0),
+                    completion_tokens=output.llm_usage.get("completion_tokens", 0),
+                )
         logger.info(f"Phase 2 complete: {len(agent_outputs)} agents analyzed")
+
+        # Update pipeline state with agent outputs
+        for output in agent_outputs:
+            state.agent_outputs[output.agent_name] = output
 
         # =================================================================
         # PHASE 3: VALIDATION & SYNTHESIS (Sequential)
         # =================================================================
+        state.set_phase("validation")
 
         # Step 3.1: Reviewer Agent validates claims
         review_step = trace.begin_step("reviewer_validation")
@@ -257,6 +291,11 @@ class AgentOrchestrator:
         )
         logger.info(f"Review complete: {reviewer_output.claims_reviewed} claims, {reviewer_output.claims_verified} verified")
         review_step.finish(claims_reviewed=reviewer_output.claims_reviewed, claims_verified=reviewer_output.claims_verified)
+
+        # Update pipeline state with reviewer results
+        state.reviewer_claims_reviewed = reviewer_output.claims_reviewed
+        state.reviewer_claims_verified = reviewer_output.claims_verified
+        state.reviewer_confidence = reviewer_output.overall_confidence
 
         # Step 3.2: Moderator synthesizes with citations
         synthesis_step = trace.begin_step("moderator_synthesis")
@@ -319,7 +358,24 @@ class AgentOrchestrator:
         trace.finish()
         final_report.pipeline_trace = trace.to_dict()
 
+        # Finalize pipeline state
+        state.finalize(trace)
+
         logger.info(f"Analysis pipeline complete in {trace.total_duration_s}s")
+        logger.info(
+            f"Token usage — prompt: {trace.total_prompt_tokens}, "
+            f"completion: {trace.total_completion_tokens}, "
+            f"total: {trace.total_tokens}, "
+            f"est. cost: ${trace.total_cost_usd:.4f}"
+        )
+
+        # Emit structured metrics (JSON log events)
+        try:
+            pipeline_metrics = PipelineMetrics(trace)
+            pipeline_metrics.emit()
+        except Exception as e:
+            logger.warning(f"Failed to emit pipeline metrics: {e}")
+
         return final_report
 
     async def _retrieve_dual_kb_context(

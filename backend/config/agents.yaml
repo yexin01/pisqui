@@ -1,0 +1,95 @@
+# =============================================================================
+# PISQUI Agent Configuration
+# =============================================================================
+# Centralised configuration for all specialist agents in the pipeline.
+# Edit this file to change model, temperature, token limits, or skills
+# without modifying Python code.
+#
+# The AgentConfigLoader reads this file on startup and injects settings
+# into each agent instance.
+# =============================================================================
+
+defaults:
+  model: "gpt-4o"
+  temperature: 0.3
+  max_tokens: 2000
+  retry_max: 3
+
+agents:
+  strategy_agent:
+    display_name: "Strategy Agent"
+    role: "Senior Strategy Consultant"
+    model: "gpt-4o"
+    temperature: 0.3
+    max_tokens: 2000
+    skills:
+      - strategic-assessment
+      - gtm-channel-audit
+      - pricing-packaging
+      - acquisition-retention
+      - market-entry
+
+  finance_agent:
+    display_name: "Finance Agent"
+    role: "Chief Financial Advisor"
+    model: "gpt-4o"
+    temperature: 0.2
+    max_tokens: 2500
+    skills:
+      - strategic-assessment
+      - pricing-packaging
+      - cash-runway
+      - acquisition-retention
+
+  gtm_agent:
+    display_name: "GTM Agent"
+    role: "Go-To-Market Strategy Lead"
+    model: "gpt-4o"
+    temperature: 0.3
+    max_tokens: 2000
+    skills:
+      - strategic-assessment
+      - gtm-channel-audit
+      - acquisition-retention
+      - market-entry
+
+  risk_agent:
+    display_name: "Risk Agent"
+    role: "Risk & Assumptions Analyst"
+    model: "gpt-4o"
+    temperature: 0.3
+    max_tokens: 2000
+    skills:
+      - cash-runway
+      - acquisition-retention
+      - market-entry
+
+  research_agent:
+    display_name: "Research Agent"
+    role: "Web Research Specialist"
+    model: "gpt-4o"
+    temperature: 0.3
+    max_tokens: 1500
+
+  reviewer_agent:
+    display_name: "Reviewer Agent"
+    role: "Claims Validator"
+    model: "gpt-4o"
+    temperature: 0.1
+    max_tokens: 2000
+
+  moderator:
+    display_name: "Moderator Agent"
+    role: "Lead Partner"
+    model: "gpt-4o"
+    temperature: 0.3
+    max_tokens: 4000
+
+# Model routing for lightweight tasks (overrides agent-level model)
+mini_tasks:
+  model: "gpt-4o-mini"
+  tasks:
+    - claim_extraction
+    - conflict_detection
+    - gap_identification
+    - finding_extraction

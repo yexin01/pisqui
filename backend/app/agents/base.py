@@ -8,7 +8,7 @@ from pydantic import BaseModel
 import json
 import openai
 from app.config import settings
-from app.agents.base_with_retry import RetryMixin
+from app.agents.base_with_retry import RetryMixin, LLMUsage
 from app.agents.prompt_templates import get_focus_overlay
 from app.agents.few_shots import get_few_shot
 
@@ -55,6 +55,9 @@ class AgentOutput(BaseModel):
     concerns: list[str]
     confidence: str  # High, Medium, Low
 
+    # Token usage from the LLM call that produced this output
+    llm_usage: Optional[Dict[str, Any]] = None
+
 
 class BaseAgent(ABC, RetryMixin):
     """
@@ -66,11 +69,41 @@ class BaseAgent(ABC, RetryMixin):
     - Returns structured JSON output
     - Does NOT communicate with other agents directly
     - Automatically retries on rate limits and transient errors
+    - Picks up model/temperature/max_tokens from agents.yaml when available
     """
 
     def __init__(self):
         self.client = openai.AsyncOpenAI(api_key=settings.OPENAI_API_KEY)
         self.model = settings.OPENAI_MODEL
+
+        # Override defaults from agents.yaml if available
+        self._agent_config = None
+        self._max_tokens = 2000
+        self._temperature = 0.3
+        try:
+            from app.services.agent_config_loader import get_agent_config_loader
+            loader = get_agent_config_loader()
+            if loader.is_loaded():
+                # Derive config key from agent attribute naming convention
+                cfg = loader.get(self._config_key)
+                if cfg:
+                    self._agent_config = cfg
+                    self.model = cfg.model
+                    self._temperature = cfg.temperature
+                    self._max_tokens = cfg.max_tokens
+        except Exception:
+            pass  # Graceful fallback to defaults
+
+    @property
+    def _config_key(self) -> str:
+        """
+        Derive the agents.yaml key from the agent class name.
+        e.g. StrategyAgent -> strategy_agent, FinanceAgent -> finance_agent
+        """
+        import re
+        # CamelCase to snake_case
+        name = re.sub(r'(?<!^)(?=[A-Z])', '_', self.__class__.__name__).lower()
+        return name
     
     @property
     @abstractmethod
@@ -123,19 +156,30 @@ class BaseAgent(ABC, RetryMixin):
                     {"role": "user", "content": user_prompt}
                 ],
                 response_format={"type": "json_object"},
-                temperature=0.3,  # Low temperature for deterministic output
-                max_tokens=2000
+                temperature=self._temperature,
+                max_tokens=self._max_tokens,
             )
             
             result = json.loads(response.choices[0].message.content)
             
+            # Capture token usage from the mixin
+            usage_dict = None
+            if self.last_llm_usage:
+                usage_dict = {
+                    "model": self.last_llm_usage.model,
+                    "prompt_tokens": self.last_llm_usage.prompt_tokens,
+                    "completion_tokens": self.last_llm_usage.completion_tokens,
+                    "total_tokens": self.last_llm_usage.total_tokens,
+                }
+
             return AgentOutput(
                 agent_name=self.name,
                 analysis_section=result.get("analysis_section", ""),
                 findings=result.get("findings", {}),
                 recommendations=result.get("recommendations", []),
                 concerns=result.get("concerns", []),
-                confidence=result.get("confidence", "Medium")
+                confidence=result.get("confidence", "Medium"),
+                llm_usage=usage_dict,
             )
             
         except Exception as e:

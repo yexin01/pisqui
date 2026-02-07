@@ -111,5 +111,20 @@ AGENT_FEW_SHOTS = {
 
 
 def get_few_shot(agent_name: str) -> str | None:
-    """Return the few-shot example for an agent, or None if not defined."""
+    """Return the few-shot example for an agent, or None if not defined.
+    
+    Tries SkillRegistry first (filesystem JSON files), then falls back
+    to the hardcoded AGENT_FEW_SHOTS dict.
+    """
+    # Try SkillRegistry first
+    try:
+        from app.services.skill_registry import get_skill_registry
+        registry = get_skill_registry()
+        fs = registry.get_few_shot(agent_name)
+        if fs:
+            return fs
+    except Exception:
+        pass
+
+    # Fallback to hardcoded few-shots
     return AGENT_FEW_SHOTS.get(agent_name)
