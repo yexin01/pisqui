@@ -32,7 +32,7 @@ except ImportError:
     logging.warning("OCR libraries not available. Install pytesseract and pdf2image for OCR support.")
 
 # LLM for metadata extraction
-import openai
+from app.services.llm_helpers import call_anthropic_json
 import json
 
 from app.config import settings
@@ -79,8 +79,7 @@ class PDFProcessor:
     """
 
     def __init__(self):
-        """Initialize PDF processor with OpenAI client for metadata extraction."""
-        self.openai_client = openai.AsyncOpenAI(api_key=settings.OPENAI_API_KEY)
+        """Initialize PDF processor (uses Anthropic via llm_helpers for metadata extraction)."""
         self.tesseract_config = '--psm 6 --oem 3'  # OCR configuration
         self.ocr_available = OCR_AVAILABLE
 
@@ -329,18 +328,12 @@ Return JSON with this exact structure:
 
 If information is not found, use null. Be conservative with confidence scores."""
 
-            response = await self.openai_client.chat.completions.create(
-                model=settings.OPENAI_MODEL,
-                messages=[
-                    {"role": "system", "content": "You are a document analysis expert. Extract structured metadata from business documents."},
-                    {"role": "user", "content": prompt}
-                ],
-                response_format={"type": "json_object"},
+            result = await call_anthropic_json(
+                system="You are a document analysis expert. Extract structured metadata from business documents.",
+                user=prompt,
                 temperature=0.2,
-                max_tokens=500
+                max_tokens=500,
             )
-
-            result = json.loads(response.choices[0].message.content)
 
             # Update basic metadata with extracted business info
             basic_metadata.company_name = result.get('company_name')

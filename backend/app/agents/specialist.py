@@ -18,7 +18,7 @@ import json
 import logging
 from typing import Any, Dict, Optional, Tuple, Type
 
-import openai
+import anthropic
 from pydantic import BaseModel
 
 from app.agents.base_with_retry import RetryMixin
@@ -60,8 +60,8 @@ class SpecialistRunner(RetryMixin):
         self.role_name = role_name
         self.display_name = display_name
         self.schema_class = schema_class
-        self.client = openai.AsyncOpenAI(api_key=settings.OPENAI_API_KEY)
-        self.model = settings.OPENAI_MODEL
+        self.client = anthropic.AsyncAnthropic(api_key=settings.ANTHROPIC_API_KEY)
+        self.model = settings.ANTHROPIC_MODEL
 
     @property
     def name(self) -> str:
@@ -151,7 +151,6 @@ class SpecialistRunner(RetryMixin):
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_prompt},
             ],
-            response_format={"type": "json_object"},
             temperature=0.2,
             max_tokens=3000,
         )

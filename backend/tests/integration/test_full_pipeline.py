@@ -170,17 +170,17 @@ MOCK_MODERATOR_REPORT = {
 }
 
 
-def _make_mock_response(content: dict, model: str = "gpt-4o") -> MagicMock:
-    """Create a mock OpenAI ChatCompletion response with usage stats."""
+def _make_mock_response(content: dict, model: str = "claude-sonnet-4-5-20241022") -> MagicMock:
+    """Create a mock Anthropic Message response with usage stats."""
+    text_block = MagicMock()
+    text_block.text = json.dumps(content)
     response = MagicMock()
-    response.choices = [MagicMock()]
-    response.choices[0].message.content = json.dumps(content)
+    response.content = [text_block]
 
-    # Mock usage for token tracking
+    # Mock usage for token tracking (Anthropic uses input_tokens / output_tokens)
     response.usage = MagicMock()
-    response.usage.prompt_tokens = 500
-    response.usage.completion_tokens = 800
-    response.usage.total_tokens = 1300
+    response.usage.input_tokens = 500
+    response.usage.output_tokens = 800
     return response
 
 
@@ -451,17 +451,18 @@ class TestLLMUsageCapture:
         mixin = RetryMixin()
         mixin.client = MagicMock()
         mock_response = _make_mock_response({"test": True})
-        mixin.client.chat.completions.create = AsyncMock(return_value=mock_response)
+        mixin.client.messages.create = AsyncMock(return_value=mock_response)
 
         response = await mixin.call_llm_with_retry(
-            model="gpt-4o",
+            model="claude-sonnet-4-5-20241022",
             messages=[{"role": "user", "content": "test"}],
+            max_tokens=1000,
         )
 
         assert mixin.last_llm_usage is not None
         assert mixin.last_llm_usage.prompt_tokens == 500
         assert mixin.last_llm_usage.completion_tokens == 800
-        assert mixin.last_llm_usage.model == "gpt-4o"
+        assert mixin.last_llm_usage.model == "claude-sonnet-4-5-20241022"
 
 
 class TestFullPipelineIntegration:
@@ -500,13 +501,13 @@ class TestFullPipelineIntegration:
         }
 
         async def mock_create(**kwargs):
-            return _make_mock_response(me_mock_output, kwargs.get("model", "gpt-4o"))
+            return _make_mock_response(me_mock_output, kwargs.get("model", "claude-sonnet-4-5-20241022"))
 
-        # Patch OpenAI client used by specialist runners, reviewer, moderator
-        with patch("openai.AsyncOpenAI") as MockOpenAI:
+        # Patch Anthropic client used by specialist runners, reviewer, moderator
+        with patch("anthropic.AsyncAnthropic") as MockAnthropic:
             mock_client = MagicMock()
-            mock_client.chat.completions.create = AsyncMock(side_effect=mock_create)
-            MockOpenAI.return_value = mock_client
+            mock_client.messages.create = AsyncMock(side_effect=mock_create)
+            MockAnthropic.return_value = mock_client
 
             orchestrator = AgentOrchestrator()
 

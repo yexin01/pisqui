@@ -23,11 +23,11 @@ except ImportError:
     TAVILY_AVAILABLE = False
     logging.warning("Tavily not installed. Install tavily-python for web research support.")
 
-# OpenAI for information extraction
-import openai
+# Anthropic for information extraction
 import json
 
 from app.config import settings
+from app.services.llm_helpers import call_anthropic_json
 
 logger = logging.getLogger(__name__)
 
@@ -69,7 +69,7 @@ class ResearchService:
         else:
             self.tavily_client = TavilyClient(api_key=settings.TAVILY_API_KEY)
 
-        self.openai_client = openai.AsyncOpenAI(api_key=settings.OPENAI_API_KEY)
+        # LLM calls go through llm_helpers (Anthropic)
 
     def is_available(self) -> bool:
         """Check if research service is available."""
@@ -299,18 +299,12 @@ Return as structured JSON with:
 - quotes: List of relevant direct quotes
 - confidence: Overall confidence in extraction (0-1)"""
 
-            response = await self.openai_client.chat.completions.create(
-                model=settings.OPENAI_MODEL,
-                messages=[
-                    {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": user_prompt}
-                ],
-                response_format={"type": "json_object"},
+            extracted = await call_anthropic_json(
+                system=system_prompt,
+                user=user_prompt,
                 temperature=0.2,
-                max_tokens=1000
+                max_tokens=1000,
             )
-
-            extracted = json.loads(response.choices[0].message.content)
 
             # Add source metadata
             extracted["_source"] = {
@@ -436,18 +430,12 @@ Return JSON: {{"queries": ["query1", "query2", "query3"]}}
 
 Make queries specific and targeted. Include industry terms and timeframes where relevant."""
 
-            response = await self.openai_client.chat.completions.create(
-                model=settings.OPENAI_MODEL,
-                messages=[
-                    {"role": "system", "content": "You are a research expert creating effective search queries."},
-                    {"role": "user", "content": prompt}
-                ],
-                response_format={"type": "json_object"},
+            result = await call_anthropic_json(
+                system="You are a research expert creating effective search queries.",
+                user=prompt,
                 temperature=0.3,
-                max_tokens=500
+                max_tokens=500,
             )
-
-            result = json.loads(response.choices[0].message.content)
             queries = result.get("queries", [])
 
             logger.info(f"Generated {len(queries)} search queries for {len(gaps)} gaps")

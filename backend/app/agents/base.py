@@ -6,7 +6,7 @@ from abc import ABC, abstractmethod
 from typing import Dict, Any, Optional
 from pydantic import BaseModel
 import json
-import openai
+import anthropic
 from app.config import settings
 from app.agents.base_with_retry import RetryMixin, LLMUsage
 
@@ -71,8 +71,8 @@ class BaseAgent(ABC, RetryMixin):
     """
 
     def __init__(self):
-        self.client = openai.AsyncOpenAI(api_key=settings.OPENAI_API_KEY)
-        self.model = settings.OPENAI_MODEL
+        self.client = anthropic.AsyncAnthropic(api_key=settings.ANTHROPIC_API_KEY)
+        self.model = settings.ANTHROPIC_MODEL
 
         # Override defaults from agents.yaml if available
         self._agent_config = None
@@ -143,7 +143,6 @@ class BaseAgent(ABC, RetryMixin):
                     {"role": "system", "content": full_system_prompt},
                     {"role": "user", "content": user_prompt}
                 ],
-                response_format={"type": "json_object"},
                 temperature=self._temperature,
                 max_tokens=self._max_tokens,
             )

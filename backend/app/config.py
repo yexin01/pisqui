@@ -67,23 +67,38 @@ class Settings:
         """Load and validate all configuration settings."""
 
         # =====================================================================
-        # LLM API Configuration (REQUIRED)
+        # LLM API Configuration — Anthropic (PRIMARY)
+        # =====================================================================
+        self.ANTHROPIC_API_KEY: str = self._require_env(
+            "ANTHROPIC_API_KEY", ""
+        )
+
+        if not self.ANTHROPIC_API_KEY:
+            if ENVIRONMENT == "production":
+                raise ValueError(
+                    "ANTHROPIC_API_KEY is required. Get one at https://console.anthropic.com/settings/keys"
+                )
+            else:
+                logger.warning(
+                    "⚠️  ANTHROPIC_API_KEY not set — server will start but analysis will fail. "
+                    "Set it in .env or export ANTHROPIC_API_KEY=sk-ant-..."
+                )
+
+        self.ANTHROPIC_MODEL: str = os.getenv(
+            "ANTHROPIC_MODEL", "claude-sonnet-4-5-20241022"
+        )
+        # Lighter / cheaper model for extraction & classification tasks
+        self.ANTHROPIC_MODEL_MINI: str = os.getenv(
+            "ANTHROPIC_MODEL_MINI", "claude-haiku-4-5-20241022"
+        )
+
+        # =====================================================================
+        # LLM API Configuration — OpenAI (kept for embeddings / backward compat)
         # =====================================================================
         self.OPENAI_API_KEY: str = self._require_env(
             "OPENAI_API_KEY",
             os.getenv("API_KEY", "")  # Backward compatibility
         )
-
-        if not self.OPENAI_API_KEY:
-            if ENVIRONMENT == "production":
-                raise ValueError(
-                    "OPENAI_API_KEY is required. Get one at https://platform.openai.com/api-keys"
-                )
-            else:
-                logger.warning(
-                    "⚠️  OPENAI_API_KEY not set — server will start but analysis will fail. "
-                    "Set it in .env or export OPENAI_API_KEY=sk-..."
-                )
 
         self.OPENAI_MODEL: str = os.getenv(
             "OPENAI_MODEL",
@@ -207,14 +222,14 @@ _MINI_TASKS = frozenset({
 
 
 def get_model_for_task(task: str) -> str:
-    """Return the appropriate model name for a given task.
+    """Return the appropriate Anthropic model name for a given task.
 
-    Lighter extraction / classification tasks use gpt-4o-mini to save cost
+    Lighter extraction / classification tasks use claude-haiku to save cost
     and reduce latency. Reasoning-heavy tasks use the primary model.
     """
     if task in _MINI_TASKS:
-        return settings.OPENAI_MODEL_MINI
-    return settings.OPENAI_MODEL
+        return settings.ANTHROPIC_MODEL_MINI
+    return settings.ANTHROPIC_MODEL
 
 
 # Create singleton settings instance

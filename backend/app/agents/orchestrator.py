@@ -30,7 +30,7 @@ import json
 import logging
 from typing import Any, Dict, List, Optional, Type
 
-import openai
+import anthropic
 from pydantic import BaseModel
 
 from app.agents.registry import (
@@ -156,8 +156,8 @@ class AgentOrchestrator(RetryMixin):
     """
 
     def __init__(self):
-        self.client = openai.AsyncOpenAI(api_key=settings.OPENAI_API_KEY)
-        self.model = settings.OPENAI_MODEL
+        self.client = anthropic.AsyncAnthropic(api_key=settings.ANTHROPIC_API_KEY)
+        self.model = settings.ANTHROPIC_MODEL
 
         # Optional services
         self.kb_service = None
@@ -562,7 +562,6 @@ class AgentOrchestrator(RetryMixin):
                     {"role": "system", "content": system_prompt},
                     {"role": "user", "content": user_prompt},
                 ],
-                response_format={"type": "json_object"},
                 temperature=0.1,
                 max_tokens=3000,
             )
@@ -709,7 +708,6 @@ class AgentOrchestrator(RetryMixin):
                     {"role": "system", "content": system_prompt},
                     {"role": "user", "content": user_prompt},
                 ],
-                response_format={"type": "json_object"},
                 temperature=0.3,
                 max_tokens=8000,
             )
@@ -781,7 +779,6 @@ class AgentOrchestrator(RetryMixin):
                     {"role": "system", "content": "Fix the JSON output as instructed. Return ONLY valid JSON."},
                     {"role": "user", "content": repair_prompt},
                 ],
-                response_format={"type": "json_object"},
                 temperature=0.0,
                 max_tokens=3000,
             )

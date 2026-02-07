@@ -235,16 +235,12 @@ class TestJSONValidation:
 # =========================================================================
 
 def _make_mock_response(content: Dict[str, Any]) -> MagicMock:
-    """Create a mock OpenAI chat completion response."""
-    message = MagicMock()
-    message.content = json.dumps(content)
-    choice = MagicMock()
-    choice.message = message
+    """Create a mock Anthropic Message response."""
+    text_block = MagicMock()
+    text_block.text = json.dumps(content)
     response = MagicMock()
-    response.choices = [choice]
-    response.usage = MagicMock(
-        prompt_tokens=100, completion_tokens=200, total_tokens=300,
-    )
+    response.content = [text_block]
+    response.usage = MagicMock(input_tokens=100, output_tokens=200)
     return response
 
 
@@ -339,15 +335,15 @@ async def test_pipeline_with_mocked_llm():
         return _make_mock_response(_MOCK_RESPONSES[idx])
 
     mock_client = MagicMock()
-    mock_client.chat.completions.create = AsyncMock(side_effect=fake_create)
+    mock_client.messages.create = AsyncMock(side_effect=fake_create)
 
-    with patch("app.agents.specialist.openai.AsyncOpenAI", return_value=mock_client), \
-         patch("app.agents.orchestrator.openai.AsyncOpenAI", return_value=mock_client), \
+    with patch("app.agents.specialist.anthropic.AsyncAnthropic", return_value=mock_client), \
+         patch("app.agents.orchestrator.anthropic.AsyncAnthropic", return_value=mock_client), \
          patch.object(AgentOrchestrator, "__init__", lambda self: None):
 
         orch = AgentOrchestrator()
         orch.client = mock_client
-        orch.model = "gpt-4o"
+        orch.model = "claude-sonnet-4-5-20241022"
         orch.kb_service = None
         orch.rag_service = None
 

@@ -12,7 +12,7 @@ import json
 import re
 from typing import Dict, Any, Optional, List
 from datetime import datetime, timezone
-import openai
+import anthropic
 from app.config import settings
 
 
@@ -28,8 +28,8 @@ class DocumentProcessor:
     """
     
     def __init__(self):
-        self.client = openai.AsyncOpenAI(api_key=settings.OPENAI_API_KEY)
-        self.model = settings.OPENAI_MODEL
+        self.client = anthropic.AsyncAnthropic(api_key=settings.ANTHROPIC_API_KEY)
+        self.model = settings.ANTHROPIC_MODEL
     
     def extract_text_from_pdf(self, pdf_content: bytes) -> str:
         """
@@ -120,18 +120,27 @@ Extract all relevant information and return as a valid JSON object. If informati
 
         try:
             max_tok = 4000 if analysis_type == "market_entry" else 2000
-            response = await self.client.chat.completions.create(
+            response = await self.client.messages.create(
                 model=self.model,
+                system=system_prompt,
                 messages=[
-                    {"role": "system", "content": system_prompt},
                     {"role": "user", "content": user_prompt}
                 ],
-                response_format={"type": "json_object"},
                 temperature=0.2,
-                max_tokens=max_tok
+                max_tokens=max_tok,
             )
-            
-            extracted_data = json.loads(response.choices[0].message.content)
+
+            raw_text = response.content[0].text if response.content else "{}"
+            # Strip markdown JSON fences if Claude wraps the output
+            raw_text = raw_text.strip()
+            if raw_text.startswith("```"):
+                import re as _re
+                m = _re.match(r'^```(?:json)?\s*\n?', raw_text)
+                if m:
+                    raw_text = raw_text[m.end():]
+                if raw_text.endswith("```"):
+                    raw_text = raw_text[:-3].rstrip()
+            extracted_data = json.loads(raw_text)
             
             # Add metadata
             extracted_data["_metadata"] = {

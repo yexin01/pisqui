@@ -12,9 +12,9 @@ The assistant MUST NOT:
 - Run new analyses
 """
 import json
-import openai
 from typing import Dict, Any
 from app.config import settings
+from app.services.llm_helpers import call_anthropic_text
 
 
 class AssistantService:
@@ -26,8 +26,7 @@ class AssistantService:
     """
     
     def __init__(self):
-        self.client = openai.AsyncOpenAI(api_key=settings.OPENAI_API_KEY)
-        self.model = settings.OPENAI_MODEL
+        pass
     
     async def answer_question(
         self,
@@ -68,18 +67,12 @@ User Question: {question}
 Please answer the question based ONLY on the information in the report. If the answer is not in the report, say so clearly."""
 
         try:
-            response = await self.client.chat.completions.create(
-                model=self.model,
-                messages=[
-                    {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": user_prompt}
-                ],
+            return await call_anthropic_text(
+                system=system_prompt,
+                user=user_prompt,
                 temperature=0.3,
-                max_tokens=500
+                max_tokens=500,
             )
-            
-            return response.choices[0].message.content
-            
         except Exception as e:
             return f"I apologize, but I was unable to process your question. Please try again."
 

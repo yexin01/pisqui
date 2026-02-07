@@ -15,7 +15,7 @@ from pydantic import BaseModel, Field
 import logging
 import json
 
-import openai
+import anthropic
 from app.config import settings, get_model_for_task
 from app.agents.base_with_retry import RetryMixin
 from app.services.research_service import ResearchService
@@ -75,9 +75,8 @@ class ResearchAgent(RetryMixin):
     """
 
     def __init__(self):
-        """Initialize Research Agent with OpenAI and ResearchService."""
-        self.client = openai.AsyncOpenAI(api_key=settings.OPENAI_API_KEY)
-        self.openai_client = self.client  # backward compat
+        """Initialize Research Agent with Anthropic and ResearchService."""
+        self.client = anthropic.AsyncAnthropic(api_key=settings.ANTHROPIC_API_KEY)
         self.research_service = ResearchService()
 
     def is_available(self) -> bool:
@@ -264,14 +263,13 @@ Only list gaps that can potentially be filled with web research. Skip gaps requi
                 messages=[
                     {
                         "role": "system",
-                        "content": "You are a research analyst identifying knowledge gaps for strategic consulting."
+                        "content": "You are a research analyst identifying knowledge gaps for strategic consulting. Return ONLY valid JSON."
                     },
                     {
                         "role": "user",
                         "content": prompt
                     }
                 ],
-                response_format={"type": "json_object"},
                 temperature=0.3,
                 max_tokens=500
             )
@@ -382,14 +380,13 @@ Only extract FACTUAL information with clear support in the source. Skip opinions
                 messages=[
                     {
                         "role": "system",
-                        "content": "You are a research analyst extracting factual information from sources."
+                        "content": "You are a research analyst extracting factual information from sources. Return ONLY valid JSON."
                     },
                     {
                         "role": "user",
                         "content": prompt
                     }
                 ],
-                response_format={"type": "json_object"},
                 temperature=0.2,
                 max_tokens=1000
             )
@@ -457,14 +454,13 @@ Return JSON: {{
                 messages=[
                     {
                         "role": "system",
-                        "content": "You are assessing research coverage of knowledge gaps."
+                        "content": "You are assessing research coverage of knowledge gaps. Return ONLY valid JSON."
                     },
                     {
                         "role": "user",
                         "content": prompt
                     }
                 ],
-                response_format={"type": "json_object"},
                 temperature=0.1,
                 max_tokens=500
             )

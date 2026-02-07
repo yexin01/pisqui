@@ -15,10 +15,8 @@ from typing import Dict, Any, List, Optional, Tuple
 import logging
 import json
 
-# OpenAI for claim validation
-import openai
-
 from app.config import settings
+from app.services.llm_helpers import call_anthropic_json
 
 logger = logging.getLogger(__name__)
 
@@ -102,8 +100,8 @@ class ValidationService:
     ]
 
     def __init__(self):
-        """Initialize validation service with OpenAI client."""
-        self.openai_client = openai.AsyncOpenAI(api_key=settings.OPENAI_API_KEY)
+        """Initialize validation service (uses Anthropic via llm_helpers)."""
+        pass
 
     async def validate_claim(
         self,
@@ -207,18 +205,12 @@ Return JSON with:
 Be strict: only mark as "Verified" if there is direct, explicit support."""
 
         try:
-            response = await self.openai_client.chat.completions.create(
-                model=settings.OPENAI_MODEL,
-                messages=[
-                    {"role": "system", "content": "You are a fact-checking analyst validating claims against sources."},
-                    {"role": "user", "content": prompt}
-                ],
-                response_format={"type": "json_object"},
-                temperature=0.1,  # Very low for consistent validation
-                max_tokens=500
+            result = await call_anthropic_json(
+                system="You are a fact-checking analyst validating claims against sources.",
+                user=prompt,
+                temperature=0.1,
+                max_tokens=500,
             )
-
-            result = json.loads(response.choices[0].message.content)
             return result
 
         except Exception as e:
@@ -474,18 +466,12 @@ Identify any claims that contradict each other. Return JSON:
 
 Only report clear, direct contradictions."""
 
-            response = await self.openai_client.chat.completions.create(
-                model=settings.OPENAI_MODEL,
-                messages=[
-                    {"role": "system", "content": "You are a logical consistency analyst."},
-                    {"role": "user", "content": prompt}
-                ],
-                response_format={"type": "json_object"},
+            result = await call_anthropic_json(
+                system="You are a logical consistency analyst.",
+                user=prompt,
                 temperature=0.1,
-                max_tokens=1000
+                max_tokens=1000,
             )
-
-            result = json.loads(response.choices[0].message.content)
 
             for contradiction in result.get("contradictions", []):
                 idx1 = contradiction.get("claim1_index", 0)
