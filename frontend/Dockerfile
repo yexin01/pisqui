@@ -1,30 +1,32 @@
 # PISQUI Frontend Dockerfile
-FROM node:20-alpine as build
+# Optimised for Google Cloud Run
+FROM node:20-alpine AS build
 
 WORKDIR /app
 
-# Copy package files
+# Install dependencies (cached layer)
 COPY package*.json ./
+RUN npm ci --ignore-scripts
 
-# Install dependencies
-RUN npm install
-
-# Copy source code
+# Copy source and build
 COPY . .
-
-# Build the application
 RUN npm run build
 
-# Production stage
+# ---- production stage ----
 FROM nginx:alpine
 
-# Copy built assets
+# Copy built SPA assets
 COPY --from=build /app/dist /usr/share/nginx/html
 
-# Copy nginx configuration
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+# Copy nginx template (uses $BACKEND_URL substitution at runtime)
+COPY nginx.conf /etc/nginx/templates/default.conf.template
 
-# Expose port
-EXPOSE 3000
+# GCP Cloud Run injects PORT; default to 3000 locally
+ENV PORT=3000
+ENV BACKEND_URL=http://localhost:8000
 
-CMD ["nginx", "-g", "daemon off;"]
+EXPOSE ${PORT}
+
+# nginx:alpine image supports /etc/nginx/templates/*.template
+# envsubst runs automatically, but we override to also inject PORT into listen
+CMD ["/bin/sh", "-c", "envsubst '${PORT} ${BACKEND_URL}' < /etc/nginx/templates/default.conf.template > /etc/nginx/conf.d/default.conf && nginx -g 'daemon off;'"]

@@ -1,29 +1,62 @@
 # PISQUI Backend Dockerfile
+# Optimised for Google Cloud Run
+FROM python:3.11-slim AS builder
+
+WORKDIR /app
+
+# Install build-time + runtime system dependencies
+#   gcc           – compile native Python wheels
+#   curl          – container healthchecks
+#   poppler-utils – pdf2image (pdfinfo / pdftoppm)
+#   tesseract-ocr – OCR via pytesseract
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    gcc \
+    curl \
+    poppler-utils \
+    tesseract-ocr \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Python dependencies (cached layer)
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# ---- runtime stage ----
 FROM python:3.11-slim
 
 WORKDIR /app
 
-# Install system dependencies
-RUN apt-get update && apt-get install -y \
-    gcc \
+# Runtime-only system deps (no gcc)
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl \
+    poppler-utils \
+    tesseract-ocr \
     && rm -rf /var/lib/apt/lists/*
 
-# Copy requirements first for better caching
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+# Copy installed packages from builder
+COPY --from=builder /usr/local/lib/python3.11/site-packages /usr/local/lib/python3.11/site-packages
+COPY --from=builder /usr/local/bin /usr/local/bin
 
 # Copy application code
-COPY . .
+COPY app/ ./app/
+COPY config/ ./config/
+COPY skills/ ./skills/
+COPY knowledge/ ./knowledge/
+COPY alembic/ ./alembic/
+COPY alembic.ini ./
 
-# Create directory for SQLite database
+# Create data directory for local/SQLite usage
 RUN mkdir -p /app/data
 
-# Set environment variables
-ENV PYTHONPATH=/app
-ENV DATABASE_URL=sqlite+aiosqlite:///./data/pisqui.db
+# Non-root user (GCP Cloud Run best practice)
+RUN useradd --create-home appuser && chown -R appuser:appuser /app
+USER appuser
 
-# Expose port
-EXPOSE 8000
+# Environment
+ENV PYTHONPATH=/app \
+    PYTHONUNBUFFERED=1 \
+    PORT=8000
 
-# Run the application
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+EXPOSE ${PORT}
+
+# GCP Cloud Run injects PORT; honour it via shell form
+CMD uvicorn app.main:app --host 0.0.0.0 --port ${PORT}
