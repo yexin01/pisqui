@@ -21,12 +21,10 @@
     {
       "source": "/health/:path*",
       "destination": "https://consultant-api-y2ddph2hdq-ew.a.run.app/health/:path*"
-    }
-  ],
-  "routes": [
+    },
     {
-      "src": "/(.*)",
-      "dest": "frontend/$1"
+      "source": "/(.*)",
+      "destination": "/index.html"
     }
   ]
 }
