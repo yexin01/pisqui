@@ -3,11 +3,27 @@ import { useParams, useNavigate, Link } from 'react-router-dom'
 import { getAnalysisTypes, uploadDocument, submitText, runAnalysis } from '../services/api'
 import AnalysisIcon from '../components/AnalysisIcon'
 import ScrollReveal from '../components/ScrollReveal'
-import { Upload, FileText, CheckCircle, AlertCircle, Loader, ArrowLeft } from 'lucide-react'
+import { Upload, FileText, CheckCircle, AlertCircle, Loader, ArrowLeft, FlaskConical, FileIcon, ExternalLink } from 'lucide-react'
 import EditableDataForm from '../components/EditableDataForm'
 import '../styles/AnalysisForm.css'
 import '../styles/EditableDataForm.css'
 import '../styles/ScrollReveal.css'
+
+
+// =========================================================================
+// Demo document manifest — realistic files in public/demo/market_entry/
+// =========================================================================
+
+const DEMO_DOCUMENTS = [
+  { file: '01_company_brief.md', label: 'Company Brief', pages: '~4 pages' },
+  { file: '02_target_market_research.md', label: 'Target Market Research', pages: '~6 pages' },
+  { file: '03_competitive_intelligence.md', label: 'Competitive Intelligence Report', pages: '~5 pages' },
+  { file: '04_product_and_service_specifications.md', label: 'Product & Service Specifications', pages: '~4 pages' },
+  { file: '05_financial_plan_and_budget.md', label: 'Financial Plan & Budget', pages: '~5 pages' },
+  { file: '06_regulatory_and_legal_memo.md', label: 'Regulatory & Legal Memo', pages: '~5 pages' },
+  { file: '07_partnership_strategy.md', label: 'Partnership & Channel Strategy', pages: '~4 pages' },
+]
+
 
 /**
  * Analysis input page with dual input modes - Apple-inspired design
@@ -125,6 +141,38 @@ function AnalysisForm() {
     setError(null)
     setStep('input')
   }
+
+  const handleUseSyntheticData = async () => {
+    setProcessing(true)
+    setError(null)
+    setStep('extracting')
+    try {
+      // 1. Fetch all demo markdown documents
+      const contents = await Promise.all(
+        DEMO_DOCUMENTS.map(async (doc) => {
+          const resp = await fetch(`/demo/market_entry/${doc.file}`)
+          if (!resp.ok) throw new Error(`Failed to load ${doc.file}`)
+          const text = await resp.text()
+          return `\n\n--- SOURCE: ${doc.label} ---\n\n${text}`
+        })
+      )
+      const combinedText = contents.join('\n')
+
+      // 2. Send through the real extraction pipeline
+      const result = await submitText(combinedText, analysisType)
+
+      setDocumentId(result.document_id)
+      setExtractedData(result.extracted_data)
+      setStep('review')
+    } catch (err) {
+      setError(err.message || 'Failed to process demo documents')
+      setStep('input')
+    } finally {
+      setProcessing(false)
+    }
+  }
+
+  const isSyntheticAvailable = analysisType === 'market_entry'
 
   if (!typeInfo) {
     return (
@@ -317,6 +365,46 @@ function AnalysisForm() {
             </button>
           </div>
         </ScrollReveal>
+
+        {isSyntheticAvailable && (
+          <ScrollReveal animation="fade-up" delay={150}>
+            <div className="demo-data-panel">
+              <div className="demo-data-header">
+                <FlaskConical size={18} />
+                <div>
+                  <strong>Demo Dataset Available</strong>
+                  <span>7 source documents — SolarEdge Italia entering Germany</span>
+                </div>
+              </div>
+
+              <div className="demo-data-files">
+                {DEMO_DOCUMENTS.map((doc) => (
+                  <a
+                    key={doc.file}
+                    className="demo-data-file"
+                    href={`/demo/market_entry/${doc.file}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <FileIcon size={14} />
+                    <span className="demo-data-file-label">{doc.label}</span>
+                    <span className="demo-data-file-pages">{doc.pages}</span>
+                    <ExternalLink size={12} />
+                  </a>
+                ))}
+              </div>
+
+              <button
+                className="btn-use-demo"
+                onClick={handleUseSyntheticData}
+                disabled={processing}
+              >
+                <FlaskConical size={16} />
+                {processing ? 'Loading demo data...' : 'Load Demo Data & Preview'}
+              </button>
+            </div>
+          </ScrollReveal>
+        )}
 
         {error && (
           <ScrollReveal animation="fade-up" delay={150}>

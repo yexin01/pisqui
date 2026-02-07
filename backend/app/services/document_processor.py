@@ -89,6 +89,7 @@ class DocumentProcessor:
         
         extraction_prompts = {
             # Mapped to actual AnalysisTypeEnum values
+            "market_entry": self._get_market_entry_input_extraction_prompt(),
             "strategic_assessment": self._get_growth_strategy_extraction_prompt(),
             "gtm_channel_audit": self._get_market_entry_extraction_prompt(),
             "pricing_packaging_review": self._get_competitive_positioning_extraction_prompt(),
@@ -106,16 +107,19 @@ class DocumentProcessor:
         
         system_prompt = extraction_prompts.get(analysis_type, self._get_generic_extraction_prompt())
         
+        # Allow more text for market_entry (rich documents)
+        text_limit = 30000 if analysis_type == "market_entry" else 15000
         user_prompt = f"""Extract structured information from the following document for a {analysis_type.replace('_', ' ')} analysis.
 
 DOCUMENT CONTENT:
-{raw_text[:15000]}  # Limit to avoid token overflow
+{raw_text[:text_limit]}
 
 {f"ADDITIONAL CONTEXT: {additional_context}" if additional_context else ""}
 
 Extract all relevant information and return as a valid JSON object. If information is not found, use null or provide your best inference marked as "[Inferred]"."""
 
         try:
+            max_tok = 4000 if analysis_type == "market_entry" else 2000
             response = await self.client.chat.completions.create(
                 model=self.model,
                 messages=[
@@ -124,7 +128,7 @@ Extract all relevant information and return as a valid JSON object. If informati
                 ],
                 response_format={"type": "json_object"},
                 temperature=0.2,
-                max_tokens=2000
+                max_tokens=max_tok
             )
             
             extracted_data = json.loads(response.choices[0].message.content)
@@ -151,6 +155,35 @@ Extract all relevant information and return as a valid JSON object. If informati
                 }
             }
     
+    def _get_market_entry_input_extraction_prompt(self) -> str:
+        """Extraction prompt that outputs EXACTLY the MarketEntryInput fields."""
+        return """You are a senior due diligence analyst extracting structured data for a Market Entry analysis.
+
+You MUST return a flat JSON object with EXACTLY these keys (all values are strings):
+
+{
+    "company_name": "Name of the company considering market entry",
+    "home_market": "Detailed description of the company's current/home market, including industry, years of operation, revenue, employees, geographic presence, competitive position, and any relevant context about the home market",
+    "target_market": "Detailed description of the target market being considered for entry, including market size (TAM/SAM/SOM if available), growth rates, key segments, demand drivers, regulatory environment, and regional breakdown",
+    "product_service": "Detailed description of the product or service for the new market, including technical specifications, unique features, value proposition, revenue model, performance guarantees, and any differentiation vs competitors",
+    "entry_motivation": "Why the company is considering this market — list all strategic, financial, customer-driven, and competitive reasons with supporting data",
+    "available_budget": "Total budget allocated for market entry, broken down by category if available (legal, personnel, marketing, pilots, technology, operations). Include funding sources and contingency",
+    "timeline": "Phased entry timeline with specific milestones, activities per phase, and key decision gates",
+    "market_knowledge": "Honest assessment of what the company knows and doesn't know about the target market — strengths in knowledge, gaps, and how they plan to fill those gaps",
+    "potential_partners": "Identified potential partners with their role, what they bring, what the company offers them, current relationship status, and any risks",
+    "regulatory_concerns": "All regulatory, legal, compliance, and certification requirements for the target market — grid codes, product certifications, labor law, data protection, insurance, tax structure",
+    "additional_context": "Any other relevant information: CEO background, competitive intelligence, technology adaptations needed, financial resilience, scenario analysis, key risk concerns, kill criteria"
+}
+
+CRITICAL RULES:
+- Output ONLY these 11 keys at the top level. No nesting, no sub-objects.
+- Each value must be a SINGLE STRING (not an array or object).
+- Be comprehensive: each field should contain multiple paragraphs of detail drawn from across all source documents.
+- Include specific numbers, names, dates, and data points — avoid vague summaries.
+- If multiple source documents contribute to a single field, synthesize them coherently.
+- If information for a field is truly not found, set the value to "Not provided in source documents."
+"""
+
     def _get_market_entry_extraction_prompt(self) -> str:
         return """You are a senior due diligence analyst specializing in market entry analysis.
 

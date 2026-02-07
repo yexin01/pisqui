@@ -26,9 +26,14 @@ from app.schemas import (
     AnalysisTypeEnum
 )
 from app.services.analysis_types import get_all_analysis_types
-from app.services.analysis_service import analysis_service
+from app.services.analysis_service import (
+    analysis_service,
+    flatten_pipeline_result,
+    extract_db_metadata,
+)
 from app.services.pdf_service import pdf_service
 from app.agents.orchestrator import get_orchestrator
+from app.agents.registry import normalize_analysis_type
 from app.config import settings
 
 logger = logging.getLogger(__name__)
@@ -101,43 +106,41 @@ async def run_analysis_background(
     engine = create_async_engine(settings.DATABASE_URL)
     async_session = async_sessionmaker(engine, class_=AsyncSession)
 
+    # Normalise the analysis type
+    canonical = normalize_analysis_type(analysis_type)
+
     async with async_session() as db:
         try:
             logger.info(f"Background analysis started: {analysis_id}")
 
-            # Run the orchestrator pipeline
+            # Run the orchestrator pipeline — returns PipelineResult
             orch = get_orchestrator()
-            report = await orch.run_analysis(
-                analysis_type=analysis_type,
+            pipeline_result = await orch.run_analysis(
+                analysis_type=canonical,
                 inputs=inputs,
                 use_rag=use_rag,
                 conduct_research=conduct_research,
                 analysis_id=analysis_id,
             )
 
-            # Update analysis record with completed report
+            # Flatten PipelineResult → flat dict for DB + frontend
+            flat_report = flatten_pipeline_result(pipeline_result, inputs)
+            confidence = flat_report.get("confidence_level", "Medium")
+            meta = extract_db_metadata(pipeline_result, confidence)
+
+            # Update analysis record
             result = await db.execute(
                 select(Analysis).where(Analysis.id == analysis_id)
             )
             analysis = result.scalar_one()
 
-            analysis.report = report.model_dump()
-            analysis.status = "completed"
+            analysis.report = flat_report
+            analysis.status = "completed" if pipeline_result.success else "failed"
             analysis.completed_at = datetime.now(timezone.utc)
-            analysis.rag_context_used = getattr(report, 'rag_sources_used', 0) > 0
-            analysis.research_conducted = getattr(report, 'web_sources_used', 0) > 0
-            # Convert string confidence to float for DB column
-            _confidence_str = getattr(report, 'confidence_level', 'Medium')
-            _confidence_map = {'high': 0.9, 'medium': 0.6, 'low': 0.3}
-            analysis.reviewer_score = _confidence_map.get(str(_confidence_str).lower(), 0.6)
-            analysis.citation_count = len(getattr(report, 'references', []))
-            # Phase 3: Store missing-data section annotations
-            missing_annotations = getattr(report, 'missing_data_annotations', [])
-            if missing_annotations:
-                analysis.missing_data_sections = [
-                    a.model_dump() if hasattr(a, 'model_dump') else a
-                    for a in missing_annotations
-                ]
+            analysis.rag_context_used = meta["rag_context_used"]
+            analysis.research_conducted = meta["research_conducted"]
+            analysis.reviewer_score = meta["reviewer_score"]
+            analysis.citation_count = meta["citation_count"]
 
             await db.commit()
 
@@ -318,13 +321,13 @@ async def get_report(
     """
     Get the completed analysis report.
     
-    The report includes all required sections:
-    1. Executive Decision Summary
-    2. Recommended Option
-    3. Alternatives Considered
-    4. Key Assumptions
-    5. Top 3 Actions (with owner + KPI)
-    6. Risks & Mitigations
+    For Market Entry analysis the report includes 11 sections:
+    executive_summary, market_definition, market_size_and_attractiveness,
+    competitive_landscape, entry_barriers, entry_options, recommendation,
+    key_assumptions, key_risks, kill_criteria, confidence_assessment.
+    
+    The response also includes metadata (analysis_type, company_name,
+    generated_at, confidence_level) and the original inputs.
     
     Args:
         analysis_id: The analysis ID

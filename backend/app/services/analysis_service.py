@@ -1,189 +1,208 @@
 """
-Analysis Service - Handles analysis execution and persistence.
+Analysis Service — handles analysis execution and persistence.
 
-This service is responsible for:
-1. Validating inputs against analysis type schemas
-2. Executing the multi-agent pipeline
-3. Persisting results to the database
-4. Retrieving reports and analysis status
+This service is the entry-point called by the API layer.  It:
+1. Validates inputs against analysis-type schemas
+2. Delegates to the pipeline orchestrator
+3. Persists results to the database
+4. Retrieves reports and status
 """
 from typing import Dict, Any, Optional, List
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from datetime import datetime, timezone
+import logging
 import uuid
 
 from app.models import Analysis
-from app.schemas import ReportContent, AnalysisTypeEnum
 from app.agents.orchestrator import get_orchestrator
-from app.services.analysis_types import get_analysis_type_by_id, get_input_model_for_type, get_analysis_type_name
+from app.agents.registry import is_supported, normalize_analysis_type
+from app.services.analysis_types import (
+    get_analysis_type_by_id,
+    get_input_model_for_type,
+    get_analysis_type_name,
+)
 
+logger = logging.getLogger(__name__)
+
+
+# =========================================================================
+# Helper: flatten PipelineResult into a DB-ready report dict
+# =========================================================================
+
+def flatten_pipeline_result(pipeline_result, inputs: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    Convert a PipelineResult into a flat dict suitable for DB storage and
+    direct consumption by the frontend.
+
+    The stored dict contains:
+    - Metadata fields expected by the frontend header (analysis_type,
+      company_name, generated_at, confidence_level)
+    - All MarketEntryReport sections (executive_summary, market_definition, ...)
+    - Pipeline trace and specialist outputs for traceability
+    """
+    # Reviewer confidence → confidence_level for frontend badge
+    confidence = "Medium"
+    if pipeline_result.reviewer_output:
+        confidence = pipeline_result.reviewer_output.overall_confidence_recommendation
+    # Also check the report's own confidence_assessment field
+    report_confidence = getattr(pipeline_result.report, "confidence_assessment", "")
+    if report_confidence and not confidence:
+        confidence = report_confidence
+
+    flat: Dict[str, Any] = {
+        # Metadata (expected by frontend ReportView header)
+        "analysis_type": pipeline_result.analysis_type,
+        "company_name": inputs.get("company_name", ""),
+        "generated_at": pipeline_result.created_at,
+        "confidence_level": confidence,
+        # Flatten MarketEntryReport sections (11 sections)
+        **pipeline_result.report.model_dump(),
+        # Traceability
+        "pipeline_trace": pipeline_result.pipeline_trace,
+        "specialist_outputs": (
+            pipeline_result.specialist_outputs.model_dump()
+            if pipeline_result.specialist_outputs
+            else None
+        ),
+        "reviewer_output": (
+            pipeline_result.reviewer_output.model_dump()
+            if pipeline_result.reviewer_output
+            else None
+        ),
+    }
+    return flat
+
+
+def extract_db_metadata(pipeline_result, confidence: str) -> Dict[str, Any]:
+    """
+    Extract metadata columns for the Analysis DB model from PipelineResult.
+    Returns a dict suitable for setattr on an Analysis instance.
+    """
+    _confidence_map = {"high": 0.9, "medium": 0.6, "low": 0.3}
+    return {
+        "rag_context_used": bool(
+            pipeline_result.research_brief
+            or (pipeline_result.enriched_context_summary or "").strip()
+        ),
+        "research_conducted": pipeline_result.research_brief is not None,
+        "reviewer_score": _confidence_map.get(confidence.lower(), 0.6),
+        "citation_count": 0,
+    }
+
+
+# =========================================================================
+# Service
+# =========================================================================
 
 class AnalysisService:
-    """
-    Service for managing analyses.
-    
-    Responsibilities:
-    - Validate inputs against analysis type schemas
-    - Execute the multi-agent pipeline
-    - Persist results to database
-    - Retrieve reports and status
-    """
-    
+    """Service for managing analyses."""
+
     async def validate_inputs(
-        self, 
-        analysis_type: str, 
-        inputs: Dict[str, Any]
+        self, analysis_type: str, inputs: Dict[str, Any],
     ) -> Dict[str, Any]:
-        """
-        Validate and normalize inputs for the given analysis type.
-        
-        Uses Pydantic models for type validation and coercion.
-        
-        Args:
-            analysis_type: The analysis type ID
-            inputs: Raw input dictionary
-            
-        Returns:
-            Validated and normalized input dictionary
-            
-        Raises:
-            ValueError: If inputs don't match the schema
-        """
-        model_class = get_input_model_for_type(analysis_type)
-        
-        if not model_class:
+        """Validate and normalise inputs for the given analysis type."""
+        canonical = normalize_analysis_type(analysis_type)
+
+        model_class = get_input_model_for_type(canonical)
+        if model_class is None:
+            model_class = get_input_model_for_type(analysis_type)
+        if model_class is None:
             raise ValueError(f"Unknown analysis type: {analysis_type}")
-        
+
         try:
-            # Pydantic will validate and convert types
             validated = model_class(**inputs)
             return validated.model_dump()
         except Exception as e:
-            raise ValueError(f"Invalid inputs: {str(e)}")
-    
+            raise ValueError(f"Invalid inputs: {e}") from e
+
     async def run_analysis(
         self,
         db: AsyncSession,
         analysis_type: str,
         inputs: Dict[str, Any],
         use_rag: bool = True,
-        conduct_research: Optional[bool] = None
+        conduct_research: Optional[bool] = None,
     ) -> str:
         """
-        Execute the enhanced analysis pipeline and persist results.
+        Execute the analysis pipeline and persist results.
 
-        This is the main entry point for running an analysis:
-        1. Validate inputs
-        2. Generate analysis ID
-        3. Execute the enhanced 3-phase multi-agent orchestration
-        4. Validate report completeness
-        5. Persist to database with metadata
-
-        Args:
-            db: Database session
-            analysis_type: One of the 6 analysis types
-            inputs: User-provided analysis inputs
-            use_rag: Whether to use RAG context from vector database
-            conduct_research: Whether to conduct web research (None = auto-decide)
-
-        Returns:
-            The analysis ID (UUID string)
+        Returns the analysis ID (UUID string).
         """
-        # Step 1: Validate inputs
-        validated_inputs = await self.validate_inputs(analysis_type, inputs)
+        canonical = normalize_analysis_type(analysis_type)
 
-        # Step 2: Generate analysis ID
+        if not is_supported(canonical):
+            raise ValueError(
+                f"Analysis type '{analysis_type}' is not currently supported. "
+                f"Only types with complete specs and prompts can be executed."
+            )
+
+        validated_inputs = await self.validate_inputs(canonical, inputs)
         analysis_id = str(uuid.uuid4())
 
-        # Step 3: Run the enhanced agent orchestration
         orch = get_orchestrator()
-        report = await orch.run_analysis(
-            analysis_type=analysis_type,
+        pipeline_result = await orch.run_analysis(
+            analysis_type=canonical,
             inputs=validated_inputs,
             use_rag=use_rag,
-            conduct_research=conduct_research
+            conduct_research=conduct_research,
+            analysis_id=analysis_id,
         )
 
-        # Step 4: Validate report completeness
-        is_valid = orch.validate_report(report)
-        status = "completed" if is_valid else "failed"
+        status = "completed" if pipeline_result.success else "failed"
+        flat_report = flatten_pipeline_result(pipeline_result, validated_inputs)
+        meta = extract_db_metadata(
+            pipeline_result, flat_report.get("confidence_level", "Medium"),
+        )
 
-        # Step 5: Persist to database with enhanced metadata
         analysis = Analysis(
             id=analysis_id,
-            analysis_type=analysis_type,
+            analysis_type=canonical,
             inputs=validated_inputs,
-            report=report.model_dump(),
+            report=flat_report,
             status=status,
             created_at=datetime.now(timezone.utc),
-            completed_at=datetime.now(timezone.utc) if is_valid else None,
-            # Enhanced fields
-            rag_context_used=getattr(report, 'rag_sources_used', 0) > 0,
-            research_conducted=getattr(report, 'web_sources_used', 0) > 0,
-            reviewer_score=getattr(report, 'reviewer_confidence', 'Medium'),
-            citation_count=len(getattr(report, 'references', []))
+            completed_at=datetime.now(timezone.utc) if pipeline_result.success else None,
+            **meta,
         )
 
         db.add(analysis)
         await db.commit()
 
         return analysis_id
-    
+
+    # ------------------------------------------------------------------
+    # Read helpers
+    # ------------------------------------------------------------------
+
     async def get_analysis_status(
-        self,
-        db: AsyncSession,
-        analysis_id: str
+        self, db: AsyncSession, analysis_id: str,
     ) -> Optional[Dict[str, Any]]:
-        """
-        Get the status of an analysis.
-        
-        Args:
-            db: Database session
-            analysis_id: The analysis ID
-            
-        Returns:
-            Status dict or None if not found
-        """
         result = await db.execute(
             select(Analysis).where(Analysis.id == analysis_id)
         )
         analysis = result.scalar_one_or_none()
-        
         if not analysis:
             return None
-        
         return {
             "analysis_id": analysis.id,
             "analysis_type": analysis.analysis_type,
             "status": analysis.status,
             "created_at": analysis.created_at.isoformat(),
-            "completed_at": analysis.completed_at.isoformat() if analysis.completed_at else None
+            "completed_at": (
+                analysis.completed_at.isoformat() if analysis.completed_at else None
+            ),
         }
-    
+
     async def get_report(
-        self,
-        db: AsyncSession,
-        analysis_id: str
+        self, db: AsyncSession, analysis_id: str,
     ) -> Optional[Dict[str, Any]]:
-        """
-        Retrieve a completed report by analysis ID.
-        
-        Args:
-            db: Database session
-            analysis_id: The analysis ID
-            
-        Returns:
-            Full report dict or None if not found
-        """
         result = await db.execute(
             select(Analysis).where(Analysis.id == analysis_id)
         )
         analysis = result.scalar_one_or_none()
-        
         if not analysis:
             return None
-        
         return {
             "analysis_id": analysis.id,
             "analysis_type": analysis.analysis_type,
@@ -191,30 +210,19 @@ class AnalysisService:
             "inputs": analysis.inputs,
             "report": analysis.report,
             "created_at": analysis.created_at.isoformat(),
-            "completed_at": analysis.completed_at.isoformat() if analysis.completed_at else None,
-            "status": analysis.status
+            "completed_at": (
+                analysis.completed_at.isoformat() if analysis.completed_at else None
+            ),
+            "status": analysis.status,
         }
-    
+
     async def list_analyses(
-        self,
-        db: AsyncSession,
-        limit: int = 20
+        self, db: AsyncSession, limit: int = 20,
     ) -> List[Dict[str, Any]]:
-        """
-        List recent analyses for the dashboard.
-        
-        Args:
-            db: Database session
-            limit: Maximum number of analyses to return
-            
-        Returns:
-            List of analysis summaries
-        """
         result = await db.execute(
             select(Analysis).order_by(Analysis.created_at.desc()).limit(limit)
         )
         analyses = result.scalars().all()
-        
         return [
             {
                 "analysis_id": a.id,
@@ -222,7 +230,7 @@ class AnalysisService:
                 "analysis_type_name": get_analysis_type_name(a.analysis_type),
                 "company_name": a.inputs.get("company_name", "Unknown"),
                 "created_at": a.created_at.isoformat(),
-                "status": a.status
+                "status": a.status,
             }
             for a in analyses
         ]

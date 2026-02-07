@@ -81,7 +81,11 @@ class Analysis(Base):
 
     # Relationships
     document = relationship("Document", back_populates="analyses")
-    dataset = relationship("CompanyDataSet", back_populates="analysis")
+    dataset = relationship(
+        "CompanyDataSet",
+        primaryjoin="Analysis.dataset_id == CompanyDataSet.id",
+        foreign_keys="[Analysis.dataset_id]",
+    )
     citations = relationship("SourceCitation", back_populates="analysis", cascade="all, delete-orphan")
     research_findings = relationship("ResearchFinding", back_populates="analysis", cascade="all, delete-orphan")
     kb_access_logs = relationship("KBAccessLog", back_populates="analysis", cascade="all, delete-orphan")
@@ -233,7 +237,12 @@ class CompanyDataSet(Base):
     confirmed_at = Column(DateTime, nullable=True)
 
     # Relationships
-    analysis = relationship("Analysis", back_populates="dataset", uselist=False)
+    analysis = relationship(
+        "Analysis",
+        uselist=False,
+        primaryjoin="CompanyDataSet.analysis_id == Analysis.id",
+        foreign_keys="[CompanyDataSet.analysis_id]",
+    )
     documents = relationship("CompanyDocument", back_populates="dataset", cascade="all, delete-orphan")
     kpis = relationship("CompanyKPI", back_populates="dataset", cascade="all, delete-orphan")
 

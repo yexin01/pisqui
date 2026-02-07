@@ -489,50 +489,44 @@ class TestLLMUsageCapture:
 
 
 class TestFullPipelineIntegration:
-    """End-to-end pipeline test with fully mocked LLM."""
+    """End-to-end pipeline test with fully mocked LLM (Market Entry v1)."""
 
     @pytest.mark.asyncio
     async def test_full_pipeline_runs(self):
         """
-        Run the complete orchestrator pipeline with mocked LLM responses.
-        Verifies that all 3 phases execute and produce a valid report.
+        Run the complete Market Entry orchestrator pipeline with mocked LLM.
+        Verifies that all 3 phases execute and produce a valid PipelineResult.
         """
         from app.agents.orchestrator import AgentOrchestrator
-        from app.schemas import ReportContent
+        from app.agents.artifacts import PipelineResult
 
-        # Build mock response mapping — each agent gets its mock output
-        agent_responses = {
-            0: MOCK_STRATEGY_OUTPUT,
-            1: MOCK_FINANCE_OUTPUT,
-            2: MOCK_GTM_OUTPUT,
-            3: MOCK_RISK_OUTPUT,
+        # Mock LLM response — always returns valid JSON for any agent call
+        me_mock_output = {
+            "executive_summary": "Test summary",
+            "market_definition": "Test market",
+            "market_size_and_attractiveness": "Large market",
+            "competitive_landscape": "Fragmented",
+            "entry_barriers": "Low barriers",
+            "entry_options": "Direct entry",
+            "recommendation": "Proceed with entry",
+            "key_assumptions": "Stable regulation",
+            "key_risks": "Currency risk",
+            "kill_criteria": "If tariffs > 25%",
+            "confidence_assessment": "Medium",
+            # Specialist / reviewer fields that might be queried
+            "verified_claims": [],
+            "weak_claims": [],
+            "unsupported_claims": [],
+            "conflicting_claims": [],
+            "section_confidence": [],
+            "overall_confidence_recommendation": "Medium",
+            "reviewer_notes": "OK",
         }
-        call_count = {"n": 0}
 
         async def mock_create(**kwargs):
-            """Mock OpenAI create that returns different outputs per call."""
-            messages = kwargs.get("messages", [])
-            system_content = messages[0]["content"] if messages else ""
+            return _make_mock_response(me_mock_output, kwargs.get("model", "gpt-4o"))
 
-            # Determine which agent is calling based on system prompt content
-            if "Strategy Consultant" in system_content:
-                content = MOCK_STRATEGY_OUTPUT
-            elif "Financial Advisor" in system_content:
-                content = MOCK_FINANCE_OUTPUT
-            elif "Go-To-Market" in system_content:
-                content = MOCK_GTM_OUTPUT
-            elif "Risk" in system_content:
-                content = MOCK_RISK_OUTPUT
-            elif "Reviewer" in system_content or "claims" in system_content.lower():
-                # Reviewer uses different output format
-                content = MOCK_REVIEWER_OUTPUT
-            else:
-                # Moderator / other — return the full report
-                content = MOCK_MODERATOR_REPORT
-
-            return _make_mock_response(content, kwargs.get("model", "gpt-4o"))
-
-        # Patch all OpenAI clients used by agents
+        # Patch OpenAI client used by specialist runners, reviewer, moderator
         with patch("openai.AsyncOpenAI") as MockOpenAI:
             mock_client = MagicMock()
             mock_client.chat.completions.create = AsyncMock(side_effect=mock_create)
@@ -540,44 +534,31 @@ class TestFullPipelineIntegration:
 
             orchestrator = AgentOrchestrator()
 
-            # Override all agent clients with the mock
-            for agent in [
-                orchestrator.strategy_agent,
-                orchestrator.finance_agent,
-                orchestrator.gtm_agent,
-                orchestrator.risk_agent,
-                orchestrator.moderator,
-                orchestrator.reviewer_agent,
-                orchestrator.research_agent,
-            ]:
-                agent.client = mock_client
-                if hasattr(agent, "openai_client"):
-                    agent.openai_client = mock_client
-
-            # Run the pipeline with RAG and research disabled
-            report = await orchestrator.run_analysis(
-                analysis_type="strategic_assessment",
-                inputs=TEST_INPUTS,
+            # Run Market Entry pipeline (no RAG, no research)
+            result = await orchestrator.run_analysis(
+                analysis_type="market_entry",
+                inputs={
+                    "company_name": "TestCorp",
+                    "home_market": "US",
+                    "target_market": "Germany",
+                    "product_service": "SaaS Platform",
+                    "entry_motivation": "Revenue growth",
+                    "available_budget": "$1M",
+                    "timeline": "12 months",
+                    "market_knowledge": "Limited",
+                    "potential_partners": "None",
+                    "regulatory_concerns": "GDPR",
+                },
                 use_rag=False,
                 conduct_research=False,
             )
 
-            # Verify report structure
-            assert isinstance(report, ReportContent)
-            assert report.executive_decision_summary
-            assert report.recommended_option
-            assert len(report.alternatives_considered) >= 2
-            assert len(report.key_assumptions) >= 1
-            assert len(report.top_actions) >= 3
-            assert len(report.risks_mitigations) >= 1
-            assert report.analysis_type == "strategic_assessment"
-            assert report.company_name == "TestCorp"
-
-            # Verify pipeline trace is attached
-            assert report.pipeline_trace is not None
-            assert "total_tokens" in report.pipeline_trace
-            assert "total_cost_usd" in report.pipeline_trace
-            assert "steps" in report.pipeline_trace
+            # Verify PipelineResult structure
+            assert isinstance(result, PipelineResult)
+            assert result.success is True
+            assert result.analysis_type == "market_entry"
+            assert result.report.executive_summary
+            assert result.report.recommendation
 
 
 class TestAgentOutputTokenUsage:

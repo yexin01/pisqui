@@ -1,11 +1,15 @@
 """
 PDF Generation Service - Creates professional PDF reports using ReportLab.
 
+Supports multiple analysis types:
+- Market Entry (11 sections from MarketEntryReport)
+- Legacy (6-section format: executive_decision_summary, etc.)
+
 Converts report content into a clean, professional layout suitable for
 executive decision-making.
 """
 from io import BytesIO
-from typing import Dict, Any
+from typing import Dict, Any, List, Tuple
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.colors import HexColor
@@ -28,10 +32,29 @@ DANGER_COLOR = HexColor("#e53e3e")  # Red
 LIGHT_BG = HexColor("#f7fafc")  # Light gray background
 
 
+# =========================================================================
+# Market Entry section config
+# =========================================================================
+
+MARKET_ENTRY_SECTIONS: List[Tuple[str, str]] = [
+    ("executive_summary", "Executive Summary"),
+    ("market_definition", "Market Definition"),
+    ("market_size_and_attractiveness", "Market Size & Attractiveness"),
+    ("competitive_landscape", "Competitive Landscape"),
+    ("entry_barriers", "Entry Barriers"),
+    ("entry_options", "Entry Options"),
+    ("recommendation", "Recommendation"),
+    ("key_assumptions", "Key Assumptions"),
+    ("key_risks", "Key Risks"),
+    ("kill_criteria", "Kill Criteria"),
+    ("confidence_assessment", "Confidence Assessment"),
+]
+
+
 def get_styles():
     """Define custom paragraph styles for the PDF."""
     styles = getSampleStyleSheet()
-    
+
     # Title style
     styles.add(ParagraphStyle(
         name='ReportTitle',
@@ -41,7 +64,7 @@ def get_styles():
         spaceAfter=30,
         alignment=TA_CENTER
     ))
-    
+
     # Section heading
     styles.add(ParagraphStyle(
         name='SectionHeading',
@@ -54,7 +77,7 @@ def get_styles():
         borderWidth=0,
         borderPadding=5
     ))
-    
+
     # Subsection heading
     styles.add(ParagraphStyle(
         name='SubsectionHeading',
@@ -64,7 +87,7 @@ def get_styles():
         spaceBefore=15,
         spaceAfter=8
     ))
-    
+
     # Body text
     styles.add(ParagraphStyle(
         name='BodyText',
@@ -75,7 +98,7 @@ def get_styles():
         alignment=TA_JUSTIFY,
         leading=14
     ))
-    
+
     # Recommendation highlight
     styles.add(ParagraphStyle(
         name='Recommendation',
@@ -91,7 +114,7 @@ def get_styles():
         borderPadding=10,
         backColor=LIGHT_BG
     ))
-    
+
     # Confidence badge
     styles.add(ParagraphStyle(
         name='ConfidenceBadge',
@@ -134,16 +157,14 @@ def clean_text(text: str) -> str:
     """Remove markdown artifacts from text."""
     if not text:
         return ""
-    # Remove markdown bold/italic
     text = text.replace("**", "").replace("*", "")
-    # Remove markdown headers
     text = text.replace("###", "").replace("##", "").replace("#", "")
     return text.strip()
 
 
 def get_confidence_color(confidence: str) -> HexColor:
     """Get color based on confidence level."""
-    confidence_lower = confidence.lower()
+    confidence_lower = (confidence or "medium").lower()
     if confidence_lower == "high":
         return SUCCESS_COLOR
     elif confidence_lower == "medium":
@@ -152,92 +173,123 @@ def get_confidence_color(confidence: str) -> HexColor:
         return DANGER_COLOR
 
 
-def generate_pdf(report: Dict[str, Any], inputs: Dict[str, Any]) -> bytes:
-    """
-    Generate a professional PDF from report content.
-    
-    Args:
-        report: The structured report content
-        inputs: Original analysis inputs
-        
-    Returns:
-        PDF content as bytes
-    """
-    buffer = BytesIO()
-    doc = SimpleDocTemplate(
-        buffer,
-        pagesize=A4,
-        rightMargin=2*cm,
-        leftMargin=2*cm,
-        topMargin=2*cm,
-        bottomMargin=2*cm
-    )
-    
-    styles = get_styles()
-    story = []
-    
-    # =========================================================================
-    # TITLE PAGE
-    # =========================================================================
+# =========================================================================
+# Shared: title page + footer
+# =========================================================================
+
+def _build_title_page(
+    story: list,
+    styles,
+    report: Dict[str, Any],
+    inputs: Dict[str, Any],
+):
+    """Build the title page (shared by all layouts)."""
     analysis_type = report.get("analysis_type", "Strategic Analysis")
     company_name = report.get("company_name", inputs.get("company_name", ""))
-    
-    # Title - Use proper display name
+
     from app.services.analysis_types import get_analysis_type_name
     title = get_analysis_type_name(analysis_type)
-    story.append(Spacer(1, 2*inch))
+    story.append(Spacer(1, 2 * inch))
     story.append(Paragraph(title, styles['ReportTitle']))
-    
+
     if company_name:
         story.append(Paragraph(f"Prepared for: {company_name}", styles['BodyText']))
-    
-    # Date
+
     generated_at = report.get("generated_at", datetime.now(timezone.utc).isoformat())
     try:
-        date_str = datetime.fromisoformat(generated_at.replace('Z', '+00:00')).strftime("%B %d, %Y")
-    except:
+        date_str = datetime.fromisoformat(
+            generated_at.replace('Z', '+00:00')
+        ).strftime("%B %d, %Y")
+    except Exception:
         date_str = datetime.now(timezone.utc).strftime("%B %d, %Y")
-    
-    story.append(Spacer(1, 0.5*inch))
+
+    story.append(Spacer(1, 0.5 * inch))
     story.append(Paragraph(f"Date: {date_str}", styles['BodyText']))
-    
-    # Confidence indicator
+
     confidence = report.get("confidence_level", "Medium")
     confidence_color = get_confidence_color(confidence)
-    story.append(Spacer(1, 0.5*inch))
+    story.append(Spacer(1, 0.5 * inch))
     story.append(Paragraph(
         f"<font color='{confidence_color.hexval()}'>Analysis Confidence: {confidence}</font>",
         styles['ConfidenceBadge']
     ))
-    
+
     story.append(PageBreak())
-    
-    # =========================================================================
-    # SECTION 1: EXECUTIVE DECISION SUMMARY
-    # =========================================================================
+
+
+def _build_footer(story: list, styles):
+    """Build the footer disclaimer (shared by all layouts)."""
+    story.append(Spacer(1, 1 * inch))
+    story.append(Paragraph(
+        "<i>This report was generated by PISQUI Strategic Decision Platform. "
+        "It is intended as decision support and should be reviewed by qualified "
+        "professionals before action is taken.</i>",
+        ParagraphStyle(
+            name='Disclaimer',
+            parent=styles['Normal'],
+            fontSize=8,
+            textColor=HexColor("#718096"),
+            alignment=TA_CENTER
+        )
+    ))
+
+
+# =========================================================================
+# Market Entry layout (11 sections)
+# =========================================================================
+
+def _build_market_entry_sections(
+    story: list,
+    styles,
+    report: Dict[str, Any],
+):
+    """Build the 11 Market Entry sections."""
+    for idx, (key, label) in enumerate(MARKET_ENTRY_SECTIONS, 1):
+        story.append(Paragraph(f"{idx}. {label}", styles['SectionHeading']))
+
+        content = clean_text(report.get(key, ""))
+        if not content:
+            content = "No data available for this section."
+
+        # Recommendation section gets special styling
+        if key == "recommendation":
+            story.append(Paragraph(content, styles['Recommendation']))
+        else:
+            # Split by paragraphs for readability
+            for para in content.split("\n\n"):
+                para = para.strip()
+                if para:
+                    story.append(Paragraph(para, styles['BodyText']))
+
+        story.append(Spacer(1, 10))
+
+
+# =========================================================================
+# Legacy layout (6 sections — old ReportContent schema)
+# =========================================================================
+
+def _build_legacy_sections(
+    story: list,
+    styles,
+    report: Dict[str, Any],
+):
+    """Build the legacy 6-section layout."""
+    # Section 1: Executive Decision Summary
     story.append(Paragraph("1. Executive Decision Summary", styles['SectionHeading']))
-    
     executive_summary = clean_text(report.get("executive_decision_summary", ""))
     story.append(Paragraph(executive_summary, styles['BodyText']))
-    
-    # =========================================================================
-    # SECTION 2: RECOMMENDED OPTION
-    # =========================================================================
+
+    # Section 2: Recommended Option
     story.append(Paragraph("2. Recommended Option", styles['SectionHeading']))
-    
     recommended_option = clean_text(report.get("recommended_option", ""))
     story.append(Paragraph(recommended_option, styles['Recommendation']))
-    
     rationale = clean_text(report.get("recommendation_rationale", ""))
     if rationale:
         story.append(Paragraph("Rationale:", styles['SubsectionHeading']))
         story.append(Paragraph(rationale, styles['BodyText']))
-    
-    # =========================================================================
-    # SECTION 3: ALTERNATIVES CONSIDERED
-    # =========================================================================
+
+    # Section 3: Alternatives Considered
     story.append(Paragraph("3. Alternatives Considered", styles['SectionHeading']))
-    
     alternatives = report.get("alternatives_considered", [])
     for i, alt in enumerate(alternatives, 1):
         option = clean_text(alt.get("option", ""))
@@ -245,45 +297,34 @@ def generate_pdf(report: Dict[str, Any], inputs: Dict[str, Any]) -> bytes:
         story.append(Paragraph(f"Alternative {i}: {option}", styles['SubsectionHeading']))
         if description:
             story.append(Paragraph(description, styles['BodyText']))
-        
         pros = alt.get("pros", [])
         if pros:
             story.append(Paragraph("Pros:", styles['BodyText']))
             for pro in pros:
-                story.append(Paragraph(f"• {clean_text(pro)}", styles['BodyText']))
-        
+                story.append(Paragraph(f"\u2022 {clean_text(pro)}", styles['BodyText']))
         cons = alt.get("cons", [])
         if cons:
             story.append(Paragraph("Cons:", styles['BodyText']))
             for con in cons:
-                story.append(Paragraph(f"• {clean_text(con)}", styles['BodyText']))
-        
+                story.append(Paragraph(f"\u2022 {clean_text(con)}", styles['BodyText']))
         story.append(Spacer(1, 10))
-    
-    # =========================================================================
-    # SECTION 4: KEY ASSUMPTIONS
-    # =========================================================================
+
+    # Section 4: Key Assumptions
     story.append(Paragraph("4. Key Assumptions", styles['SectionHeading']))
     story.append(Paragraph(
         "This analysis is based on the following assumptions. "
         "Changes to these assumptions may materially affect the recommendations.",
         styles['BodyText']
     ))
-    
     assumptions = report.get("key_assumptions", [])
     for assumption in assumptions:
-        story.append(Paragraph(f"• {clean_text(assumption)}", styles['BodyText']))
-    
+        story.append(Paragraph(f"\u2022 {clean_text(assumption)}", styles['BodyText']))
     story.append(Spacer(1, 20))
-    
-    # =========================================================================
-    # SECTION 5: TOP 3 ACTIONS (with Owner + KPI)
-    # =========================================================================
+
+    # Section 5: Top 3 Actions
     story.append(Paragraph("5. Top 3 Actions", styles['SectionHeading']))
-    
     actions = report.get("top_actions", [])
     if actions:
-        # Create action plan table with Owner and KPI columns
         table_data = [["#", "Action", "Owner", "Timeline", "KPI"]]
         for i, action in enumerate(actions[:3], 1):
             table_data.append([
@@ -293,8 +334,8 @@ def generate_pdf(report: Dict[str, Any], inputs: Dict[str, Any]) -> bytes:
                 clean_text(action.get("timeline", "")),
                 clean_text(action.get("kpi", ""))
             ])
-        
-        table = Table(table_data, colWidths=[0.4*inch, 2.5*inch, 1.2*inch, 1*inch, 1.5*inch])
+
+        table = Table(table_data, colWidths=[0.4 * inch, 2.5 * inch, 1.2 * inch, 1 * inch, 1.5 * inch])
         table.setStyle(TableStyle([
             ('BACKGROUND', (0, 0), (-1, 0), PRIMARY_COLOR),
             ('TEXTCOLOR', (0, 0), (-1, 0), HexColor("#ffffff")),
@@ -309,17 +350,12 @@ def generate_pdf(report: Dict[str, Any], inputs: Dict[str, Any]) -> bytes:
             ('WORDWRAP', (0, 0), (-1, -1), True),
         ]))
         story.append(table)
-    
     story.append(Spacer(1, 20))
-    
-    # =========================================================================
-    # SECTION 6: RISKS & MITIGATIONS
-    # =========================================================================
+
+    # Section 6: Risks & Mitigations
     story.append(Paragraph("6. Risks & Mitigations", styles['SectionHeading']))
-    
     risks = report.get("risks_mitigations", [])
     if risks:
-        # Create risk table
         table_data = [["Risk", "Likelihood", "Impact", "Mitigation"]]
         for risk in risks:
             table_data.append([
@@ -328,8 +364,7 @@ def generate_pdf(report: Dict[str, Any], inputs: Dict[str, Any]) -> bytes:
                 clean_text(risk.get("impact", "")),
                 clean_text(risk.get("mitigation", ""))
             ])
-        
-        table = Table(table_data, colWidths=[2*inch, 1*inch, 1*inch, 2.5*inch])
+        table = Table(table_data, colWidths=[2 * inch, 1 * inch, 1 * inch, 2.5 * inch])
         table.setStyle(TableStyle([
             ('BACKGROUND', (0, 0), (-1, 0), PRIMARY_COLOR),
             ('TEXTCOLOR', (0, 0), (-1, 0), HexColor("#ffffff")),
@@ -343,10 +378,8 @@ def generate_pdf(report: Dict[str, Any], inputs: Dict[str, Any]) -> bytes:
             ('VALIGN', (0, 0), (-1, -1), 'TOP'),
         ]))
         story.append(table)
-    
-    # =========================================================================
-    # SECTION 7: MISSING-DATA ANNOTATIONS (Phase 3)
-    # =========================================================================
+
+    # Missing-data annotations
     missing_annotations = report.get("missing_data_annotations", [])
     if missing_annotations:
         story.append(Spacer(1, 20))
@@ -361,7 +394,6 @@ def generate_pdf(report: Dict[str, Any], inputs: Dict[str, Any]) -> bytes:
             annotation_text = clean_text(annotation.get("annotation", ""))
             impact = annotation.get("impact", "Medium")
             suggested = clean_text(annotation.get("suggested_data", ""))
-
             callout_text = (
                 f"<b>{section_name}</b> (Impact: {impact})<br/>"
                 f"{annotation_text}"
@@ -370,9 +402,7 @@ def generate_pdf(report: Dict[str, Any], inputs: Dict[str, Any]) -> bytes:
                 callout_text += f"<br/><i>Suggestion: {suggested}</i>"
             story.append(Paragraph(callout_text, styles['MissingDataCallout']))
 
-    # =========================================================================
-    # SECTION 8: REFERENCES (with KB-typed sources — Phase 3)
-    # =========================================================================
+    # References
     references = report.get("references", [])
     if references:
         story.append(Spacer(1, 20))
@@ -384,7 +414,6 @@ def generate_pdf(report: Dict[str, Any], inputs: Dict[str, Any]) -> bytes:
             url = ref.get("url", "")
             pages = ref.get("page_numbers", [])
 
-            # Determine KB-type label
             if source_type == "document:ckb":
                 type_label = "Consulting KB"
             elif source_type == "document:cokb":
@@ -407,32 +436,61 @@ def generate_pdf(report: Dict[str, Any], inputs: Dict[str, Any]) -> bytes:
 
             story.append(Paragraph(ref_text, styles['KBReference']))
 
-    # =========================================================================
-    # FOOTER DISCLAIMER
-    # =========================================================================
-    story.append(Spacer(1, 1*inch))
-    story.append(Paragraph(
-        "<i>This report was generated by PISQUI Strategic Decision Platform. "
-        "It is intended as decision support and should be reviewed by qualified "
-        "professionals before action is taken.</i>",
-        ParagraphStyle(
-            name='Disclaimer',
-            parent=styles['Normal'],
-            fontSize=8,
-            textColor=HexColor("#718096"),
-            alignment=TA_CENTER
-        )
-    ))
-    
+
+# =========================================================================
+# Main entry point
+# =========================================================================
+
+def generate_pdf(report: Dict[str, Any], inputs: Dict[str, Any]) -> bytes:
+    """
+    Generate a professional PDF from report content.
+
+    Automatically detects analysis type and uses the appropriate layout:
+    - market_entry → 11-section Market Entry layout
+    - (other)      → legacy 6-section layout
+
+    Args:
+        report: The structured report content
+        inputs: Original analysis inputs
+
+    Returns:
+        PDF content as bytes
+    """
+    buffer = BytesIO()
+    doc = SimpleDocTemplate(
+        buffer,
+        pagesize=A4,
+        rightMargin=2 * cm,
+        leftMargin=2 * cm,
+        topMargin=2 * cm,
+        bottomMargin=2 * cm
+    )
+
+    styles = get_styles()
+    story = []
+
+    # Title page
+    _build_title_page(story, styles, report, inputs)
+
+    # Detect layout
+    analysis_type = report.get("analysis_type", "")
+    if analysis_type == "market_entry":
+        _build_market_entry_sections(story, styles, report)
+    else:
+        _build_legacy_sections(story, styles, report)
+
+    # Footer disclaimer
+    _build_footer(story, styles)
+
     # Build PDF
     doc.build(story)
-    
+
     return buffer.getvalue()
 
 
 class PDFService:
     """Service for generating PDF reports."""
-    
+
     def generate(self, report: Dict[str, Any], inputs: Dict[str, Any]) -> bytes:
         """Generate PDF from report."""
         return generate_pdf(report, inputs)

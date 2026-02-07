@@ -27,7 +27,7 @@ class AnalysisTypeEnum(str, Enum):
     PRICING_PACKAGING = "pricing_packaging_review"
     CASH_RUNWAY_PLAN = "cash_runway_plan"
     ACQUISITION_RETENTION = "acquisition_retention_diagnostic"
-    MARKET_ENTRY = "market_entry_scan"
+    MARKET_ENTRY = "market_entry"
 
 
 # =============================================================================
