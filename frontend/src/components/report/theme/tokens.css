@@ -76,8 +76,11 @@
 }
 
 /* ── Light Theme (consulting-standard, default) ──────────────── */
+/* High specificity to ensure global dark theme never overrides */
 
-[data-report-theme="light"] {
+[data-report-theme="light"],
+.rpt-shell[data-report-theme="light"],
+[data-theme="dark"] .rpt-shell[data-report-theme="light"] {
   --rpt-bg-page:      #ffffff;
   --rpt-bg-surface:   #f8f9fa;
   --rpt-bg-card:      #ffffff;
@@ -86,14 +89,14 @@
   --rpt-bg-highlight: #f0f4ff;
   --rpt-bg-hover:     rgba(0, 0, 0, 0.02);
 
-  --rpt-border:        #e2e5e9;
-  --rpt-border-light:  #eef0f2;
+  --rpt-border:        #d1d5db;
+  --rpt-border-light:  #e5e7eb;
   --rpt-border-accent: #bf4800;
 
-  --rpt-text-primary:   #1a1a2e;
-  --rpt-text-secondary: #4a5568;
-  --rpt-text-muted:     #718096;
-  --rpt-text-faint:     #a0aec0;
+  --rpt-text-primary:   #111827;
+  --rpt-text-secondary: #1f2937;
+  --rpt-text-muted:     #374151;
+  --rpt-text-faint:     #4b5563;
   --rpt-text-inverse:   #ffffff;
 
   --rpt-accent:        #bf4800;
@@ -115,13 +118,16 @@
   --rpt-chart-3: #d97706;
   --rpt-chart-4: #7c3aed;
   --rpt-chart-5: #dc2626;
-  --rpt-chart-grid: #e2e5e9;
-  --rpt-chart-grid-light: #f1f3f5;
+  --rpt-chart-grid: #d1d5db;
+  --rpt-chart-grid-light: #e5e7eb;
 
   /* Shadows */
   --rpt-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
   --rpt-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
   --rpt-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.10);
+
+  /* Force colors on all text inside report */
+  color: #111827;
 }
 
 /* ── Dark Theme ──────────────────────────────────────────────── */

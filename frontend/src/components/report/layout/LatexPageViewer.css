@@ -25,8 +25,8 @@
   justify-content: space-between;
   align-items: center;
   padding: 10px 24px;
-  background: var(--rpt-bg-card);
-  border-bottom: 1px solid var(--rpt-border-light);
+  background: rgba(255, 255, 255, 0.92);
+  border-bottom: 1px solid #eef0f2;
   position: sticky;
   top: 48px;
   z-index: 100;
@@ -43,7 +43,7 @@
   font-family: var(--rpt-font-serif);
   font-size: var(--rpt-fs-sm);
   font-weight: 500;
-  color: var(--rpt-text-muted);
+  color: #718096;
   letter-spacing: 0.02em;
   white-space: nowrap;
   overflow: hidden;
@@ -70,17 +70,17 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--rpt-border);
+  border: 1px solid #d1d5db;
   border-radius: 50%;
-  background: var(--rpt-bg-card);
-  color: var(--rpt-text-secondary);
+  background: #ffffff;
+  color: #4a5568;
   cursor: pointer;
   transition: all 150ms ease;
 }
 .latex-nav-btn:hover:not(:disabled) {
-  background: var(--rpt-bg-muted);
-  color: var(--rpt-text-primary);
-  border-color: var(--rpt-text-muted);
+  background: #f1f3f5;
+  color: #1a1a2e;
+  border-color: #9ca3af;
 }
 .latex-nav-btn:disabled {
   opacity: 0.25;
@@ -91,7 +91,7 @@
   font-family: var(--rpt-font-mono);
   font-size: 13px;
   font-weight: 500;
-  color: var(--rpt-text-secondary);
+  color: #4a5568;
   min-width: 60px;
   text-align: center;
   letter-spacing: 0.04em;
@@ -102,10 +102,10 @@
   font-size: 13px;
   font-weight: 500;
   padding: 6px 14px;
-  border: 1px solid var(--rpt-border);
+  border: 1px solid #d1d5db;
   border-radius: 980px;
-  background: var(--rpt-bg-card);
-  color: var(--rpt-text-secondary);
+  background: #ffffff;
+  color: #4a5568;
   cursor: pointer;
   transition: all 150ms ease;
   display: inline-flex;
@@ -113,8 +113,8 @@
   gap: 6px;
 }
 .latex-toolbar-btn:hover {
-  background: var(--rpt-bg-muted);
-  color: var(--rpt-text-primary);
+  background: #f1f3f5;
+  color: #1a1a2e;
 }
 .latex-toolbar-btn--accent {
   /* Match navbar primary action (.nav-cta) color pattern */
@@ -165,18 +165,18 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border: none;
+  border: 1px solid #e2e5e9;
   border-radius: 50%;
-  background: var(--rpt-bg-card);
-  color: var(--rpt-text-muted);
+  background: #ffffff;
+  color: #4a5568;
   cursor: pointer;
   transition: all 200ms ease;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
-  opacity: 0.6;
+  opacity: 0.75;
 }
 .latex-side-nav:hover:not(:disabled) {
   opacity: 1;
-  color: var(--rpt-text-primary);
+  color: #1a1a2e;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
   transform: translateY(-50%) scale(1.08);
 }

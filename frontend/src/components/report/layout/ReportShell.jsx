@@ -322,7 +322,7 @@ function ReportShellInner({ reportData, analysisType, analysisId, metadata }) {
   }, [reportData, sections, tocEntries, references, metadata, hasSwot, hasPestel, hasFiveForces, hasAttractiveness])
 
   return (
-    <div className="rpt-shell" data-report-theme={theme} ref={shellRef}>
+    <div className="rpt-shell" data-report-theme="light" ref={shellRef}>
       <LatexPageViewer
         pages={pagesArray}
         companyName={metadata.companyName}
