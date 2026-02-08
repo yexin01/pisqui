@@ -6,13 +6,10 @@ export function PDFSection({ sectionNumber, label, tag, text, isExecSummary, isR
   return (
     <Page size="A4" style={styles.page} wrap>
       <View style={styles.sectionHeader}>
-        <View>
-          <Text style={styles.sectionTag}>{tag}</Text>
-          <Text style={styles.sectionTitle}>
-            <Text style={styles.sectionNumber}>{sectionNumber}. </Text>
-            {label}
-          </Text>
-        </View>
+        <Text style={styles.sectionTitle}>
+          <Text style={styles.sectionNumber}>{sectionNumber}. </Text>
+          {label}
+        </Text>
       </View>
 
       <View style={styles.sectionBody}>

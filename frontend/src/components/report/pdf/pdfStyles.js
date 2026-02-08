@@ -136,7 +136,7 @@ export const styles = StyleSheet.create({
     borderBottomColor: colors.accent,
   },
   sectionTag: {
-    display: 'none',
+    fontSize: 0,
   },
   sectionTitle: {
     fontFamily: 'LibreBaskerville',
@@ -145,8 +145,7 @@ export const styles = StyleSheet.create({
     color: colors.primary,
   },
   sectionNumber: {
-    color: colors.primary,
-    opacity: 0.4,
+    color: colors.muted,
   },
   sectionBody: {
     fontSize: 10,
@@ -305,7 +304,6 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 6,
     borderRadius: 3,
     borderWidth: 1,
-    textTransform: 'lowercase',
   },
   confidenceHigh:   { color: colors.success, borderColor: colors.success },
   confidenceMedium: { color: colors.warning, borderColor: colors.warning },
@@ -337,7 +335,6 @@ export const styles = StyleSheet.create({
   referenceBadge: {
     fontSize: 7,
     fontWeight: 500,
-    textTransform: 'lowercase',
     letterSpacing: 0.3,
     color: colors.info,
     paddingVertical: 1,
