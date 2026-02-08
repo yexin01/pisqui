@@ -196,3 +196,70 @@ A valid Market Entry analysis must produce:
 
 If critical data is missing, the analysis must explicitly state:
 “Insufficient data to reach a confident recommendation.”
+
+---
+
+## SME & European Addendum — Operational Rules and Considerations
+
+### Purpose
+
+This addendum captures constraints, mandatory rules, and practical guidance specific to European small and medium-sized enterprises (SMEs). It complements the core CKB by translating methodological rules into SME- and Europe-specific operational guardrails.
+
+### Definition (for use in analysis)
+
+- **European SME:** An enterprise operating in or targeting European markets with under 250 employees and annual turnover ≤ EUR 50M (European Commission baseline). This definition is used for tailoring feasibility, financing, and resource assumptions.
+
+### Key Implications for Analysis
+
+- Resource constraints (capital, headcount, management attention) materially change which entry options are viable.
+- Time-to-revenue and payback horizons must be shorter and more conservative than for well-funded enterprises.
+- Partner- and channel-led strategies frequently improve feasibility but add strategic dependency and margin compression.
+- Pan-European conclusions require explicit justification; treat each national market as a distinct analysis unit unless cross-market homogeneity is demonstrated.
+
+### Mandatory SME-Adaptation Rules (add to operational rule set)
+
+- SME-R1: All recommended entry options must be evaluated for feasibility under limited capital and staffing; if the user has provided funding beyond typical SME constraints, that must be stated explicitly.
+- SME-R2: Provide at least one low-capital alternative (partner-led, channel-first, phased beachhead) when recommending any capital-intensive approach.
+- SME-R3: Time-to-payback assumptions must include a conservative scenario; payback >24 months requires explicit justification and funding source.
+- SME-R4: Estimate CAC for the target market; if no local CAC data exists, scale home-market CAC by a conservative multiplier (minimum ×2) and label as [INFERENCE].
+- SME-R5: Resource and management attention trade-offs must be stated: what activities or markets will receive less attention if this entry proceeds?
+
+### European Specificity Rules (must be enforced)
+
+- EU-R1: Do not generalize "Europe" as a single market. Any claim about "Europe" must list included countries and justify aggregation.
+- EU-R2: Regulatory statements must separate EU-level instruments (e.g., GDPR) from member-state implementations and identify any country-specific compliance tasks.
+- EU-R3: Cultural, language, and channel differences that affect GTM must be itemized per country or sub-region when they materially change the entry plan.
+
+### Phased Execution Guidance for SMEs (strategic-level)
+
+- Phase 0 — Preconditions: Validate legal/regulatory blockers, confirm minimum resource commitment, secure initial local contact or partner interest.
+- Phase 1 — Validation (3–6 months): Small, low-cost pilot to validate willingness-to-pay and sales motion; success metric examples: qualified pipeline ≥ X, first paying customer, pilot NPS ≥ threshold.
+- Phase 2 — Beachhead (6–12 months): Focused sales to a narrow segment with localized messaging/support; success: repeatable deal cadence and positive unit economics.
+- Phase 3 — Expansion (12–24 months): Broaden segment or adjacent countries where evidence supports transferability; success: scalable GTM playbook and improving LTV:CAC.
+
+Each phase must include explicit go/no-go gates with measurable thresholds (kill criteria).
+
+### Kill Criteria and Monitoring (SME emphasis)
+
+- Kill criteria must be specific, measurable, and time-bound (e.g., "Pipeline < EUR 250k after 6 months; CAC > 3x benchmark; unresolved regulatory barrier after 90 days").
+- Monitoring cadence should be frequent during validation (monthly) and formalized before beachhead (quarterly reviews with clear escalation).
+
+### Financial and Unit-Economics Rules (SME emphasis)
+
+- Use ranges for investment, revenue, and payback estimates. Do not present point estimates without data provenance.
+- Require scenario analysis (base, conservative, downside) for breakeven and payback. For SMEs, give particular attention to downside and cash-flow stress.
+
+### Quality and Evidence Rules (addenda)
+
+- SME-E1: Where local data is sparse, prioritize triangulation: at least two independent evidence streams (e.g., industry report + user-provided customer data + analog market) before presenting SAM/SOM with medium or higher confidence.
+- SME-E2: Any inference used to replace missing local data must be explicitly labeled `[INFERENCE]` and include the assumed multiplier or adjustment and its rationale.
+
+### Communication and Localization Requirements
+
+- Identify required language support, contract/legal language needs, and any mandatory local representation for tax or compliance purposes.
+- Specify localization scope: full product localization vs. minimum viable localization (e.g., local language for contracts and support vs. full UI localization).
+
+### How to Use This Addendum
+
+- The SME & European Addendum is authoritative for analyses that identify the target company as an SME or that target European markets. Analysts must apply its rules alongside the base CKB rules and the evidence standards. Any conflict between general CKB rules and SME addendum rules is resolved in favor of the addendum when SME-specific constraints materially affect recommendations.
+

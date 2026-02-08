@@ -24,6 +24,7 @@ from pydantic import BaseModel
 from app.agents.base_with_retry import RetryMixin
 from app.agents import prompt_loader
 from app.config import settings
+from app.services.skill_registry import get_skill_registry
 
 logger = logging.getLogger(__name__)
 
@@ -99,7 +100,18 @@ class SpecialistRunner(RetryMixin):
         # here, duplicating content, wasting tokens, and applying an
         # independent [:4000] truncation. Now context_text is the single
         # source of truth for all context data.
-        system_prompt = f"{_SPECIALIST_PREAMBLE}{overlay}"
+
+        # 2a. Inject skill-based focus overlay (from SkillRegistry / SKILL.md)
+        skill_overlay = ""
+        try:
+            registry = get_skill_registry()
+            focus = registry.get_focus_overlay(analysis_type, self.display_name)
+            if focus:
+                skill_overlay = f"\n\n## SKILL FOCUS OVERLAY\n{focus}\n"
+        except Exception as exc:
+            logger.debug("SkillRegistry overlay lookup failed: %s", exc)
+
+        system_prompt = f"{_SPECIALIST_PREAMBLE}{overlay}{skill_overlay}"
 
         user_prompt = f"## CONTEXT FOR ANALYSIS\n\n{context_text}"
 

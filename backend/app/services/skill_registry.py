@@ -25,7 +25,8 @@ from typing import Any, Dict, List, Optional
 logger = logging.getLogger(__name__)
 
 # Resolve the skills directory relative to this file
-_SKILLS_DIR = Path(__file__).resolve().parent.parent / "skills"
+# skill_registry.py → app/services/ → app/ → backend/ → backend/skills/
+_SKILLS_DIR = Path(__file__).resolve().parent.parent.parent / "skills"
 
 
 class SkillMetadata:
@@ -211,7 +212,8 @@ class SkillRegistry:
         """
         Return the focus overlay for an agent + analysis type, or None.
 
-        Drop-in replacement for prompt_templates.get_focus_overlay().
+        Uses case-insensitive matching on agent_name so that "Gtm Agent"
+        (from role.title()) will match "GTM Agent" (from SKILL.md heading).
         """
         dir_name = self._analysis_type_map.get(analysis_type)
         if not dir_name:
@@ -219,7 +221,16 @@ class SkillRegistry:
         skill = self._skills.get(dir_name)
         if not skill:
             return None
-        return skill.agent_overlays.get(agent_name)
+        # Exact match first
+        overlay = skill.agent_overlays.get(agent_name)
+        if overlay:
+            return overlay
+        # Case-insensitive fallback
+        agent_lower = agent_name.lower()
+        for key, val in skill.agent_overlays.items():
+            if key.lower() == agent_lower:
+                return val
+        return None
 
     def get_few_shot(self, agent_name: str) -> Optional[str]:
         """

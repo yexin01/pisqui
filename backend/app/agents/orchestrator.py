@@ -66,6 +66,7 @@ from app.agents.json_validator import (
 )
 from app.agents.base_with_retry import RetryMixin
 from app.services.pipeline_trace import PipelineTrace
+from app.services.skill_registry import get_skill_registry
 from app.config import settings
 
 logger = logging.getLogger(__name__)
@@ -560,6 +561,26 @@ class AgentOrchestrator(RetryMixin):
             user_parts.append(
                 f"\n## EVIDENCE STANDARDS (CKB)\n{evidence_std}\n"
             )
+
+        # Inject skill-level validation criteria and frameworks (from SkillRegistry)
+        try:
+            skill_reg = get_skill_registry()
+            skill_criteria = skill_reg.get_validation_criteria(analysis_type)
+            skill_frameworks = skill_reg.get_frameworks(analysis_type)
+            if skill_criteria:
+                user_parts.append(
+                    "\n## SKILL VALIDATION CRITERIA\n"
+                    + "\n".join(f"- {c}" for c in skill_criteria)
+                    + "\n"
+                )
+            if skill_frameworks:
+                user_parts.append(
+                    "\n## APPLICABLE FRAMEWORKS\n"
+                    + "\n".join(f"- {f}" for f in skill_frameworks)
+                    + "\n"
+                )
+        except Exception:
+            pass  # Non-fatal — reviewer proceeds without skill enrichment
 
         # Pass user inputs so reviewer can trace claims back to source data
         user_parts.append("\n## ORIGINAL USER INPUTS [SOURCE: USER DATA]\n")
