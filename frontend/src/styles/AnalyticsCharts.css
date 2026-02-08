@@ -3,8 +3,8 @@
    ================================================================ */
 
 .chart-card {
-  background: #161617;
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
   border-radius: 20px;
   padding: 32px;
   margin-bottom: 24px;
@@ -13,7 +13,7 @@
 .chart-title {
   font-size: 18px !important;
   font-weight: 700;
-  color: #f5f5f7 !important;
+  color: var(--color-text-primary) !important;
   margin: 0 0 24px 0 !important;
   letter-spacing: -0.01em;
 }
@@ -57,7 +57,7 @@
   gap: 10px;
   font-size: 14px;
   line-height: 1.5;
-  color: #d1d1d6;
+  color: var(--color-text-primary);
 }
 
 .swot-dot {
@@ -109,7 +109,7 @@
 
 .pestel-factor-group {
   padding: 12px;
-  background: rgba(255,255,255,0.02);
+  background: var(--color-bg-hover);
   border-radius: 10px;
 }
 
@@ -128,7 +128,7 @@
 
 .pestel-factor-list li {
   font-size: 13px;
-  color: #86868b;
+  color: var(--color-text-muted);
   line-height: 1.5;
   padding: 2px 0;
 }
@@ -152,14 +152,14 @@
   gap: 10px;
   align-items: baseline;
   padding: 8px 12px;
-  background: rgba(255,255,255,0.02);
+  background: var(--color-bg-hover);
   border-radius: 8px;
 }
 
 .force-label {
   font-size: 12px;
   font-weight: 600;
-  color: #d1d1d6;
+  color: var(--color-text-primary);
 }
 
 .force-score {
@@ -170,7 +170,7 @@
 
 .force-text {
   font-size: 13px;
-  color: #86868b !important;
+  color: var(--color-text-muted) !important;
   margin: 0 !important;
   line-height: 1.5;
 }
@@ -188,13 +188,13 @@
 .attractiveness-overall-score {
   font-size: 48px;
   font-weight: 800;
-  color: #f5f5f7;
+  color: var(--color-text-primary);
   line-height: 1;
 }
 
 .attractiveness-overall-label {
   font-size: 16px;
-  color: #636366;
+  color: var(--color-text-faint);
   font-weight: 500;
 }
 
@@ -214,13 +214,13 @@
 .bar-label {
   font-size: 13px;
   font-weight: 600;
-  color: #d1d1d6;
+  color: var(--color-text-primary);
   text-align: right;
 }
 
 .bar-track {
   height: 10px;
-  background: rgba(255,255,255,0.06);
+  background: var(--color-bg-hover);
   border-radius: 5px;
   overflow: hidden;
 }
@@ -240,8 +240,8 @@
 /* ── Appendix Section ────────────────────────────── */
 
 .appendix-section {
-  background: #0d0d0e;
-  border: 1px solid rgba(255,255,255,0.04);
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
   border-radius: 20px;
   padding: 32px;
   margin-top: 40px;
@@ -250,7 +250,7 @@
 .appendix-title {
   font-size: 22px !important;
   font-weight: 700;
-  color: #86868b !important;
+  color: var(--color-text-muted) !important;
   margin: 0 0 24px 0 !important;
 }
 
@@ -261,7 +261,7 @@
 .appendix-subtitle {
   font-size: 14px !important;
   font-weight: 600;
-  color: #636366 !important;
+  color: var(--color-text-faint) !important;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   margin: 0 0 10px 0 !important;
@@ -275,14 +275,14 @@
 
 .appendix-list li {
   font-size: 14px;
-  color: #86868b;
+  color: var(--color-text-muted);
   padding: 4px 0;
   line-height: 1.6;
 }
 
 .appendix-list li::before {
   content: '—  ';
-  color: #48484a;
+  color: var(--color-text-faint);
 }
 
 .appendix-badge {

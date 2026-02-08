@@ -4,9 +4,9 @@
   position: sticky;
   top: 0;
   z-index: 1000;
-  background: rgba(0, 0, 0, 0.8);
+  background: var(--color-bg-nav);
   backdrop-filter: saturate(180%) blur(20px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid var(--color-border);
   padding: 0 max(20px, env(safe-area-inset-right));
   height: 64px;
   display: flex;
@@ -40,13 +40,13 @@
 }
 
 .brand-name {
-  color: #f5f5f7;
+  color: var(--color-text-primary);
   font-weight: 600;
   font-size: 18px;
 }
 
 .brand-slogan {
-  color: #cfcfcf;
+  color: var(--color-text-secondary);
   font-size: 12px;
   margin-top: 2px;
 }
@@ -63,7 +63,7 @@
 
 .nav-links a {
   font-size: 12px;
-  color: #f5f5f7;
+  color: var(--color-text-primary);
   text-decoration: none;
   transition: opacity 0.3s;
 }

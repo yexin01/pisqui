@@ -51,8 +51,8 @@ export function PipelineFlow() {
           {pi < phases.length - 1 && (
             <div className="phase-connector">
               <svg width="48" height="24" viewBox="0 0 48 24">
-                <path d="M0 12 L40 12" stroke="rgba(255,255,255,0.15)" strokeWidth="2" fill="none" />
-                <path d="M32 4 L44 12 L32 20" stroke="rgba(255,255,255,0.25)" strokeWidth="2" fill="none" />
+                <path d="M0 12 L40 12" stroke="var(--svg-line-subtle)" strokeWidth="2" fill="none" />
+                <path d="M32 4 L44 12 L32 20" stroke="var(--svg-line-medium)" strokeWidth="2" fill="none" />
                 <circle cx="6" cy="12" r="3" fill={phase.color} className="pulse-dot" />
               </svg>
             </div>
@@ -113,14 +113,14 @@ export function AgentSystem() {
           </filter>
           {/* Arrow marker */}
           <marker id="arrow-kb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 0 L 10 5 L 0 10 z" fill="rgba(255,255,255,0.25)" />
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--svg-line-medium)" />
           </marker>
         </defs>
 
         {/* Outer orbit ring */}
-        <circle cx={cx} cy={cy} r={rOuter} fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="1.5" strokeDasharray="8 5" />
+        <circle cx={cx} cy={cy} r={rOuter} fill="none" stroke="var(--svg-line-subtle)" strokeWidth="1.5" strokeDasharray="8 5" />
         {/* Inner orbit ring */}
-        <circle cx={cx} cy={cy} r={rInner} fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="1.5" />
+        <circle cx={cx} cy={cy} r={rInner} fill="none" stroke="var(--svg-line-medium)" strokeWidth="1.5" />
 
         {/* Knowledge base feed lines → Orchestrator */}
         {knowledgeBases.map((kb, i) => (
@@ -142,18 +142,18 @@ export function AgentSystem() {
         })}
 
         {/* Center node — Orchestrator */}
-        <circle cx={cx} cy={cy} r="46" fill="#1a1a1c" stroke="rgba(255,255,255,0.2)" strokeWidth="2" />
-        <text x={cx} y={cy - 8} textAnchor="middle" fill="#f5f5f7" fontSize="13" fontWeight="700">Orchestrator</text>
-        <text x={cx} y={cy + 10} textAnchor="middle" fill="#86868b" fontSize="10">Pipeline Engine</text>
+        <circle cx={cx} cy={cy} r="46" fill="var(--svg-orchestrator-fill)" stroke="var(--svg-line-medium)" strokeWidth="2" />
+        <text x={cx} y={cy - 8} textAnchor="middle" fill="var(--color-text-primary)" fontSize="13" fontWeight="700">Orchestrator</text>
+        <text x={cx} y={cy + 10} textAnchor="middle" fill="var(--svg-text-faint)" fontSize="10">Pipeline Engine</text>
 
         {/* Control agents */}
         {controlAgents.map((a, i) => {
           const p = toXY(a.angle, rInner)
           return (
             <g key={`ca-${i}`} className="agent-node" style={{ animationDelay: `${0.3 + i * 0.15}s` }}>
-              <circle cx={p.x} cy={p.y} r="38" fill="#0a1a10" stroke="#10b981" strokeWidth="2" filter="url(#glow-green)" />
+              <circle cx={p.x} cy={p.y} r="38" fill="var(--svg-control-fill)" stroke="#10b981" strokeWidth="2" filter="url(#glow-green)" />
               <text x={p.x} y={p.y - 6} textAnchor="middle" fill="#10b981" fontSize="12" fontWeight="700">{a.label}</text>
-              <text x={p.x} y={p.y + 10} textAnchor="middle" fill="#86868b" fontSize="9">{a.desc}</text>
+              <text x={p.x} y={p.y + 10} textAnchor="middle" fill="var(--svg-text-faint)" fontSize="9">{a.desc}</text>
             </g>
           )
         })}
@@ -163,7 +163,7 @@ export function AgentSystem() {
           const p = toXY(a.angle, rOuter)
           return (
             <g key={`sa-${i}`} className="agent-node" style={{ animationDelay: `${0.6 + i * 0.12}s` }}>
-              <circle cx={p.x} cy={p.y} r="40" fill="#1a0f04" stroke="#bf4800" strokeWidth="2" filter="url(#glow-orange)" />
+              <circle cx={p.x} cy={p.y} r="40" fill="var(--svg-specialist-fill)" stroke="#bf4800" strokeWidth="2" filter="url(#glow-orange)" />
               <text x={p.x} y={p.y + 5} textAnchor="middle" fill="#bf4800" fontSize="13" fontWeight="700">{a.label}</text>
             </g>
           )
@@ -172,21 +172,21 @@ export function AgentSystem() {
         {/* Knowledge base nodes — left column */}
         {knowledgeBases.map((kb, i) => (
           <g key={`kb-${i}`} className="agent-node" style={{ animationDelay: `${0.1 + i * 0.15}s` }}>
-            <rect x="20" y={kb.y - 32} width="140" height="64" rx="14" fill="#101018" stroke={kb.color} strokeWidth="1.5" strokeOpacity="0.5" />
+            <rect x="20" y={kb.y - 32} width="140" height="64" rx="14" fill="var(--svg-kb-fill)" stroke={kb.color} strokeWidth="1.5" strokeOpacity="0.5" />
             <rect x="30" y={kb.y - 18} width="36" height="20" rx="6" fill={kb.color} fillOpacity="0.15" />
             <text x="48" y={kb.y - 3} textAnchor="middle" fill={kb.color} fontSize="10" fontWeight="700">{kb.label}</text>
-            <text x="100" y={kb.y + 16} textAnchor="middle" fill="#a1a1a6" fontSize="9.5">{kb.desc}</text>
+            <text x="100" y={kb.y + 16} textAnchor="middle" fill="var(--color-text-secondary)" fontSize="9.5">{kb.desc}</text>
           </g>
         ))}
 
         {/* Legend */}
         <g transform="translate(20, 620)">
           <circle cx="6" cy="0" r="5" fill="none" stroke="#10b981" strokeWidth="1.5" />
-          <text x="18" y="4" fill="#86868b" fontSize="10">Control Agents</text>
+          <text x="18" y="4" fill="var(--svg-text-faint)" fontSize="10">Control Agents</text>
           <circle cx="140" cy="0" r="5" fill="none" stroke="#bf4800" strokeWidth="1.5" />
-          <text x="152" y="4" fill="#86868b" fontSize="10">Specialist Agents</text>
+          <text x="152" y="4" fill="var(--svg-text-faint)" fontSize="10">Specialist Agents</text>
           <rect x="270" y="-5" width="10" height="10" rx="3" fill="none" stroke="#3b82f6" strokeWidth="1.5" />
-          <text x="286" y="4" fill="#86868b" fontSize="10">Knowledge Bases</text>
+          <text x="286" y="4" fill="var(--svg-text-faint)" fontSize="10">Knowledge Bases</text>
         </g>
       </svg>
 
@@ -309,7 +309,7 @@ export function QualityPipeline() {
             {i < layers.length - 1 && (
               <div className="layer-arrow">
                 <svg width="24" height="24" viewBox="0 0 24 24">
-                  <path d="M12 4v12M6 12l6 6 6-6" stroke="rgba(255,255,255,0.2)" strokeWidth="2" fill="none" strokeLinecap="round" />
+                  <path d="M12 4v12M6 12l6 6 6-6" stroke="var(--svg-line-medium)" strokeWidth="2" fill="none" strokeLinecap="round" />
                 </svg>
               </div>
             )}

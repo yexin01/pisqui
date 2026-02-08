@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import ScrollReveal from '../components/ScrollReveal'
 import '../styles/Comparison.css'
+import '../styles/Comparison-theme-overrides.css'
 import '../styles/ScrollReveal.css'
 
 /* ── Data ──────────────────────────────────────────────────── */
@@ -79,33 +80,33 @@ function QuadrantMatrix() {
         </defs>
 
         {/* Background quadrants */}
-        <rect x="40" y="40" width="230" height="190" rx="4" fill="rgba(255,255,255,0.02)" />
+        <rect x="40" y="40" width="230" height="190" rx="4" fill="var(--svg-fill-subtle)" />
         <rect x="270" y="40" width="230" height="190" rx="4" fill="url(#qgrad-highlight)" />
-        <rect x="40" y="230" width="230" height="190" rx="4" fill="rgba(255,255,255,0.01)" />
-        <rect x="270" y="230" width="230" height="190" rx="4" fill="rgba(255,255,255,0.02)" />
+        <rect x="40" y="230" width="230" height="190" rx="4" fill="var(--svg-fill-dim)" />
+        <rect x="270" y="230" width="230" height="190" rx="4" fill="var(--svg-fill-subtle)" />
 
         {/* Quadrant labels */}
-        <text x="155" y="70" textAnchor="middle" fill="rgba(255,255,255,0.12)" fontSize="11" fontWeight="600">RIGOROUS BUT</text>
-        <text x="155" y="84" textAnchor="middle" fill="rgba(255,255,255,0.12)" fontSize="11" fontWeight="600">INACCESSIBLE</text>
+        <text x="155" y="70" textAnchor="middle" fill="var(--svg-text-dimmer)" fontSize="11" fontWeight="600">RIGOROUS BUT</text>
+        <text x="155" y="84" textAnchor="middle" fill="var(--svg-text-dimmer)" fontSize="11" fontWeight="600">INACCESSIBLE</text>
 
         <text x="385" y="70" textAnchor="middle" fill="rgba(191,72,0,0.35)" fontSize="11" fontWeight="700">RIGOROUS AND</text>
         <text x="385" y="84" textAnchor="middle" fill="rgba(191,72,0,0.35)" fontSize="11" fontWeight="700">ACCESSIBLE</text>
 
-        <text x="155" y="406" textAnchor="middle" fill="rgba(255,255,255,0.07)" fontSize="11" fontWeight="600">NEITHER RIGOROUS</text>
-        <text x="155" y="420" textAnchor="middle" fill="rgba(255,255,255,0.07)" fontSize="11" fontWeight="600">NOR ACCESSIBLE</text>
+        <text x="155" y="406" textAnchor="middle" fill="var(--svg-text-faint)" fontSize="11" fontWeight="600">NEITHER RIGOROUS</text>
+        <text x="155" y="420" textAnchor="middle" fill="var(--svg-text-faint)" fontSize="11" fontWeight="600">NOR ACCESSIBLE</text>
 
-        <text x="385" y="406" textAnchor="middle" fill="rgba(255,255,255,0.1)" fontSize="11" fontWeight="600">ACCESSIBLE BUT</text>
-        <text x="385" y="420" textAnchor="middle" fill="rgba(255,255,255,0.1)" fontSize="11" fontWeight="600">NOT RIGOROUS</text>
+        <text x="385" y="406" textAnchor="middle" fill="var(--svg-text-dimmer)" fontSize="11" fontWeight="600">ACCESSIBLE BUT</text>
+        <text x="385" y="420" textAnchor="middle" fill="var(--svg-text-dimmer)" fontSize="11" fontWeight="600">NOT RIGOROUS</text>
 
         {/* Axes */}
-        <line x1="270" y1="40" x2="270" y2="420" stroke="rgba(255,255,255,0.1)" strokeWidth="1" />
-        <line x1="40" y1="230" x2="500" y2="230" stroke="rgba(255,255,255,0.1)" strokeWidth="1" />
+        <line x1="270" y1="40" x2="270" y2="420" stroke="var(--svg-line-subtle)" strokeWidth="1" />
+        <line x1="40" y1="230" x2="500" y2="230" stroke="var(--svg-line-subtle)" strokeWidth="1" />
 
         {/* Axis labels */}
-        <text x="270" y="456" textAnchor="middle" fill="#86868b" fontSize="12" fontWeight="600">
+        <text x="270" y="456" textAnchor="middle" fill="var(--svg-text-faint)" fontSize="12" fontWeight="600">
           {'Accessibility & Speed \u2192'}
         </text>
-        <text x="16" y="230" textAnchor="middle" fill="#86868b" fontSize="12" fontWeight="600"
+        <text x="16" y="230" textAnchor="middle" fill="var(--svg-text-faint)" fontSize="12" fontWeight="600"
           transform="rotate(-90, 16, 230)">
           {'Analytical Rigor \u2191'}
         </text>
@@ -120,14 +121,14 @@ function QuadrantMatrix() {
                 <circle cx={p.x} cy={p.y} r="52" fill="rgba(191,72,0,0.08)" stroke="none" />
               )}
               <circle cx={p.x} cy={p.y} r={isPisqui ? 42 : 32}
-                fill={isPisqui ? 'rgba(191,72,0,0.12)' : 'rgba(255,255,255,0.03)'}
+                fill={isPisqui ? 'rgba(191,72,0,0.12)' : 'var(--svg-fill-subtle)'}
                 stroke={p.color} strokeWidth={isPisqui ? 2.5 : 1.5} />
               <text x={p.x} y={p.y + (isPisqui ? 5 : -2)} textAnchor="middle"
                 fill={p.color} fontSize={isPisqui ? 14 : 11} fontWeight="700">
                 {p.label}
               </text>
               {p.sub && (
-                <text x={p.x} y={p.y + 14} textAnchor="middle" fill="#86868b" fontSize="8">
+                <text x={p.x} y={p.y + 14} textAnchor="middle" fill="var(--svg-text-faint)" fontSize="8">
                   {p.sub}
                 </text>
               )}

@@ -94,26 +94,26 @@ export function PESTELRadar({ data }) {
             const pts = Array.from({ length: n }, (_, i) => getPoint(i, level))
             return (
               <polygon key={level} points={pts.map(p => `${p.x},${p.y}`).join(' ')}
-                fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="1" />
+                fill="none" stroke="var(--svg-line-subtle)" strokeWidth="1" />
             )
           })}
           {/* Axis lines */}
           {Array.from({ length: n }, (_, i) => {
             const end = getPoint(i, 5)
-            return <line key={i} x1={cx} y1={cy} x2={end.x} y2={end.y} stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
+            return <line key={i} x1={cx} y1={cy} x2={end.x} y2={end.y} stroke="var(--svg-line-subtle)" strokeWidth="1" />
           })}
           {/* Data polygon */}
           <polygon points={polygon} fill="rgba(99,102,241,0.15)" stroke="#6366f1" strokeWidth="2" />
           {/* Data points */}
           {dataPoints.map((p, i) => (
-            <circle key={i} cx={p.x} cy={p.y} r="5" fill="#6366f1" stroke="#161617" strokeWidth="2" />
+            <circle key={i} cx={p.x} cy={p.y} r="5" fill="#6366f1" stroke="var(--color-bg-card)" strokeWidth="2" />
           ))}
           {/* Labels */}
           {labels.map((label, i) => {
             const p = getPoint(i, 6.2)
             return (
               <text key={i} x={p.x} y={p.y} textAnchor="middle" dominantBaseline="middle"
-                fill="#a1a1a6" fontSize="11" fontWeight="600">{label}</text>
+                fill="var(--color-text-secondary)" fontSize="11" fontWeight="600">{label}</text>
             )
           })}
           {/* Score labels */}
@@ -187,22 +187,22 @@ export function FiveForces({ data }) {
             const pts = Array.from({ length: n }, (_, i) => getPoint(i, level))
             return (
               <polygon key={level} points={pts.map(p => `${p.x},${p.y}`).join(' ')}
-                fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="1" />
+                fill="none" stroke="var(--svg-line-subtle)" strokeWidth="1" />
             )
           })}
           {Array.from({ length: n }, (_, i) => {
             const end = getPoint(i, 5)
-            return <line key={i} x1={cx} y1={cy} x2={end.x} y2={end.y} stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
+            return <line key={i} x1={cx} y1={cy} x2={end.x} y2={end.y} stroke="var(--svg-line-subtle)" strokeWidth="1" />
           })}
           <polygon points={polygon} fill="rgba(245,158,11,0.15)" stroke="#f59e0b" strokeWidth="2" />
           {dataPoints.map((p, i) => (
-            <circle key={i} cx={p.x} cy={p.y} r="5" fill="#f59e0b" stroke="#161617" strokeWidth="2" />
+            <circle key={i} cx={p.x} cy={p.y} r="5" fill="#f59e0b" stroke="var(--color-bg-card)" strokeWidth="2" />
           ))}
           {labels.map((label, i) => {
             const p = getPoint(i, 6.2)
             return (
               <text key={i} x={p.x} y={p.y} textAnchor="middle" dominantBaseline="middle"
-                fill="#a1a1a6" fontSize="11" fontWeight="600">
+                fill="var(--color-text-secondary)" fontSize="11" fontWeight="600">
                 {label.split('\n').map((line, li) => (
                   <tspan key={li} x={p.x} dy={li === 0 ? 0 : 13}>{line}</tspan>
                 ))}

@@ -5,6 +5,7 @@ import AnalysisIcon from '../components/AnalysisIcon'
 import { ArrowRight, DollarSign, Target, TrendingUp, Users, Shield, CheckCircle, Globe } from 'lucide-react'
 import ScrollReveal from '../components/ScrollReveal'
 import '../styles/Dashboard.css'
+import '../styles/Dashboard-theme-overrides.css'
 import '../styles/ScrollReveal.css'
 
 /**
@@ -149,64 +150,16 @@ function Dashboard() {
         {/* Header */}
         <div className="dashboard-header">
           <ScrollReveal animation="fade-up">
-            <div className="dashboard-label">Your Consulting Team</div>
+            <div className="dashboard-label">Available Analyses</div>
           </ScrollReveal>
           <ScrollReveal animation="zoom-in" delay={100}>
             <h1 className="dashboard-title">
-              Meet your AI experts.<br />
-              Always available.
+              Strategic engagements.<br />
+              Deploy on demand.
             </h1>
           </ScrollReveal>
           <ScrollReveal animation="fade-up" delay={300}>
             <p className="dashboard-description">
-              Seven specialized consultants with decades of combined expertise.<br />
-              Working in parallel to deliver strategic intelligence in minutes.
-            </p>
-          </ScrollReveal>
-        </div>
-
-        {/* Agent Profiles */}
-        <div className="agent-profiles-grid">
-          {agents.map((agent, index) => (
-            <ScrollReveal key={agent.name} animation="fade-up" delay={index * 100}>
-              <div className="agent-profile-card" style={{ '--agent-color': agent.color }}>
-                <div className="agent-profile-header">
-                  <div className="agent-profile-icon">
-                    <agent.icon size={32} strokeWidth={1.5} />
-                  </div>
-                  <h3 className="agent-profile-name">{agent.name}</h3>
-                  <p className="agent-profile-role">{agent.role}</p>
-                </div>
-                <ul className="agent-capabilities">
-                  {agent.capabilities.map((capability, idx) => (
-                    <li key={idx}>{capability}</li>
-                  ))}
-                </ul>
-              </div>
-            </ScrollReveal>
-          ))}
-        </div>
-
-        {/* Divider */}
-        <div className="dashboard-divider">
-          <ScrollReveal animation="fade-up">
-            <div className="divider-line"></div>
-          </ScrollReveal>
-        </div>
-
-        {/* Analysis Services Header */}
-        <div className="services-header">
-          <ScrollReveal animation="fade-up">
-            <div className="dashboard-label">Available Analyses</div>
-          </ScrollReveal>
-          <ScrollReveal animation="zoom-in" delay={100}>
-            <h2 className="services-title">
-              Strategic engagements.<br />
-              Deploy on demand.
-            </h2>
-          </ScrollReveal>
-          <ScrollReveal animation="fade-up" delay={300}>
-            <p className="services-description">
               Select an analysis type. Your consulting team will engage immediately,<br />
               delivering structured insights and actionable recommendations.
             </p>
@@ -248,6 +201,54 @@ function Dashboard() {
               that meet consulting-grade standards.
             </p>
           </ScrollReveal>
+        </div>
+
+        {/* Divider */}
+        <div className="dashboard-divider">
+          <ScrollReveal animation="fade-up">
+            <div className="divider-line"></div>
+          </ScrollReveal>
+        </div>
+
+        {/* Agent Profiles Header */}
+        <div className="services-header">
+          <ScrollReveal animation="fade-up">
+            <div className="dashboard-label">Your Consulting Team</div>
+          </ScrollReveal>
+          <ScrollReveal animation="zoom-in" delay={100}>
+            <h2 className="services-title">
+              Meet your AI experts.<br />
+              Always available.
+            </h2>
+          </ScrollReveal>
+          <ScrollReveal animation="fade-up" delay={300}>
+            <p className="services-description">
+              Seven specialized consultants with decades of combined expertise.<br />
+              Working in parallel to deliver strategic intelligence in minutes.
+            </p>
+          </ScrollReveal>
+        </div>
+
+        {/* Agent Profiles */}
+        <div className="agent-profiles-grid">
+          {agents.map((agent, index) => (
+            <ScrollReveal key={agent.name} animation="fade-up" delay={index * 100}>
+              <div className="agent-profile-card" style={{ '--agent-color': agent.color }}>
+                <div className="agent-profile-header">
+                  <div className="agent-profile-icon">
+                    <agent.icon size={32} strokeWidth={1.5} />
+                  </div>
+                  <h3 className="agent-profile-name">{agent.name}</h3>
+                  <p className="agent-profile-role">{agent.role}</p>
+                </div>
+                <ul className="agent-capabilities">
+                  {agent.capabilities.map((capability, idx) => (
+                    <li key={idx}>{capability}</li>
+                  ))}
+                </ul>
+              </div>
+            </ScrollReveal>
+          ))}
         </div>
       </div>
 

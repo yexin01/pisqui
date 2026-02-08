@@ -1,5 +1,7 @@
 import { Link, useLocation } from 'react-router-dom'
+import ThemeToggle from './ThemeToggle'
 import '../styles/Header.css'
+import '../styles/Header-theme-overrides.css'
 
 /**
  * Navigation matching landing page - Apple-inspired minimal design
@@ -44,6 +46,7 @@ function Header() {
         <Link to="/dashboard" className="nav-cta">
           New Analysis
         </Link>
+        <ThemeToggle />
       </div>
     </nav>
   )

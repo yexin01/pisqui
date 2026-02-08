@@ -1,12 +1,13 @@
 /* Dashboard - Apple-inspired Design */
 
 .dashboard-page {
-  background: #000000;
-  color: #f5f5f7;
+  background: var(--color-bg-page);
+  color: var(--color-text-primary);
   min-height: 100vh;
   font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 .dashboard-container {
@@ -35,7 +36,7 @@
   line-height: 1.05;
   font-weight: 700;
   letter-spacing: -0.015em;
-  color: #f5f5f7;
+  color: var(--color-text-primary);
   margin: 0 auto 24px;
   max-width: 900px;
 }
@@ -45,7 +46,7 @@
   line-height: 1.33;
   font-weight: 400;
   letter-spacing: 0.007em;
-  color: #a1a1a6;
+  color: var(--color-text-secondary);
   margin: 0 auto;
   max-width: 800px;
 }
@@ -59,10 +60,10 @@
 }
 
 .agent-profile-card {
-  background: #161617;
+  background: var(--color-bg-card);
   border-radius: 24px;
   padding: 44px 36px;
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--color-border);
   transition: all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
   display: flex;
   flex-direction: column;
@@ -84,7 +85,7 @@
 }
 
 .agent-profile-card:hover {
-  background: #1d1d1f;
+  background: var(--color-bg-elevated);
   transform: translateY(-6px) scale(1.02);
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--agent-color);
   border-color: var(--agent-color);
@@ -106,7 +107,7 @@
   width: 64px;
   height: 64px;
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--color-bg-hover);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -127,7 +128,7 @@
   line-height: 1.14;
   font-weight: 700;
   letter-spacing: -0.008em;
-  color: #f5f5f7;
+  color: var(--color-text-primary);
   margin: 0 0 8px 0;
 }
 
@@ -136,7 +137,7 @@
   line-height: 1.47;
   font-weight: 400;
   letter-spacing: -0.016em;
-  color: #86868b;
+  color: var(--color-text-muted);
   margin: 0;
 }
 
@@ -154,7 +155,7 @@
   line-height: 1.47;
   font-weight: 400;
   letter-spacing: -0.016em;
-  color: #a1a1a6;
+  color: var(--color-text-secondary);
   padding-left: 24px;
   position: relative;
 }
@@ -176,7 +177,7 @@
 .divider-line {
   width: 100%;
   height: 1px;
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--color-border);
 }
 
 /* Services Header */
@@ -190,7 +191,7 @@
   line-height: 1.0625;
   font-weight: 700;
   letter-spacing: -0.015em;
-  color: #f5f5f7;
+  color: var(--color-text-primary);
   margin: 0 auto 24px;
   max-width: 800px;
 }
@@ -200,7 +201,7 @@
   line-height: 1.381;
   font-weight: 400;
   letter-spacing: 0.011em;
-  color: #a1a1a6;
+  color: var(--color-text-secondary);
   margin: 0 auto;
   max-width: 800px;
 }
@@ -214,12 +215,12 @@
 }
 
 .dashboard-analysis-card {
-  background: #161617;
+  background: var(--color-bg-card);
   border-radius: 24px;
   padding: 40px 36px;
   cursor: pointer;
   transition: all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--color-border);
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -241,7 +242,7 @@
 }
 
 .dashboard-analysis-card:hover {
-  background: #1d1d1f;
+  background: var(--color-bg-elevated);
   transform: translateY(-6px) scale(1.01);
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(191, 72, 0, 0.4);
   border-color: rgba(191, 72, 0, 0.4);
@@ -288,7 +289,7 @@
   line-height: 1.17;
   font-weight: 700;
   letter-spacing: -0.008em;
-  color: #f5f5f7;
+  color: var(--color-text-primary);
   margin-bottom: 8px;
 }
 
@@ -297,7 +298,7 @@
   line-height: 1.47;
   font-weight: 400;
   letter-spacing: -0.016em;
-  color: #a1a1a6;
+  color: var(--color-text-secondary);
   margin: 0;
 }
 
@@ -338,7 +339,7 @@
   position: absolute;
   width: 100%;
   height: 100%;
-  border: 3px solid rgba(255, 255, 255, 0.1);
+  border: 3px solid var(--color-border);
   border-top-color: #bf4800;
   border-radius: 50%;
   animation: spin 1s linear infinite;
@@ -362,14 +363,14 @@
   font-size: 21px;
   line-height: 1.19048;
   font-weight: 500;
-  color: #f5f5f7;
+  color: var(--color-text-primary);
   margin-bottom: 12px;
 }
 
 .dashboard-loading-subtext {
   font-size: 17px;
   line-height: 1.47;
-  color: #a1a1a6;
+  color: var(--color-text-secondary);
 }
 
 /* Error State */
@@ -384,14 +385,14 @@
   font-size: 32px;
   line-height: 1.125;
   font-weight: 700;
-  color: #f5f5f7;
+  color: var(--color-text-primary);
   margin-bottom: 16px;
 }
 
 .dashboard-error-message {
   font-size: 19px;
   line-height: 1.47;
-  color: #a1a1a6;
+  color: var(--color-text-secondary);
   margin-bottom: 32px;
 }
 
@@ -417,28 +418,28 @@
 .dashboard-info {
   text-align: center;
   padding: 60px 24px;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 1px solid var(--color-border);
   margin-top: 60px;
 }
 
 .dashboard-info-text {
   font-size: 17px;
   line-height: 1.47;
-  color: #86868b;
+  color: var(--color-text-muted);
   max-width: 800px;
   margin: 0 auto;
 }
 
 .dashboard-info-highlight {
-  color: #a1a1a6;
+  color: var(--color-text-secondary);
   font-weight: 500;
 }
 
 /* Footer */
 .landing-footer {
-  background: #161617;
+  background: var(--color-bg-card);
   padding: 60px 24px 40px;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 1px solid var(--color-border);
 }
 
 .footer-content {
@@ -461,7 +462,7 @@
   line-height: 1.19048;
   font-weight: 600;
   letter-spacing: 0.011em;
-  color: #f5f5f7;
+  color: var(--color-text-primary);
   margin-bottom: 8px;
   display: flex;
   align-items: center;
@@ -477,7 +478,7 @@
   line-height: 1.42859;
   font-weight: 400;
   letter-spacing: -0.016em;
-  color: #a1a1a6;
+  color: var(--color-text-secondary);
   margin: 0;
 }
 
@@ -486,7 +487,7 @@
   line-height: 1.33337;
   font-weight: 600;
   letter-spacing: -0.01em;
-  color: #f5f5f7;
+  color: var(--color-text-primary);
   margin-bottom: 8px;
 }
 
@@ -496,20 +497,20 @@
   line-height: 1.33337;
   font-weight: 400;
   letter-spacing: -0.01em;
-  color: #a1a1a6;
+  color: var(--color-text-secondary);
   text-decoration: none;
   transition: color 0.3s;
 }
 
 .footer-section a:hover {
-  color: #f5f5f7;
+  color: var(--color-text-primary);
 }
 
 .footer-bottom {
   max-width: 1400px;
   margin: 0 auto;
   padding-top: 20px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid var(--color-border);
   text-align: left;
 }
 
@@ -518,7 +519,7 @@
   line-height: 1.33337;
   font-weight: 400;
   letter-spacing: -0.01em;
-  color: #86868b;
+  color: var(--color-text-muted);
   margin: 0;
 }
 

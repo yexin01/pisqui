@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, ChevronRight } from 'lucide-react'
 import ScrollReveal from '../components/ScrollReveal'
 import '../styles/Landing.css'
+import '../styles/Landing-theme-overrides.css'
 import '../styles/ScrollReveal.css'
 
 const Landing = () => {

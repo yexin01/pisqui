@@ -6,6 +6,7 @@ import ScrollReveal from '../components/ScrollReveal'
 import { Upload, FileText, CheckCircle, AlertCircle, Loader, ArrowLeft, Sparkles, X } from 'lucide-react'
 import EditableDataForm from '../components/EditableDataForm'
 import '../styles/AnalysisForm.css'
+import '../styles/AnalysisForm-theme-overrides.css'
 import '../styles/EditableDataForm.css'
 import '../styles/ScrollReveal.css'
 

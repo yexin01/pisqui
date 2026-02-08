@@ -4,6 +4,7 @@ import { getReport, sendAssistantMessage, getAnalysisStatus } from '../services/
 import { ArrowLeft, MessageCircle, X, Send, CheckCircle, Loader, ChevronDown, ChevronUp } from 'lucide-react'
 import { ReportShell } from '../components/report'
 import '../styles/ReportView.css'
+import '../styles/ReportView-theme-overrides.css'
 
 /**
  * Report view — thin data-fetching shell.

@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight } from 'lucide-react'
 import ScrollReveal from '../components/ScrollReveal'
 import { PipelineFlow, AgentSystem, KnowledgeArch, QualityPipeline } from '../components/ArchitectureDiagrams'
 import '../styles/HowItWorks.css'
+import '../styles/HowItWorks-theme-overrides.css'
 import '../styles/ScrollReveal.css'
 
 const HowItWorks = () => {

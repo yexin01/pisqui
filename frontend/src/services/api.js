@@ -194,3 +194,34 @@ export async function getAnalysisStatus(analysisId) {
   }
   return response.json();
 }
+
+/**
+ * Delete a single analysis.
+ * @param {string} analysisId - The analysis ID to delete
+ */
+export async function deleteAnalysis(analysisId) {
+  const response = await fetch(`${API_BASE}/analyses/${analysisId}`, {
+    method: 'DELETE',
+  });
+  if (!response.ok) {
+    if (response.status === 404) {
+      throw new Error('Analysis not found');
+    }
+    throw new Error('Failed to delete analysis');
+  }
+  return response.json();
+}
+
+/**
+ * Clear all completed and failed analyses.
+ * WARNING: This is destructive and irreversible.
+ */
+export async function clearAllAnalyses() {
+  const response = await fetch(`${API_BASE}/analyses?confirm=true`, {
+    method: 'DELETE',
+  });
+  if (!response.ok) {
+    throw new Error('Failed to clear analyses');
+  }
+  return response.json();
+}

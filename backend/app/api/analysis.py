@@ -470,5 +470,118 @@ async def download_pdf_api(
     return await download_pdf(analysis_id, db)
 
 
+@api_router.delete("/analyses/{analysis_id}")
+async def delete_analysis(
+    analysis_id: str,
+    db: AsyncSession = Depends(get_db)
+) -> Dict[str, str]:
+    """
+    Delete a single analysis and all related data.
+
+    This operation:
+    - Deletes the analysis record
+    - Cascade deletes: citations, research findings, KB access logs, claim sources
+    - Does NOT delete: documents (may be shared), datasets (may be reused)
+
+    Args:
+        analysis_id: The analysis ID to delete
+
+    Returns:
+        Success message
+    """
+    try:
+        result = await db.execute(
+            select(Analysis).where(Analysis.id == analysis_id)
+        )
+        analysis = result.scalar_one_or_none()
+
+        if not analysis:
+            raise HTTPException(status_code=404, detail="Analysis not found")
+
+        # Delete the analysis (cascade will handle related records)
+        await db.delete(analysis)
+        await db.commit()
+
+        logger.info(f"Deleted analysis: {analysis_id}")
+
+        return {
+            "status": "success",
+            "message": f"Analysis {analysis_id} deleted successfully"
+        }
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Failed to delete analysis {analysis_id}: {e}", exc_info=True)
+        await db.rollback()
+        raise HTTPException(status_code=500, detail=f"Failed to delete analysis: {str(e)}")
+
+
+@api_router.delete("/analyses")
+async def clear_all_analyses(
+    db: AsyncSession = Depends(get_db),
+    confirm: bool = False
+) -> Dict[str, Any]:
+    """
+    Clear all completed and failed analyses from the database.
+
+    This is a destructive operation that:
+    - Deletes all analyses with status 'completed' or 'failed'
+    - Preserves 'processing' or 'pending' analyses
+    - Cascade deletes all related data
+
+    Requires confirmation via query parameter: ?confirm=true
+
+    Args:
+        confirm: Must be True to execute deletion
+        db: Database session
+
+    Returns:
+        Count of deleted analyses
+    """
+    if not confirm:
+        raise HTTPException(
+            status_code=400,
+            detail="Confirmation required. Add ?confirm=true to delete all analyses."
+        )
+
+    try:
+        # Get all completed/failed analyses
+        result = await db.execute(
+            select(Analysis).where(
+                Analysis.status.in_(["completed", "failed"])
+            )
+        )
+        analyses = result.scalars().all()
+
+        count = len(analyses)
+
+        if count == 0:
+            return {
+                "status": "success",
+                "message": "No analyses to delete",
+                "deleted_count": 0
+            }
+
+        # Delete all
+        for analysis in analyses:
+            await db.delete(analysis)
+
+        await db.commit()
+
+        logger.info(f"Cleared {count} analyses from history")
+
+        return {
+            "status": "success",
+            "message": f"Successfully deleted {count} analyses",
+            "deleted_count": count
+        }
+
+    except Exception as e:
+        logger.error(f"Failed to clear analyses: {e}", exc_info=True)
+        await db.rollback()
+        raise HTTPException(status_code=500, detail=f"Failed to clear analyses: {str(e)}")
+
+
 # Export both routers
 router = api_router  # Default export for backwards compatibility

@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
-import { getAnalyses } from '../services/api'
+import { getAnalyses, clearAllAnalyses } from '../services/api'
+import Header from '../components/Header'
 import ScrollReveal from '../components/ScrollReveal'
-import { FileText, Clock, CheckCircle, XCircle } from 'lucide-react'
+import { FileText, Clock, CheckCircle, XCircle, Trash2 } from 'lucide-react'
 import '../styles/History.css'
 import '../styles/ScrollReveal.css'
 
@@ -13,6 +14,8 @@ function History() {
   const [analyses, setAnalyses] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
+  const [showClearModal, setShowClearModal] = useState(false)
+  const [clearing, setClearing] = useState(false)
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -43,9 +46,23 @@ function History() {
     })
   }
 
+  const handleClearHistory = async () => {
+    setClearing(true)
+    try {
+      await clearAllAnalyses()
+      setAnalyses([])
+      setShowClearModal(false)
+    } catch (err) {
+      setError('Failed to clear history')
+    } finally {
+      setClearing(false)
+    }
+  }
+
   if (loading) {
     return (
       <div className="history-page">
+        <Header />
         <div className="history-loading">
           <div className="history-spinner">
             <div className="history-spinner-circle"></div>
@@ -60,6 +77,7 @@ function History() {
   if (error) {
     return (
       <div className="history-page">
+        <Header />
         <div className="history-error">
           <p>{error}</p>
           <button className="btn-retry" onClick={() => window.location.reload()}>
@@ -99,6 +117,7 @@ function History() {
 
   return (
     <div className="history-page">
+      <Header />
       <div className="history-container">
         <ScrollReveal animation="fade-up">
           <div className="history-header">
@@ -106,9 +125,21 @@ function History() {
               <h1>Analysis History</h1>
               <p>View and access your previous analyses</p>
             </div>
-            <button className="btn-new-analysis" onClick={() => navigate('/dashboard')}>
-              New Analysis
-            </button>
+            <div className="history-header-actions">
+              {analyses.length > 0 && (
+                <button
+                  className="btn-clear-history"
+                  onClick={() => setShowClearModal(true)}
+                  title="Clear all cached reports"
+                >
+                  <Trash2 size={16} />
+                  Clear History
+                </button>
+              )}
+              <button className="btn-new-analysis" onClick={() => navigate('/dashboard')}>
+                New Analysis
+              </button>
+            </div>
           </div>
         </ScrollReveal>
 
@@ -167,6 +198,36 @@ function History() {
           </ScrollReveal>
         )}
       </div>
+
+      {/* Clear History Confirmation Modal */}
+      {showClearModal && (
+        <div className="modal-overlay" onClick={() => !clearing && setShowClearModal(false)}>
+          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+            <h2>Clear Analysis History?</h2>
+            <p>
+              This will permanently delete all completed and failed analyses from your history.
+              This action cannot be undone.
+            </p>
+            <p><strong>In-progress analyses will not be affected.</strong></p>
+            <div className="modal-actions">
+              <button
+                className="btn-cancel"
+                onClick={() => setShowClearModal(false)}
+                disabled={clearing}
+              >
+                Cancel
+              </button>
+              <button
+                className="btn-confirm-delete"
+                onClick={handleClearHistory}
+                disabled={clearing}
+              >
+                {clearing ? 'Clearing...' : 'Clear History'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Footer */}
       <footer className="landing-footer">
