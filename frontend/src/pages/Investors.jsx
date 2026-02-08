@@ -543,7 +543,7 @@ function Investors() {
             <img src="/logo_pisqui_nobg.png" alt="Pisqui" className="inv-footer__logo" />
             <span>Consulting. Reinvented.</span>
           </div>
-          <p className="inv-footer__legal">© 2026 Pisqui Inc. All rights reserved. This page is for informational purposes only and does not constitute a securities offering.</p>
+          <p className="inv-footer__legal">© {new Date().getFullYear()} Pisqui Inc. All rights reserved. This page is for informational purposes only and does not constitute a securities offering.</p>
         </div>
       </footer>
     </div>

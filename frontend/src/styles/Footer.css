@@ -1,0 +1,133 @@
+/* Footer Styles - Consistent across all pages */
+
+.landing-footer {
+  background: var(--bg-secondary);
+  padding: 80px 40px 40px;
+  border-top: 1px solid var(--border-color);
+  margin-top: auto;
+}
+
+.footer-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 60px;
+  margin-bottom: 60px;
+}
+
+.footer-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.footer-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.footer-logo {
+  height: 54px;
+  width: auto;
+  filter: brightness(0) invert(1);
+}
+
+.footer-section p {
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.footer-heading {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.footer-section a,
+.footer-section span {
+  color: var(--text-muted);
+  font-size: 14px;
+  text-decoration: none;
+  transition: color 0.2s ease;
+  cursor: pointer;
+}
+
+.footer-section a:hover {
+  color: var(--text-primary);
+}
+
+.footer-section span {
+  cursor: default;
+}
+
+.footer-bottom {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding-top: 40px;
+  border-top: 1px solid var(--border-color);
+  text-align: center;
+}
+
+.footer-bottom p {
+  color: var(--text-muted);
+  font-size: 13px;
+  margin: 0;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .landing-footer {
+    padding: 60px 24px 32px;
+  }
+
+  .footer-content {
+    grid-template-columns: 1fr;
+    gap: 40px;
+    margin-bottom: 40px;
+  }
+
+  .footer-bottom {
+    padding-top: 32px;
+  }
+}
+
+/* Light Theme Overrides */
+[data-theme="light"] .landing-footer {
+  background: #f8fafc;
+  border-top: 1px solid #e2e8f0;
+}
+
+[data-theme="light"] .footer-title {
+  color: #0f172a;
+}
+
+[data-theme="light"] .footer-logo {
+  filter: none;
+}
+
+[data-theme="light"] .footer-section p {
+  color: #64748b;
+}
+
+[data-theme="light"] .footer-heading {
+  color: #0f172a;
+}
+
+[data-theme="light"] .footer-section a,
+[data-theme="light"] .footer-section span {
+  color: #64748b;
+}
+
+[data-theme="light"] .footer-section a:hover {
+  color: #0f172a;
+}
+
+[data-theme="light"] .footer-bottom p {
+  color: #94a3b8;
+}

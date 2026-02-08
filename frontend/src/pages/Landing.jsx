@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, ChevronRight, Shield, Scale, Compass, DollarSign, Megaphone, AlertTriangle, Search, Workflow, Linkedin } from 'lucide-react'
 import ScrollReveal from '../components/ScrollReveal'
+import Footer from '../components/Footer'
 import '../styles/Landing.css'
 import '../styles/Landing-theme-overrides.css'
 import '../styles/ScrollReveal.css'
@@ -373,34 +374,7 @@ const Landing = () => {
       </section>
 
       {/* Footer */}
-      <footer className="landing-footer">
-        <div className="footer-content">
-          <div className="footer-section">
-            <div className="footer-title">
-              <img src="/logo_pisqui_nobg.png" alt="Pisqui" className="footer-logo" />
-            </div>
-            <p>Consulting. Reinvented.</p>
-          </div>
-
-          <div className="footer-section">
-            <div className="footer-heading">Product</div>
-            <Link to="/dashboard">New Analysis</Link>
-            <a href="#agents">Agents</a>
-            <Link to="/history">Examples</Link>
-          </div>
-
-          <div className="footer-section">
-            <div className="footer-heading">Analysis</div>
-            <span>Strategic Assessment</span>
-            <span>Market Entry</span>
-            <span>Pricing & Packaging</span>
-          </div>
-        </div>
-
-        <div className="footer-bottom">
-          <p>Copyright © 2026 Pisqui Inc. All rights reserved.</p>
-        </div>
-      </footer>
+      <Footer />
     </div>
   )
 }

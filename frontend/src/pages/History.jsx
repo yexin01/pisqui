@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom'
 import { getAnalyses, clearAllAnalyses } from '../services/api'
 import Header from '../components/Header'
 import ScrollReveal from '../components/ScrollReveal'
+import Footer from '../components/Footer'
 import { FileText, Clock, CheckCircle, XCircle, Trash2 } from 'lucide-react'
 import '../styles/History.css'
 import '../styles/ScrollReveal.css'
@@ -86,31 +87,7 @@ function History() {
         </div>
 
         {/* Footer */}
-        <footer className="landing-footer">
-          <div className="footer-content">
-            <div className="footer-section">
-              <div className="footer-title">
-                <img src="/logo_pisqui_nobg.png" alt="Pisqui" className="footer-logo" />
-              </div>
-              <p>Consulting. Reinvented.</p>
-            </div>
-            <div className="footer-section">
-              <div className="footer-heading">Product</div>
-              <Link to="/dashboard">New Analysis</Link>
-              <a href="#agents">Agents</a>
-              <Link to="/history">Examples</Link>
-            </div>
-            <div className="footer-section">
-              <div className="footer-heading">Analysis</div>
-              <span>Market Entry</span>
-              <span>Product Launch</span>
-              <span>Growth Strategy</span>
-            </div>
-          </div>
-          <div className="footer-bottom">
-            <p>Copyright © 2026 Pisqui Inc. All rights reserved.</p>
-          </div>
-        </footer>
+        <Footer />
       </div>
     )
   }
@@ -230,29 +207,7 @@ function History() {
       )}
 
       {/* Footer */}
-      <footer className="landing-footer">
-        <div className="footer-content">
-          <div className="footer-section">
-            <div className="footer-title">Pisqui</div>
-            <p>Consulting. Reinvented.</p>
-          </div>
-          <div className="footer-section">
-            <div className="footer-heading">Product</div>
-            <Link to="/dashboard">New Analysis</Link>
-            <a href="#agents">Agents</a>
-            <Link to="/history">Examples</Link>
-          </div>
-          <div className="footer-section">
-            <div className="footer-heading">Analysis</div>
-            <span>Market Entry</span>
-            <span>Product Launch</span>
-            <span>Growth Strategy</span>
-          </div>
-        </div>
-        <div className="footer-bottom">
-          <p>Copyright © 2026 Pisqui Inc. All rights reserved.</p>
-        </div>
-      </footer>
+      <Footer />
     </div>
   )
 }
