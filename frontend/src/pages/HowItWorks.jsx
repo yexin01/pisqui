@@ -142,7 +142,7 @@ const HowItWorks = () => {
           </div>
           <div className="footer-section">
             <div className="footer-heading">Product</div>
-            <Link to="/dashboard">Dashboard</Link>
+            <Link to="/dashboard">New Analysis</Link>
             <Link to="/">Home</Link>
             <Link to="/history">Examples</Link>
           </div>

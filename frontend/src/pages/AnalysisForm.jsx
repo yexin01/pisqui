@@ -307,7 +307,7 @@ function AnalysisForm() {
           <p className="processing-text">Running Analysis</p>
           <p className="processing-subtext">
             Our multi-agent system is analyzing your data from strategic, financial,
-            and commercial perspectives. This typically takes 30-60 seconds.
+            and commercial perspectives. This typically takes 3–6 minutes.
           </p>
           <div className="processing-steps">
             <div className="processing-step completed">
@@ -390,7 +390,7 @@ function AnalysisForm() {
             </div>
             <div className="footer-section">
               <div className="footer-heading">Product</div>
-              <Link to="/dashboard">Dashboard</Link>
+              <Link to="/dashboard">New Analysis</Link>
               <a href="#agents">Agents</a>
               <Link to="/history">Examples</Link>
             </div>
@@ -578,7 +578,7 @@ function AnalysisForm() {
           </div>
           <div className="footer-section">
             <div className="footer-heading">Product</div>
-            <Link to="/dashboard">Dashboard</Link>
+            <Link to="/dashboard">New Analysis</Link>
             <a href="#agents">Agents</a>
             <Link to="/history">Examples</Link>
           </div>

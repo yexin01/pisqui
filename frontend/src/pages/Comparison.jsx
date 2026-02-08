@@ -294,7 +294,7 @@ const Comparison = () => {
           </div>
           <div className="footer-section">
             <div className="footer-heading">Product</div>
-            <Link to="/dashboard">Dashboard</Link>
+            <Link to="/dashboard">New Analysis</Link>
             <Link to="/how-it-works">How it works</Link>
             <Link to="/history">Examples</Link>
           </div>

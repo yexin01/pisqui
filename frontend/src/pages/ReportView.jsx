@@ -241,7 +241,7 @@ function ReportView() {
           </div>
 
           <p className="progress-hint">
-            This typically takes 60–180 seconds depending on complexity and research depth.
+            This typically takes 3–6 minutes depending on complexity and research depth.
           </p>
         </div>
       </div>

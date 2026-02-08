@@ -264,7 +264,7 @@ function Dashboard() {
 
           <div className="footer-section">
             <div className="footer-heading">Product</div>
-            <Link to="/dashboard">Dashboard</Link>
+            <Link to="/dashboard">New Analysis</Link>
             <a href="#agents">Agents</a>
             <Link to="/history">Examples</Link>
           </div>

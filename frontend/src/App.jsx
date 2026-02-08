@@ -8,6 +8,7 @@ import Dashboard from './pages/Dashboard'
 import AnalysisForm from './pages/AnalysisForm'
 import ReportView from './pages/ReportView'
 import History from './pages/History'
+import Investors from './pages/Investors'
 
 /**
  * Error Boundary - catches unhandled JS errors and shows a recovery UI.
@@ -44,7 +45,7 @@ class ErrorBoundary extends Component {
             className="btn btn-primary"
             onClick={() => { this.setState({ hasError: false, error: null }); window.location.href = '/dashboard'; }}
           >
-            Go to Dashboard
+            Start new analysis
           </button>
         </div>
       )
@@ -61,7 +62,7 @@ function NotFound() {
     }}>
       <h2 style={{ fontSize: '3rem', color: 'var(--color-gray-300)', marginBottom: '0.5rem' }}>404</h2>
       <p style={{ color: 'var(--color-gray-500)', marginBottom: '1.5rem' }}>Page not found</p>
-      <a href="/dashboard" className="btn btn-primary">Go to Dashboard</a>
+      <a href="/dashboard" className="btn btn-primary">Start new analysis</a>
     </div>
   )
 }
@@ -91,6 +92,7 @@ function App() {
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/analysis/:analysisType" element={<AnalysisForm />} />
         <Route path="/report/:analysisId" element={<ReportView />} />
+        <Route path="/investors" element={<Investors />} />
         <Route path="/history" element={<History />} />
         <Route path="*" element={<NotFound />} />
       </Routes>

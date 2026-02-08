@@ -34,11 +34,11 @@ function Header() {
         <Link to="/comparison" className={isActive('/comparison') ? 'active' : ''}>
           Comparison
         </Link>
-        <Link to="/dashboard" className={isActive('/dashboard') ? 'active' : ''}>
-          Dashboard
+        <Link to="/investors" className={isActive('/investors') ? 'active' : ''}>
+          Investors
         </Link>
-        {/* Show History only when viewing dashboard or analysis pages */}
-        {(location.pathname.startsWith('/dashboard') || location.pathname.startsWith('/analysis')) && (
+        {/* Show History when viewing dashboard or analysis pages */}
+        {(location.pathname.startsWith('/dashboard') || location.pathname.startsWith('/analysis') || location.pathname.startsWith('/report')) && (
           <Link to="/history" className={isActive('/history') ? 'active' : ''}>
             History
           </Link>
