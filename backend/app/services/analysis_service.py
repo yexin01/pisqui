@@ -192,6 +192,8 @@ class AnalysisService:
             "completed_at": (
                 analysis.completed_at.isoformat() if analysis.completed_at else None
             ),
+            "current_stage": getattr(analysis, "current_stage", None),
+            "stage_detail": getattr(analysis, "stage_detail", None),
         }
 
     async def get_report(

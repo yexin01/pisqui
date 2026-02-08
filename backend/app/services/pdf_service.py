@@ -8,6 +8,8 @@ Supports multiple analysis types:
 Converts report content into a clean, professional layout suitable for
 executive decision-making.
 """
+import re
+import logging
 from io import BytesIO
 from typing import Dict, Any, List, Tuple
 from reportlab.lib.pagesizes import A4
@@ -88,16 +90,12 @@ def get_styles():
         spaceAfter=8
     ))
 
-    # Body text
-    styles.add(ParagraphStyle(
-        name='BodyText',
-        parent=styles['Normal'],
-        fontSize=10,
-        textColor=SECONDARY_COLOR,
-        spaceAfter=8,
-        alignment=TA_JUSTIFY,
-        leading=14
-    ))
+    # Body text — override the built-in BodyText style
+    styles['BodyText'].fontSize = 10
+    styles['BodyText'].textColor = SECONDARY_COLOR
+    styles['BodyText'].spaceAfter = 8
+    styles['BodyText'].alignment = TA_JUSTIFY
+    styles['BodyText'].leading = 14
 
     # Recommendation highlight
     styles.add(ParagraphStyle(
@@ -153,13 +151,30 @@ def get_styles():
     return styles
 
 
-def clean_text(text: str) -> str:
-    """Remove markdown artifacts from text."""
+def _escape_xml(text) -> str:
+    """Escape XML entities so text is safe inside ReportLab Paragraph."""
     if not text:
         return ""
+    if not isinstance(text, str):
+        text = str(text)
+    text = text.replace("&", "&amp;")
+    text = text.replace("<", "&lt;")
+    text = text.replace(">", "&gt;")
+    return text
+
+
+def clean_text(text) -> str:
+    """Remove markdown artifacts from text and escape XML entities for ReportLab."""
+    if not text:
+        return ""
+    if not isinstance(text, str):
+        text = str(text)
+    # Strip markdown first
     text = text.replace("**", "").replace("*", "")
     text = text.replace("###", "").replace("##", "").replace("#", "")
-    return text.strip()
+    text = text.strip()
+    # Escape XML entities (ReportLab Paragraph is XML-based)
+    return _escape_xml(text)
 
 
 def get_confidence_color(confidence: str) -> HexColor:
@@ -193,7 +208,7 @@ def _build_title_page(
     story.append(Paragraph(title, styles['ReportTitle']))
 
     if company_name:
-        story.append(Paragraph(f"Prepared for: {company_name}", styles['BodyText']))
+        story.append(Paragraph(f"Prepared for: {_escape_xml(company_name)}", styles['BodyText']))
 
     generated_at = report.get("generated_at", datetime.now(timezone.utc).isoformat())
     try:
@@ -251,15 +266,36 @@ def _build_market_entry_sections(
         if not content:
             content = "No data available for this section."
 
-        # Recommendation section gets special styling
-        if key == "recommendation":
-            story.append(Paragraph(content, styles['Recommendation']))
-        else:
-            # Split by paragraphs for readability
-            for para in content.split("\n\n"):
-                para = para.strip()
-                if para:
-                    story.append(Paragraph(para, styles['BodyText']))
+        # Split by paragraphs for readability (including recommendation)
+        paragraphs = content.split("\n\n")
+        if len(paragraphs) <= 1 and len(content) > 400:
+            # If no double-newlines, split on single newlines
+            paragraphs = content.split("\n")
+        # If still a single giant block, split on sentence boundaries
+        expanded = []
+        for para in paragraphs:
+            para = para.strip()
+            if not para:
+                continue
+            if len(para) < 600:
+                expanded.append(para)
+                continue
+            sentences = re.split(r'(?<=\.)\s+(?=[A-Z])', para)
+            if len(sentences) <= 1:
+                expanded.append(para)
+                continue
+            current = ''
+            for s in sentences:
+                if current and len(current) + len(s) > 500:
+                    expanded.append(current)
+                    current = s
+                else:
+                    current = (current + ' ' + s) if current else s
+            if current:
+                expanded.append(current)
+        for para in expanded:
+            if para:
+                story.append(Paragraph(para, styles['BodyText']))
 
         story.append(Spacer(1, 10))
 
@@ -291,10 +327,10 @@ def _build_swot_table(story, styles, data):
         lines = []
         for item in items:
             if isinstance(item, str):
-                lines.append(f"\u2022 {item}")
+                lines.append(f"\u2022 {_escape_xml(item)}")
             elif isinstance(item, dict):
-                point = item.get("point", item.get("description", ""))
-                impact = item.get("impact", "")
+                point = _escape_xml(item.get("point", item.get("description", "")))
+                impact = _escape_xml(item.get("impact", ""))
                 line = f"\u2022 {point}"
                 if impact:
                     line += f" ({impact})"
@@ -347,7 +383,7 @@ def _build_pestel_table(story, styles, data):
         val = data.get(dim, {})
         if isinstance(val, dict):
             score = str(val.get("score", "—"))
-            factors = ", ".join(val.get("factors", [])[:3]) or "—"
+            factors = ", ".join(_escape_xml(f) for f in val.get("factors", [])[:3]) or "—"
         elif isinstance(val, (int, float)):
             score = str(val)
             factors = "—"
@@ -393,7 +429,7 @@ def _build_five_forces_table(story, styles, data):
             rationale = "—"
         else:
             continue
-        table_data.append([label, f"{score}/5", Paragraph(str(rationale), styles['BodyText'])])
+        table_data.append([label, f"{score}/5", Paragraph(_escape_xml(str(rationale)), styles['BodyText'])])
 
     t = Table(table_data, colWidths=[1.8 * inch, 0.8 * inch, 3.8 * inch])
     t.setStyle(TableStyle([
@@ -422,7 +458,7 @@ def _build_attractiveness_table(story, styles, data):
 
     story.append(Paragraph("Market Attractiveness Scorecard", styles['SubsectionHeading']))
     overall = data.get("overall", "—")
-    story.append(Paragraph(f"Overall Score: <b>{overall}/5</b>", styles['BodyText']))
+    story.append(Paragraph(f"Overall Score: <b>{_escape_xml(str(overall))}/5</b>", styles['BodyText']))
 
     table_data = [["Dimension", "Score"]]
     for dim, label in zip(dims, labels):
@@ -465,27 +501,27 @@ def _build_appendix(story, styles, data):
         story.append(Paragraph("Frameworks Applied", styles['SubsectionHeading']))
         for f in frameworks:
             name = f if isinstance(f, str) else f.get("name", str(f))
-            story.append(Paragraph(f"\u2022 {name}", styles['BodyText']))
+            story.append(Paragraph(f"\u2022 {_escape_xml(name)}", styles['BodyText']))
 
     if not_conducted:
         story.append(Paragraph("Analyses Not Conducted", styles['SubsectionHeading']))
         for a in not_conducted:
             if isinstance(a, str):
-                story.append(Paragraph(f"\u2022 {a}", styles['BodyText']))
+                story.append(Paragraph(f"\u2022 {_escape_xml(a)}", styles['BodyText']))
             elif isinstance(a, dict):
-                name = a.get("name", "")
-                reason = a.get("reason", "")
+                name = _escape_xml(a.get("name", ""))
+                reason = _escape_xml(a.get("reason", ""))
                 story.append(Paragraph(f"\u2022 <b>{name}</b>: {reason}", styles['BodyText']))
 
     if sources:
         story.append(Paragraph("Data Sources", styles['SubsectionHeading']))
         for s in sources:
-            story.append(Paragraph(f"\u2022 {s if isinstance(s, str) else str(s)}", styles['BodyText']))
+            story.append(Paragraph(f"\u2022 {_escape_xml(s if isinstance(s, str) else str(s))}", styles['BodyText']))
 
     if limitations:
         story.append(Paragraph("Key Limitations", styles['SubsectionHeading']))
         for l in limitations:
-            story.append(Paragraph(f"\u2022 {l if isinstance(l, str) else str(l)}", styles['BodyText']))
+            story.append(Paragraph(f"\u2022 {_escape_xml(l if isinstance(l, str) else str(l))}", styles['BodyText']))
 
 
 # =========================================================================
@@ -712,12 +748,19 @@ def generate_pdf(report: Dict[str, Any], inputs: Dict[str, Any]) -> bytes:
     return buffer.getvalue()
 
 
+logger = logging.getLogger(__name__)
+
+
 class PDFService:
     """Service for generating PDF reports."""
 
     def generate(self, report: Dict[str, Any], inputs: Dict[str, Any]) -> bytes:
         """Generate PDF from report."""
-        return generate_pdf(report, inputs)
+        try:
+            return generate_pdf(report, inputs)
+        except Exception as e:
+            logger.exception("PDF generation failed with traceback:")
+            raise
 
 
 # Singleton instance

@@ -424,6 +424,8 @@ class AnalysisStatusResponse(BaseModel):
     status: str
     created_at: str
     completed_at: Optional[str] = None
+    current_stage: Optional[str] = None
+    stage_detail: Optional[list] = None
 
 
 class ReportResponse(BaseModel):

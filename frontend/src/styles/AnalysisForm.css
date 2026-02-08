@@ -612,3 +612,84 @@
 .btn-use-demo-compact svg {
   color: #6366f1;
 }
+
+
+/* ── File List (multi-file upload) ────────────────── */
+
+.file-list {
+  margin-top: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.file-list-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  transition: background 0.15s ease;
+}
+.file-list-item:last-of-type {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.file-list-item:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.file-list-icon {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.file-list-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.file-list-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: #f5f5f7;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-list-size {
+  font-size: 12px;
+  color: #86868b;
+  white-space: nowrap;
+}
+
+.file-list-remove {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #86868b;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  flex-shrink: 0;
+}
+.file-list-remove:hover {
+  background: rgba(239, 68, 68, 0.15);
+  color: #ef4444;
+}
+
+.file-list-summary {
+  padding: 8px 16px;
+  font-size: 12px;
+  color: #86868b;
+  background: rgba(255, 255, 255, 0.02);
+}

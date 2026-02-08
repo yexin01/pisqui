@@ -68,6 +68,10 @@ class Analysis(Base):
     created_at = Column(DateTime, default=_utc_now)
     completed_at = Column(DateTime, nullable=True)
 
+    # Real-time progress tracking
+    current_stage = Column(String(50), nullable=True)  # Current pipeline stage key
+    stage_detail = Column(JSON, nullable=True)  # Array of stage objects with status/timing
+
     # Enhanced analysis tracking
     rag_context_used = Column(Boolean, default=False)
     research_conducted = Column(Boolean, default=False)

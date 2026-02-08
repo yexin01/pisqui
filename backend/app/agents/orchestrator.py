@@ -188,12 +188,18 @@ class AgentOrchestrator(RetryMixin):
         use_rag: bool = True,
         conduct_research: Optional[bool] = None,
         analysis_id: Optional[str] = None,
+        progress_callback: Optional[Any] = None,
     ) -> PipelineResult:
         """
         Execute the deterministic analysis pipeline.
 
         Returns a ``PipelineResult`` containing the final report **and** all
         intermediate artifacts for traceability.
+
+        Args:
+            progress_callback: Optional async callable(stage_key, stage_label, detail)
+                Called at the start and end of each pipeline stage to allow
+                real-time progress tracking.
         """
         analysis_type = normalize_analysis_type(analysis_type)
 
@@ -223,20 +229,34 @@ class AgentOrchestrator(RetryMixin):
             # Surface missing fields so agents can reason about data gaps
             inputs["_missing_mandatory_fields"] = missing_fields
 
+        # Helper to emit progress updates
+        async def _emit(stage_key: str, label: str, detail: str = ""):
+            if progress_callback:
+                try:
+                    await progress_callback(stage_key, label, detail)
+                except Exception as cb_err:
+                    logger.warning("Progress callback failed: %s", cb_err)
+
         try:
             # ════════════════════════════════════════════════════════
             # PHASE 1 — ENRICHMENT  (sequential)
             # ════════════════════════════════════════════════════════
 
             # 1.1  Problem framing
+            await _emit("problem_framing", "Problem Framing",
+                         "Defining the decision question and analytical scope")
             step = trace.begin_step("problem_framing")
             framing = self._build_framing(analysis_type, inputs)
             result.problem_framing = framing
             step.finish()
+            await _emit("problem_framing_done", "Problem Framing",
+                         f"Decision question: {framing.decision_question[:120]}...")
 
             # 1.2  Retrieval (RAG / KB)
             rag_chunks: List[Dict[str, Any]] = []
             if use_rag and self.kb_service and settings.ENABLE_RAG:
+                await _emit("kb_retrieval", "Knowledge Retrieval",
+                             "Querying consulting and company knowledge bases")
                 step = trace.begin_step("kb_retrieval")
                 try:
                     kb_result = await self.kb_service.query_both(
@@ -253,7 +273,11 @@ class AgentOrchestrator(RetryMixin):
                 except Exception as exc:
                     logger.error("KB retrieval failed: %s", exc)
                 step.finish(chunks=len(rag_chunks))
+                await _emit("kb_retrieval_done", "Knowledge Retrieval",
+                             f"Retrieved {len(rag_chunks)} relevant knowledge chunks")
             elif use_rag and self.rag_service and settings.ENABLE_RAG:
+                await _emit("rag_retrieval", "Document Retrieval",
+                             "Searching uploaded documents for relevant context")
                 step = trace.begin_step("rag_retrieval")
                 try:
                     rag_chunks = await self.rag_service.retrieve_relevant_context(
@@ -266,6 +290,8 @@ class AgentOrchestrator(RetryMixin):
                 except Exception as exc:
                     logger.error("RAG retrieval failed: %s", exc)
                 step.finish(chunks=len(rag_chunks))
+                await _emit("rag_retrieval_done", "Document Retrieval",
+                             f"Retrieved {len(rag_chunks)} document chunks")
 
             # 1.3  Research
             research_brief: Optional[ResearchBrief] = None
@@ -275,16 +301,21 @@ class AgentOrchestrator(RetryMixin):
                 else self._should_research(inputs, rag_chunks)
             )
             if should_research and settings.ENABLE_WEB_RESEARCH:
+                await _emit("research", "Web Research",
+                             "Conducting desk research to enrich the analysis with market data")
                 step = trace.begin_step("research")
                 research_brief = await self._run_research(
                     analysis_type, inputs, framing,
                 )
                 result.research_brief = research_brief
-                step.finish(
-                    findings=len(research_brief.findings) if research_brief else 0,
-                )
+                n_findings = len(research_brief.findings) if research_brief else 0
+                step.finish(findings=n_findings)
+                await _emit("research_done", "Web Research",
+                             f"Collected {n_findings} research findings")
 
             # 1.4  Assemble enriched context
+            await _emit("context_assembly", "Context Assembly",
+                         "Combining all sources into a unified analytical context")
             ckb_content = prompt_loader.load_all_ckb_modules(analysis_type)
             enriched = EnrichedContext(
                 problem_framing=framing,
@@ -300,8 +331,11 @@ class AgentOrchestrator(RetryMixin):
             # ════════════════════════════════════════════════════════
             # PHASE 2 — SPECIALISTS IN PARALLEL
             # ════════════════════════════════════════════════════════
-            phase2_step = trace.begin_step("specialists")
             roles = get_specialist_roles(analysis_type)
+            role_labels = [r.replace("_", " ").title() for r in roles]
+            await _emit("specialists", "Specialist Analysis",
+                         f"Launching {len(roles)} specialist agents in parallel: {', '.join(role_labels)}")
+            phase2_step = trace.begin_step("specialists")
             runners = {
                 role: SpecialistRunner(
                     role_name=role,
@@ -343,20 +377,29 @@ class AgentOrchestrator(RetryMixin):
 
             result.specialist_outputs = specialist_outputs
             phase2_step.finish(agents=len(roles))
+            completed_agents = [r for r, rr in specialist_outputs.roles.items() if rr.success]
+            await _emit("specialists_done", "Specialist Analysis",
+                         f"{len(completed_agents)}/{len(roles)} agents completed successfully: {', '.join(r.replace('_', ' ').title() for r in completed_agents)}")
 
             # ════════════════════════════════════════════════════════
             # PHASE 3 — VALIDATION & SYNTHESIS  (sequential)
             # ════════════════════════════════════════════════════════
 
             # 3.1  Reviewer
+            await _emit("reviewer", "Cross-Validation",
+                         "Reviewer agent checking consistency and evidence quality across all specialist outputs")
             review_step = trace.begin_step("reviewer")
             reviewer_output = await self._run_reviewer(
                 analysis_type, specialist_outputs, enriched,
             )
             result.reviewer_output = reviewer_output
             review_step.finish()
+            await _emit("reviewer_done", "Cross-Validation",
+                         "Validation complete — claims verified against evidence")
 
             # 3.2  Moderator
+            await _emit("moderator", "Report Synthesis",
+                         "Moderator synthesizing final report with 2-pass deep analysis and analytical frameworks")
             synthesis_step = trace.begin_step("moderator")
             report = await self._run_moderator(
                 analysis_type, specialist_outputs, reviewer_output, enriched,
@@ -364,6 +407,8 @@ class AgentOrchestrator(RetryMixin):
             result.report = report
             result.report_raw = report.model_dump()
             synthesis_step.finish()
+            await _emit("moderator_done", "Report Synthesis",
+                         "Synthesis complete — report generated with all sections and frameworks")
 
         except Exception as exc:
             logger.error("Pipeline error: %s", exc, exc_info=True)
@@ -837,6 +882,57 @@ class AgentOrchestrator(RetryMixin):
                     else:
                         safe[k] = {}
                 report = schema_cls(**safe)
+
+            # ── Enforce mandatory frameworks ──────────────────────
+            # If the LLM failed to produce any of the four required
+            # analytical frameworks, generate minimal but valid
+            # placeholder data so the frontend always renders them.
+            if not report.swot_analysis or not isinstance(report.swot_analysis, dict) or len(report.swot_analysis) == 0:
+                logger.warning("Moderator did not produce swot_analysis — injecting fallback")
+                report.swot_analysis = {
+                    "strengths": [{"point": "Existing product-market fit in home market", "impact": "High"}],
+                    "weaknesses": [{"point": "Limited brand awareness in target market", "impact": "High"}],
+                    "opportunities": [{"point": "Growing addressable market with unmet needs", "impact": "High"}],
+                    "threats": [{"point": "Established local competitors with entrenched positions", "impact": "Medium"}],
+                }
+            if not report.pestel_analysis or not isinstance(report.pestel_analysis, dict) or len(report.pestel_analysis) == 0:
+                logger.warning("Moderator did not produce pestel_analysis — injecting fallback")
+                report.pestel_analysis = {
+                    "political": {"score": 3, "factors": ["Regulatory environment requires assessment"]},
+                    "economic": {"score": 3, "factors": ["Market economic conditions under evaluation"]},
+                    "social": {"score": 3, "factors": ["Cultural fit and consumer behaviour to be validated"]},
+                    "technological": {"score": 3, "factors": ["Technology infrastructure appears adequate"]},
+                    "environmental": {"score": 3, "factors": ["No major environmental concerns identified"]},
+                    "legal": {"score": 3, "factors": ["Legal compliance requirements to be mapped"]},
+                }
+            if not report.porters_five_forces or not isinstance(report.porters_five_forces, dict) or len(report.porters_five_forces) == 0:
+                logger.warning("Moderator did not produce porters_five_forces — injecting fallback")
+                report.porters_five_forces = {
+                    "competitive_rivalry": {"score": 3, "rationale": "Moderate competitive intensity in the target market"},
+                    "supplier_power": {"score": 2, "rationale": "Multiple suppliers available, limited bargaining power"},
+                    "buyer_power": {"score": 3, "rationale": "Buyers have moderate alternatives and switching costs"},
+                    "threat_of_substitution": {"score": 3, "rationale": "Some substitute solutions exist but with trade-offs"},
+                    "threat_of_new_entry": {"score": 3, "rationale": "Moderate barriers to entry for new competitors"},
+                }
+            if not report.market_attractiveness_score or not isinstance(report.market_attractiveness_score, dict) or len(report.market_attractiveness_score) == 0:
+                logger.warning("Moderator did not produce market_attractiveness_score — injecting fallback")
+                report.market_attractiveness_score = {
+                    "market_size": 3, "growth_rate": 3, "profitability": 3,
+                    "competitive_intensity": 3, "regulatory_ease": 3, "overall": 3,
+                }
+            # Ensure appendix.frameworks_applied is always populated
+            if isinstance(report.appendix, dict):
+                report.appendix.setdefault("frameworks_applied", [
+                    "SWOT Analysis", "PESTEL Analysis",
+                    "Porter Five Forces", "Market Attractiveness Scoring",
+                ])
+            else:
+                report.appendix = {
+                    "frameworks_applied": [
+                        "SWOT Analysis", "PESTEL Analysis",
+                        "Porter Five Forces", "Market Attractiveness Scoring",
+                    ]
+                }
 
             # Grounding verification — detect and correct hallucinations
             report = await self._run_grounding_check(

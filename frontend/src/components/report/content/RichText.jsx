@@ -12,7 +12,33 @@ import './RichText.css'
 export function RichText({ text, accent, variant = 'body' }) {
   if (!text) return <p className="rpt-rt-empty">No data available for this section.</p>
 
-  const blocks = text.split(/\n{2,}/)
+  // Split on double newlines first; for long blocks without any double-newlines,
+  // also split on single newlines to avoid wall-of-text.
+  let blocks = text.split(/\n{2,}/)
+  if (blocks.length === 1 && text.length > 400) {
+    blocks = text.split(/\n/)
+  }
+  // If still a single giant block (no newlines at all), split on sentence
+  // boundaries to create readable paragraphs (~3-4 sentences each).
+  blocks = blocks.flatMap(block => {
+    if (block.length < 600) return [block]
+    // Split on ". " followed by uppercase letter (sentence boundary)
+    const sentences = block.split(/(?<=\.)\s+(?=[A-Z])/)
+    if (sentences.length <= 1) return [block]
+    // Group sentences into chunks of ~3
+    const chunks = []
+    let current = ''
+    for (const s of sentences) {
+      if (current.length > 0 && current.length + s.length > 500) {
+        chunks.push(current)
+        current = s
+      } else {
+        current = current ? current + ' ' + s : s
+      }
+    }
+    if (current) chunks.push(current)
+    return chunks
+  })
 
   return (
     <div className={`rpt-rt-container rpt-rt--${variant}`}>
