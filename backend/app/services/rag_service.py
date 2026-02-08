@@ -12,9 +12,13 @@ import re
 from typing import List, Dict, Any, Optional
 import logging
 
-# Vector database
-from qdrant_client import AsyncQdrantClient
-from qdrant_client.models import Distance, VectorParams, PointStruct, Filter, FieldCondition, MatchValue
+# Vector database (optional — only if ENABLE_RAG=true)
+try:
+    from qdrant_client import AsyncQdrantClient
+    from qdrant_client.models import Distance, VectorParams, PointStruct, Filter, FieldCondition, MatchValue
+    HAS_QDRANT = True
+except ImportError:
+    HAS_QDRANT = False
 
 # OpenAI for embeddings
 import openai
@@ -50,11 +54,15 @@ class RAGService:
         """
         Initialize RAG service with Qdrant client and OpenAI.
 
-        Supports both:
-        - Qdrant Cloud (production) via QDRANT_CLOUD_URL
-        - Local Qdrant (development) via QDRANT_HOST/PORT
+        Requires qdrant-client package. Raises RuntimeError if not installed.
         """
-        # PRODUCTION FIX: Support Qdrant Cloud
+        if not HAS_QDRANT:
+            raise RuntimeError(
+                "qdrant-client is not installed. Install it with: "
+                "pip install qdrant-client  (only needed if ENABLE_RAG=true)"
+            )
+
+        # Support Qdrant Cloud or local
         if hasattr(settings, 'QDRANT_CLOUD_URL') and settings.QDRANT_CLOUD_URL:
             # Use Qdrant Cloud (production)
             self.client = AsyncQdrantClient(

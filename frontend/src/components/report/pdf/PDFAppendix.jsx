@@ -53,11 +53,16 @@ export function PDFAppendix({ reportData, metadata }) {
       {sources.length > 0 && (
         <View style={{ marginBottom: 16 }}>
           <Text style={styles.appendixSubtitle}>Data Sources</Text>
-          {sources.map((s, i) => (
-            <Text key={i} style={styles.appendixItem}>
-              {typeof s === 'string' ? s : JSON.stringify(s)}
-            </Text>
-          ))}
+          {sources.map((s, i) => {
+            if (typeof s === 'string') {
+              return <Text key={i} style={styles.appendixItem}>{s}</Text>
+            }
+            const title = s.title || s.name || 'Source'
+            const desc = s.description || ''
+            const type = s.source_type || s.type || ''
+            const formatted = `${title}${type ? ` (${type})` : ''}${desc ? ` — ${desc}` : ''}`
+            return <Text key={i} style={styles.appendixItem}>{formatted}</Text>
+          })}
         </View>
       )}
 

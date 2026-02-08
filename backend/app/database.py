@@ -1,6 +1,6 @@
 """
 Database configuration and session management.
-Supports both SQLite (development) and PostgreSQL (production).
+Supports SQLite (development & Vercel) and PostgreSQL (optional).
 """
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sessionmaker
 from sqlalchemy.orm import DeclarativeBase

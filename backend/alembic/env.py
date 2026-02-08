@@ -1,9 +1,9 @@
 """
 Alembic environment configuration for async SQLAlchemy.
 
-Supports both:
-- SQLite (development): sync migration via run_migrations_offline
-- PostgreSQL (production): async migration via run_async_migrations
+Supports:
+- SQLite (development & Vercel): async migration
+- PostgreSQL (optional): async migration via run_async_migrations
 """
 import asyncio
 from logging.config import fileConfig
@@ -57,7 +57,7 @@ def do_run_migrations(connection: Connection) -> None:
 
 
 async def run_async_migrations() -> None:
-    """Run migrations in async mode (for PostgreSQL / async engines)."""
+    """Run migrations in async mode (for async engines)."""
     connectable = async_engine_from_config(
         config.get_section(config.config_ini_section, {}),
         prefix="sqlalchemy.",

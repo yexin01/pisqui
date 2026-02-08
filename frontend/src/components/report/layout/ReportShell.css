@@ -1,15 +1,50 @@
-/* ReportShell — A4-paged scrollable document layout */
+/* ReportShell — LaTeX-style A4 paginated document */
 
 .rpt-shell {
   background: var(--rpt-bg-surface);
   color: var(--rpt-text-primary);
   min-height: 100vh;
-  font-family: var(--rpt-font-sans);
+  font-family: var(--rpt-font-serif);
+  font-size: var(--rpt-fs-base);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: 'liga' 1, 'kern' 1;
 }
 
-/* Force all headings and paragraphs to use theme tokens */
+/* Strongly scope serif typography to the LaTeX viewer to avoid legacy
+   global report styles leaking in (legacy .report-* classes). */
+.rpt-shell,
+.rpt-shell * {
+  font-family: var(--rpt-font-serif) !important;
+  color: inherit;
+}
+
+/* Neutralize legacy global .report-* styles when rendering inside the
+   LaTeX viewer. This prevents older, non-scoped rules from leaking into
+   the `rpt-` design system. We selectively unset common report selectors
+   so the rpt-* styles take precedence. */
+.rpt-shell .report-container,
+.rpt-shell .report-header,
+.rpt-shell .report-header::after,
+.rpt-shell .report-header h1,
+.rpt-shell .report-header-meta,
+.rpt-shell .report-content,
+.rpt-shell .report-section,
+.rpt-shell .report-section-title,
+.rpt-shell .report-section-title span,
+.rpt-shell .recommendation-box,
+.rpt-shell .confidence-badge,
+.rpt-shell .report-page,
+.rpt-shell .report-nav-bar,
+.rpt-shell .report-loading,
+.rpt-shell .report-spinner,
+.rpt-shell .report-spinner-circle,
+.rpt-shell .report-loading-text,
+.rpt-shell .report-error {
+  all: unset !important;
+}
+
+/* Force serif on all text */
 .rpt-shell h1,
 .rpt-shell h2,
 .rpt-shell h3,
@@ -17,105 +52,58 @@
 .rpt-shell h5,
 .rpt-shell h6 {
   color: var(--rpt-text-primary);
+  font-family: var(--rpt-font-serif);
 }
 .rpt-shell p {
   color: var(--rpt-text-secondary);
   margin-bottom: 0;
+  font-family: var(--rpt-font-serif);
 }
 
-/* ── Toolbar ────────────────────────────── */
+/* ── Toolbar (now part of LatexPageViewer, kept for legacy) ── */
 
 .rpt-toolbar {
-  position: sticky;
-  top: 48px;
-  z-index: 100;
-  background: var(--rpt-bg-surface);
-  border-bottom: 1px solid var(--rpt-border-light);
-  padding: var(--rpt-sp-3) var(--rpt-sp-6);
-  display: flex;
-  justify-content: center;
+  display: none;
 }
 
-.rpt-toolbar-inner {
-  display: flex;
-  align-items: center;
-  gap: var(--rpt-sp-3);
-}
-
-.rpt-toolbar-btn {
-  font-family: var(--rpt-font-sans);
-  font-size: var(--rpt-fs-sm);
-  font-weight: 500;
-  padding: var(--rpt-sp-2) var(--rpt-sp-4);
-  border: 1px solid var(--rpt-border);
-  border-radius: var(--rpt-radius-full);
-  background: var(--rpt-bg-card);
-  color: var(--rpt-text-secondary);
-  cursor: pointer;
-  transition: all var(--rpt-transition-fast);
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.rpt-toolbar-btn:hover {
-  background: var(--rpt-bg-muted);
-  color: var(--rpt-text-primary);
-}
-.rpt-toolbar-btn--primary {
-  background: var(--rpt-text-primary);
-  color: var(--rpt-bg-page);
-  border-color: transparent;
-}
-.rpt-toolbar-btn--primary:hover {
-  opacity: 0.85;
-  color: var(--rpt-bg-page);
-}
-.rpt-toolbar-btn--primary:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-/* ── Layout ─────────────────────────────── */
+/* ── Layout (no longer scrolling, handled by viewer) ── */
 
 .rpt-layout {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: var(--rpt-sp-8) var(--rpt-sp-4);
+  padding: 0;
 }
 
 .rpt-layout-main {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--rpt-sp-8);
+  gap: 0;
   width: 100%;
 }
 
 /* ── A4 Page container ──────────────────── */
-/* A4 = 210×297mm. At 96 DPI ≈ 794×1123px.   */
-/* We use a fixed width and min-height to      */
-/* simulate A4 paper. Content that overflows    */
-/* extends the page naturally.                  */
+/* No longer needed as individual pages —     */
+/* LatexPageViewer handles page rendering.    */
 
 .rpt-page {
-  width: 794px;
-  min-height: 1123px;
-  background: var(--rpt-bg-card);
-  border: 1px solid var(--rpt-border-light);
-  box-shadow:
-    0 1px 3px rgba(0, 0, 0, 0.08),
-    0 4px 12px rgba(0, 0, 0, 0.04);
-  padding: 96px 72px;          /* ~25mm margins */
+  width: 100%;
+  min-height: auto;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
   position: relative;
   box-sizing: border-box;
 }
 
-/* Cover page fills exactly one A4 */
 .rpt-page--cover {
   display: flex;
   align-items: center;
   justify-content: center;
+  min-height: 100%;
+  flex: 1;
 }
 
 /* Remove section bottom borders inside pages */
@@ -125,29 +113,36 @@
   padding-bottom: 0;
 }
 
-/* ── Table of Contents ──────────────────── */
+/* ── Table of Contents — LaTeX style ─────── */
+
+.rpt-toc-page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
 
 .rpt-toc {
   padding: 0;
 }
 
-.rpt-toc-header {
-  display: flex;
-  align-items: center;
-  gap: var(--rpt-sp-3);
-  margin-bottom: var(--rpt-sp-8);
-  padding-bottom: var(--rpt-sp-4);
-  border-bottom: 2px solid var(--rpt-text-primary);
+.rpt-toc-title {
+  font-family: var(--rpt-font-serif);
+  font-size: 1.65rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin: 0 0 8px 0;
   color: var(--rpt-text-primary);
 }
 
-.rpt-toc-title {
-  font-family: var(--rpt-font-serif);
-  font-size: var(--rpt-fs-lg);
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  margin: 0;
-  color: var(--rpt-text-primary);
+.rpt-toc-rule {
+  width: 100%;
+  height: 1.5px;
+  background: var(--rpt-text-primary);
+  margin-bottom: 24px;
+}
+
+.rpt-toc-header {
+  display: none;
 }
 
 .rpt-toc-list {
@@ -158,53 +153,53 @@
 
 .rpt-toc-item {
   display: flex;
-  align-items: center;
-  gap: var(--rpt-sp-3);
-  padding: var(--rpt-sp-3) var(--rpt-sp-2);
+  align-items: baseline;
+  gap: 8px;
+  padding: 10px 0;
   background: none;
   border: none;
-  border-bottom: 1px solid var(--rpt-border-light);
-  cursor: pointer;
-  transition: background var(--rpt-transition-fast);
+  border-bottom: none;
+  cursor: default;
   text-align: left;
   width: 100%;
-  font-family: var(--rpt-font-sans);
-}
-.rpt-toc-item:last-child {
-  border-bottom: none;
-}
-.rpt-toc-item:hover {
-  background: var(--rpt-bg-hover);
+  font-family: var(--rpt-font-serif);
 }
 
 .rpt-toc-number {
-  font-family: var(--rpt-font-mono);
-  font-size: var(--rpt-fs-sm);
+  font-family: var(--rpt-font-serif);
+  font-size: var(--rpt-fs-base);
   font-weight: 600;
-  color: var(--rpt-text-muted);
+  color: var(--rpt-text-primary);
   min-width: 28px;
 }
 
 .rpt-toc-label {
+  font-family: var(--rpt-font-serif);
   font-size: var(--rpt-fs-base);
-  font-weight: 500;
+  font-weight: 400;
   color: var(--rpt-text-primary);
 }
 
 .rpt-toc-dots {
   flex: 1;
-  border-bottom: 1px dotted var(--rpt-border);
+  border-bottom: 1px dotted var(--rpt-text-muted);
   min-width: 20px;
-  margin: 0 var(--rpt-sp-2);
+  margin: 0 8px;
   align-self: flex-end;
   margin-bottom: 4px;
+  opacity: 0.5;
+}
+
+.rpt-toc-page-num {
+  font-family: var(--rpt-font-serif);
+  font-size: var(--rpt-fs-base);
+  color: var(--rpt-text-primary);
+  min-width: 20px;
+  text-align: right;
 }
 
 .rpt-toc-accent-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  flex-shrink: 0;
+  display: none;
 }
 
 /* ── Charts grid ────────────────────────── */
@@ -215,18 +210,20 @@
   gap: var(--rpt-sp-6);
 }
 
-/* ── References section ─────────────────── */
+/* ── References section — LaTeX bibliography ── */
 
 .rpt-references-section {
   padding: 0;
 }
 
 .rpt-references-intro {
-  font-family: var(--rpt-font-sans);
+  font-family: var(--rpt-font-serif);
   font-size: var(--rpt-fs-sm);
+  font-style: italic;
   color: var(--rpt-text-muted);
-  margin-bottom: var(--rpt-sp-6);
+  margin-bottom: 20px;
   line-height: var(--rpt-lh-relaxed);
+  text-align: justify;
 }
 
 .rpt-references-list {
@@ -238,70 +235,70 @@
 .rpt-reference-item {
   display: flex;
   align-items: baseline;
-  gap: var(--rpt-sp-3);
-  padding: var(--rpt-sp-3) 0;
-  border-bottom: 1px solid var(--rpt-border-light);
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: none;
   font-size: var(--rpt-fs-sm);
   line-height: var(--rpt-lh-normal);
+  font-family: var(--rpt-font-serif);
 }
 
 .rpt-reference-number {
-  font-weight: 700;
-  color: var(--rpt-accent);
+  font-weight: 600;
+  color: var(--rpt-text-primary);
   min-width: 32px;
-  font-family: var(--rpt-font-mono);
-  font-size: var(--rpt-fs-xs);
+  font-family: var(--rpt-font-serif);
+  font-size: var(--rpt-fs-sm);
 }
 
 .rpt-reference-text {
   flex: 1;
   color: var(--rpt-text-secondary);
+  font-family: var(--rpt-font-serif);
 }
 
 .rpt-reference-type {
+  font-family: var(--rpt-font-serif);
   font-size: var(--rpt-fs-xs);
-  font-weight: 500;
+  font-style: italic;
+  font-weight: 400;
   text-transform: lowercase;
-  letter-spacing: 0.02em;
-  padding: 2px 6px;
-  border: 1px solid currentColor;
-  border-radius: var(--rpt-radius-sm);
+  letter-spacing: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
   white-space: nowrap;
+  color: var(--rpt-text-muted);
 }
 .rpt-reference-type--input,
 .rpt-reference-type--document {
-  color: var(--rpt-info);
+  color: var(--rpt-text-muted);
 }
 .rpt-reference-type--research,
 .rpt-reference-type--web {
-  color: var(--rpt-success);
+  color: var(--rpt-text-muted);
 }
 .rpt-reference-type--inference {
-  color: var(--rpt-warning);
+  color: var(--rpt-text-muted);
 }
 
 /* ── Responsive ─────────────────────────── */
-/* On smaller screens, shrink proportionally  */
 
 @media (max-width: 860px) {
   .rpt-page {
     width: 100%;
     min-height: auto;
-    padding: var(--rpt-sp-8) var(--rpt-sp-6);
+    padding: 0;
     border-radius: 0;
-    border-left: none;
-    border-right: none;
+    border: none;
   }
   .rpt-layout {
-    padding: var(--rpt-sp-4) 0;
-  }
-  .rpt-toolbar {
-    top: 0;
+    padding: 0;
   }
 }
 
 @media (max-width: 640px) {
   .rpt-page {
-    padding: var(--rpt-sp-6) var(--rpt-sp-4);
+    padding: 0;
   }
 }

@@ -1,0 +1,551 @@
+/* ================================================================
+   LatexPageViewer — A4 paginated document viewer
+   LaTeX-inspired styling with page-turn animations
+   ================================================================ */
+
+/* ── Viewer container ────────────────────── */
+
+.latex-viewer {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--rpt-bg-surface);
+  user-select: none;
+  position: relative;
+  overflow: hidden;
+}
+
+/* ── Top toolbar ─────────────────────────── */
+
+.latex-toolbar {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 24px;
+  background: var(--rpt-bg-card);
+  border-bottom: 1px solid var(--rpt-border-light);
+  position: sticky;
+  top: 48px;
+  z-index: 100;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.latex-toolbar-left {
+  flex: 1;
+  min-width: 0;
+}
+
+.latex-toolbar-title {
+  font-family: var(--rpt-font-serif);
+  font-size: var(--rpt-fs-sm);
+  font-weight: 500;
+  color: var(--rpt-text-muted);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.latex-toolbar-center {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.latex-toolbar-right {
+  flex: 1;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+}
+
+.latex-nav-btn {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--rpt-border);
+  border-radius: 50%;
+  background: var(--rpt-bg-card);
+  color: var(--rpt-text-secondary);
+  cursor: pointer;
+  transition: all 150ms ease;
+}
+.latex-nav-btn:hover:not(:disabled) {
+  background: var(--rpt-bg-muted);
+  color: var(--rpt-text-primary);
+  border-color: var(--rpt-text-muted);
+}
+.latex-nav-btn:disabled {
+  opacity: 0.25;
+  cursor: not-allowed;
+}
+
+.latex-page-indicator {
+  font-family: var(--rpt-font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--rpt-text-secondary);
+  min-width: 60px;
+  text-align: center;
+  letter-spacing: 0.04em;
+}
+
+.latex-toolbar-btn {
+  font-family: var(--rpt-font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 6px 14px;
+  border: 1px solid var(--rpt-border);
+  border-radius: 980px;
+  background: var(--rpt-bg-card);
+  color: var(--rpt-text-secondary);
+  cursor: pointer;
+  transition: all 150ms ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.latex-toolbar-btn:hover {
+  background: var(--rpt-bg-muted);
+  color: var(--rpt-text-primary);
+}
+.latex-toolbar-btn--accent {
+  /* Match navbar primary action (.nav-cta) color pattern */
+  background: #bf4800;
+  color: #ffffff;
+  border-color: transparent;
+}
+.latex-toolbar-btn--accent:hover {
+  background: #ff6b35;
+  color: #ffffff;
+  opacity: 1;
+  transform: scale(1.03);
+}
+.latex-toolbar-btn--accent:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background: #bf4800;
+  color: #ffffff;
+}
+
+/* ── Viewport ────────────────────────────── */
+
+.latex-viewport {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 36px 24px 20px;
+  position: relative;
+  min-height: calc(100vh - 120px);
+  cursor: grab;
+  touch-action: pan-y;
+}
+.latex-viewport:active {
+  cursor: grabbing;
+}
+
+/* ── Side navigation arrows ──────────────── */
+
+.latex-side-nav {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 50;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: var(--rpt-bg-card);
+  color: var(--rpt-text-muted);
+  cursor: pointer;
+  transition: all 200ms ease;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  opacity: 0.6;
+}
+.latex-side-nav:hover:not(:disabled) {
+  opacity: 1;
+  color: var(--rpt-text-primary);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+  transform: translateY(-50%) scale(1.08);
+}
+.latex-side-nav:disabled {
+  opacity: 0;
+  cursor: default;
+  pointer-events: none;
+}
+.latex-side-nav--left {
+  left: 20px;
+}
+.latex-side-nav--right {
+  right: 20px;
+}
+
+/* ── Page stage (3D perspective) ─────────── */
+
+.latex-page-stage {
+  position: relative;
+  perspective: 2200px;
+  transform-style: preserve-3d;
+}
+
+/* ── A4 page ─────────────────────────────── */
+
+.latex-a4-page {
+  width: 794px;    /* 210mm at 96dpi */
+  min-height: 1123px;  /* 297mm at 96dpi */
+  background: var(--rpt-bg-card);
+  border: 1px solid var(--rpt-border-light);
+  box-shadow:
+    0 1px 4px rgba(0, 0, 0, 0.06),
+    0 6px 20px rgba(0, 0, 0, 0.05),
+    0 12px 40px rgba(0, 0, 0, 0.03);
+  position: relative;
+  box-sizing: border-box;
+  transform-origin: center center;
+  transition: transform 480ms cubic-bezier(0.4, 0.0, 0.2, 1),
+              opacity 480ms cubic-bezier(0.4, 0.0, 0.2, 1);
+  overflow: hidden;
+}
+
+.latex-page-inner {
+  display: flex;
+  flex-direction: column;
+  min-height: 1123px;
+  padding: 72px 80px 60px;
+  box-sizing: border-box;
+}
+
+/* ── Running header ──────────────────────── */
+
+.latex-running-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-bottom: 10px;
+  border-bottom: 0.5px solid var(--rpt-border);
+  margin-bottom: 32px;
+  font-family: var(--rpt-font-serif);
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--rpt-text-faint);
+}
+
+.latex-running-left,
+.latex-running-right {
+  max-width: 45%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Page body ───────────────────────────── */
+
+.latex-page-body {
+  flex: 1;
+  font-family: var(--rpt-font-serif);
+  font-size: var(--rpt-fs-base);
+  line-height: var(--rpt-lh-normal);
+  color: var(--rpt-text-primary);
+  text-align: justify;
+  text-justify: inter-word;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  font-feature-settings: 'liga' 1, 'kern' 1, 'onum' 1;
+  -webkit-font-feature-settings: 'liga' 1, 'kern' 1, 'onum' 1;
+}
+
+/* ── Page number footer ──────────────────── */
+
+.latex-page-number {
+  margin-top: auto;
+  padding-top: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.latex-footer-rule {
+  width: 100%;
+  height: 0.5px;
+  background: var(--rpt-border);
+}
+
+.latex-footer-text {
+  font-family: var(--rpt-font-serif);
+  font-size: 11px;
+  color: var(--rpt-text-muted);
+  letter-spacing: 0.1em;
+}
+
+/* ── Page-turn animations ────────────────── */
+
+/* Current page exits left (going forward) */
+.latex-page-exit-left {
+  animation: pageTurnExitLeft 480ms cubic-bezier(0.4, 0.0, 0.2, 1) forwards;
+  z-index: 2;
+}
+
+/* Current page exits right (going backward) */
+.latex-page-exit-right {
+  animation: pageTurnExitRight 480ms cubic-bezier(0.4, 0.0, 0.2, 1) forwards;
+  z-index: 2;
+}
+
+/* Incoming page enters from right */
+.latex-page-enter-right {
+  animation: pageTurnEnterFromRight 480ms cubic-bezier(0.4, 0.0, 0.2, 1) forwards;
+  z-index: 1;
+}
+
+/* Incoming page enters from left */
+.latex-page-enter-left {
+  animation: pageTurnEnterFromLeft 480ms cubic-bezier(0.4, 0.0, 0.2, 1) forwards;
+  z-index: 1;
+}
+
+/* Incoming page sits absolutely beneath */
+.latex-page-incoming {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+@keyframes pageTurnExitLeft {
+  0% {
+    transform: translateX(0) rotateY(0) scale(1);
+    opacity: 1;
+    box-shadow:
+      0 1px 4px rgba(0, 0, 0, 0.06),
+      0 6px 20px rgba(0, 0, 0, 0.05);
+  }
+  40% {
+    transform: translateX(-8%) rotateY(4deg) scale(0.97);
+    opacity: 0.85;
+    box-shadow:
+      8px 0 30px rgba(0, 0, 0, 0.12),
+      20px 0 60px rgba(0, 0, 0, 0.06);
+  }
+  100% {
+    transform: translateX(-110%) rotateY(12deg) scale(0.92);
+    opacity: 0;
+    box-shadow:
+      20px 0 40px rgba(0, 0, 0, 0.15),
+      40px 0 80px rgba(0, 0, 0, 0.08);
+  }
+}
+
+@keyframes pageTurnExitRight {
+  0% {
+    transform: translateX(0) rotateY(0) scale(1);
+    opacity: 1;
+  }
+  40% {
+    transform: translateX(8%) rotateY(-4deg) scale(0.97);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateX(110%) rotateY(-12deg) scale(0.92);
+    opacity: 0;
+  }
+}
+
+@keyframes pageTurnEnterFromRight {
+  0% {
+    transform: translateX(60%) rotateY(-8deg) scale(0.94);
+    opacity: 0;
+    box-shadow: none;
+  }
+  40% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translateX(0) rotateY(0) scale(1);
+    opacity: 1;
+    box-shadow:
+      0 1px 4px rgba(0, 0, 0, 0.06),
+      0 6px 20px rgba(0, 0, 0, 0.05);
+  }
+}
+
+@keyframes pageTurnEnterFromLeft {
+  0% {
+    transform: translateX(-60%) rotateY(8deg) scale(0.94);
+    opacity: 0;
+    box-shadow: none;
+  }
+  40% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translateX(0) rotateY(0) scale(1);
+    opacity: 1;
+    box-shadow:
+      0 1px 4px rgba(0, 0, 0, 0.06),
+      0 6px 20px rgba(0, 0, 0, 0.05);
+  }
+}
+
+/* ── Page dots ───────────────────────────── */
+
+.latex-page-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 16px 0 24px;
+  flex-wrap: wrap;
+  max-width: 600px;
+}
+
+.latex-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: none;
+  background: var(--rpt-border);
+  cursor: pointer;
+  transition: all 200ms ease;
+  padding: 0;
+}
+.latex-dot:hover {
+  background: var(--rpt-text-muted);
+  transform: scale(1.3);
+}
+.latex-dot--active {
+  background: var(--rpt-accent);
+  width: 20px;
+  border-radius: 4px;
+}
+
+/* ── Swipe hint ──────────────────────────── */
+
+.latex-swipe-hint {
+  position: fixed;
+  bottom: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 20px;
+  background: var(--rpt-bg-elevated);
+  border: 1px solid var(--rpt-border);
+  border-radius: 980px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  font-family: var(--rpt-font-sans);
+  font-size: 13px;
+  color: var(--rpt-text-muted);
+  animation: swipeHintFade 4s ease forwards;
+  z-index: 200;
+  pointer-events: none;
+}
+
+.latex-swipe-hint-arrow {
+  font-size: 16px;
+  animation: swipeHintPulse 1.5s ease-in-out infinite alternate;
+}
+
+@keyframes swipeHintFade {
+  0% { opacity: 0; transform: translateX(-50%) translateY(10px); }
+  10% { opacity: 1; transform: translateX(-50%) translateY(0); }
+  75% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(-50%) translateY(-5px); }
+}
+
+@keyframes swipeHintPulse {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(4px); }
+}
+
+/* ── Responsive ──────────────────────────── */
+
+@media (max-width: 860px) {
+  .latex-a4-page {
+    width: 100%;
+    min-height: auto;
+    box-shadow: none;
+    border-left: none;
+    border-right: none;
+    border-radius: 0;
+  }
+  .latex-page-inner {
+    padding: 40px 28px 36px;
+    min-height: auto;
+  }
+  .latex-viewport {
+    padding: 16px 0;
+  }
+  .latex-side-nav {
+    display: none;
+  }
+  .latex-toolbar {
+    top: 0;
+    padding: 8px 12px;
+  }
+  .latex-toolbar-title {
+    display: none;
+  }
+  .latex-page-stage {
+    width: 100%;
+    perspective: none;
+  }
+  /* Simplify animation on mobile */
+  @keyframes pageTurnExitLeft {
+    0% { transform: translateX(0); opacity: 1; }
+    100% { transform: translateX(-100%); opacity: 0; }
+  }
+  @keyframes pageTurnExitRight {
+    0% { transform: translateX(0); opacity: 1; }
+    100% { transform: translateX(100%); opacity: 0; }
+  }
+  @keyframes pageTurnEnterFromRight {
+    0% { transform: translateX(100%); opacity: 0; }
+    100% { transform: translateX(0); opacity: 1; }
+  }
+  @keyframes pageTurnEnterFromLeft {
+    0% { transform: translateX(-100%); opacity: 0; }
+    100% { transform: translateX(0); opacity: 1; }
+  }
+}
+
+@media (max-width: 640px) {
+  .latex-page-inner {
+    padding: 28px 20px 24px;
+  }
+  .latex-running-header {
+    display: none;
+  }
+}
+
+/* ── Print styles ────────────────────────── */
+
+@media print {
+  .latex-toolbar,
+  .latex-side-nav,
+  .latex-page-dots,
+  .latex-swipe-hint {
+    display: none !important;
+  }
+  .latex-viewport {
+    padding: 0;
+  }
+  .latex-a4-page {
+    box-shadow: none;
+    border: none;
+    page-break-after: always;
+  }
+}

@@ -17,15 +17,11 @@ export function Section({
       style={{ '--section-accent': accent }}
     >
       <div className="rpt-section-header">
-        <div className="rpt-section-icon">
-          <Icon size={22} strokeWidth={1.8} />
-        </div>
-        <div className="rpt-section-titles">
-          <span className="rpt-section-tag">{tag}</span>
-          <h3 className="rpt-section-title">
-            <span className="rpt-section-number">{sectionNumber}.</span> {label}
-          </h3>
-        </div>
+        <h2 className="rpt-section-title">
+          <span className="rpt-section-number">{sectionNumber}</span>
+          <span className="rpt-section-label">{label}</span>
+        </h2>
+        <div className="rpt-section-rule" />
       </div>
       <div className="rpt-section-body">
         {children}

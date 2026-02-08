@@ -13,6 +13,7 @@ export { Appendix } from './layout/Appendix'
 export { ViewModeSwitcher } from './layout/ViewModeSwitcher'
 export { PageContainer } from './layout/PageContainer'
 export { TableOfContents } from './layout/TableOfContents'
+export { LatexPageViewer } from './layout/LatexPageViewer'
 
 // Content
 export { RichText } from './content/RichText'

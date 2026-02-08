@@ -73,6 +73,10 @@ function ReportView() {
     }
 
     function startPolling() {
+      // Clear any existing timers to avoid duplicates
+      if (elapsedRef.current) clearInterval(elapsedRef.current)
+      if (pollRef.current) clearInterval(pollRef.current)
+
       // Elapsed timer
       elapsedRef.current = setInterval(() => {
         setElapsed(prev => prev + 1)

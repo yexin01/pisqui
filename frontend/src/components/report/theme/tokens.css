@@ -4,26 +4,27 @@
    ================================================================ */
 
 :root {
-  /* Typography */
-  --rpt-font-serif: 'Libre Baskerville', 'Georgia', 'Times New Roman', serif;
+  /* Typography — LaTeX-inspired consulting report */
+  --rpt-font-serif: 'Crimson Pro', 'EB Garamond', 'Libre Baskerville', 'Georgia', 'Times New Roman', serif;
   --rpt-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   --rpt-font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+  --rpt-font-display: 'EB Garamond', 'Crimson Pro', 'Georgia', serif;
 
-  /* Type scale */
+  /* Type scale — slightly larger for LaTeX readability */
   --rpt-fs-xs:   0.75rem;
   --rpt-fs-sm:   0.875rem;
-  --rpt-fs-base: 1rem;
-  --rpt-fs-md:   1.125rem;
-  --rpt-fs-lg:   1.375rem;
-  --rpt-fs-xl:   1.75rem;
-  --rpt-fs-2xl:  2.25rem;
-  --rpt-fs-3xl:  3rem;
-  --rpt-fs-hero: 3.5rem;
+  --rpt-fs-base: 1.05rem;
+  --rpt-fs-md:   1.15rem;
+  --rpt-fs-lg:   1.4rem;
+  --rpt-fs-xl:   1.85rem;
+  --rpt-fs-2xl:  2.4rem;
+  --rpt-fs-3xl:  3.2rem;
+  --rpt-fs-hero: 3.8rem;
 
-  /* Line heights */
+  /* Line heights — LaTeX style */
   --rpt-lh-tight:   1.15;
   --rpt-lh-snug:    1.3;
-  --rpt-lh-normal:  1.6;
+  --rpt-lh-normal:  1.65;
   --rpt-lh-relaxed: 1.8;
 
   /* Spacing scale (4px base) */

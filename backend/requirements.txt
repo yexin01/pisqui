@@ -26,8 +26,8 @@ pytesseract==0.3.10           # OCR wrapper
 pdf2image==1.17.0             # PDF to image conversion
 Pillow==11.1.0                # Image processing (Python 3.13 compatible)
 
-# Vector Database
-qdrant-client==1.7.3          # Async-ready vector DB client
+# Vector Database (optional — only needed if ENABLE_RAG=true)
+# qdrant-client==1.7.3          # Async-ready vector DB client
 
 # Web Search
 # tavily-python==0.3.0          # Tavily AI search API - TEMP DISABLED: requires tiktoken 0.5.1 which doesn't have Python 3.13 wheels

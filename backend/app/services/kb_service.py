@@ -15,7 +15,11 @@ import logging
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
-from qdrant_client.models import Distance, VectorParams, PointStruct, Filter, FieldCondition, MatchValue
+try:
+    from qdrant_client.models import Distance, VectorParams, PointStruct, Filter, FieldCondition, MatchValue
+    HAS_QDRANT = True
+except ImportError:
+    HAS_QDRANT = False
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings

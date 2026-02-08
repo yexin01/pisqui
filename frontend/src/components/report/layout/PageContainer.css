@@ -1,13 +1,13 @@
-/* PageContainer — A4-sized page for paginated mode */
+/* PageContainer — generic page wrapper (used for legacy compatibility) */
 
 .rpt-page {
-  width: var(--rpt-a4-width);
-  min-height: var(--rpt-a4-height);
-  background: var(--rpt-bg-card);
-  border: 1px solid var(--rpt-border);
-  border-radius: var(--rpt-radius-sm);
-  box-shadow: var(--rpt-shadow-lg);
-  padding: var(--rpt-a4-margin);
+  width: 100%;
+  min-height: auto;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -24,28 +24,31 @@
   justify-content: space-between;
   align-items: center;
   padding-top: var(--rpt-sp-4);
-  border-top: 1px solid var(--rpt-border-light);
+  border-top: 0.5px solid var(--rpt-border);
   margin-top: auto;
+  font-family: var(--rpt-font-serif);
 }
 
 .rpt-page-footer-company {
-  font-family: var(--rpt-font-sans);
-  font-size: var(--rpt-fs-xs);
+  font-family: var(--rpt-font-serif);
+  font-size: 9px;
   color: var(--rpt-text-faint);
+  letter-spacing: 0.04em;
 }
 
 .rpt-page-footer-branding {
-  font-family: var(--rpt-font-sans);
+  font-family: var(--rpt-font-serif);
   font-size: 9px;
   color: var(--rpt-text-faint);
-  letter-spacing: 0.03em;
+  letter-spacing: 0.04em;
+  font-style: italic;
   opacity: 0.6;
 }
 
 .rpt-page-footer-number {
-  font-family: var(--rpt-font-sans);
-  font-size: var(--rpt-fs-xs);
-  font-weight: 600;
+  font-family: var(--rpt-font-serif);
+  font-size: 9px;
+  font-weight: 400;
   color: var(--rpt-text-muted);
 }
 

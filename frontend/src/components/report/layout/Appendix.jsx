@@ -97,9 +97,19 @@ export function Appendix({ reportData, methodology = false }) {
         <div className="rpt-appendix-subsection">
           <h4 className="rpt-appendix-subtitle">Data Sources</h4>
           <ul className="rpt-appendix-list">
-            {sources.map((s, i) => (
-              <li key={i}>{typeof s === 'string' ? s : JSON.stringify(s)}</li>
-            ))}
+            {sources.map((s, i) => {
+              if (typeof s === 'string') return <li key={i}>{s}</li>
+              const title = s.title || s.name || 'Source'
+              const desc = s.description || ''
+              const type = s.source_type || s.type || ''
+              return (
+                <li key={i}>
+                  <strong>{title}</strong>
+                  {type && <span style={{ fontStyle: 'italic', marginLeft: '8px', opacity: 0.7 }}>({type})</span>}
+                  {desc && <span> — {desc}</span>}
+                </li>
+              )
+            })}
           </ul>
         </div>
       )}

@@ -1,5 +1,5 @@
 # PISQUI Frontend Dockerfile
-# Optimised for Google Cloud Run
+# Multi-stage build for production deployment
 FROM node:20-alpine AS build
 
 WORKDIR /app
@@ -21,7 +21,7 @@ COPY --from=build /app/dist /usr/share/nginx/html
 # Copy nginx template (uses $BACKEND_URL substitution at runtime)
 COPY nginx.conf /etc/nginx/templates/default.conf.template
 
-# GCP Cloud Run injects PORT; default to 3000 locally
+# PORT env variable; default to 3000 locally
 ENV PORT=3000
 ENV BACKEND_URL=http://localhost:8000
 

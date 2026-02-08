@@ -1,15 +1,18 @@
-/* ExecutiveSummary — same font as body text */
+/* ExecutiveSummary — LaTeX abstract style */
 
 .rpt-exec-summary {
   /* wrapper */
 }
 
 .rpt-exec-lead {
-  font-family: var(--rpt-font-sans);
-  font-size: var(--rpt-fs-sm);
+  font-family: var(--rpt-font-serif);
+  font-size: var(--rpt-fs-base);
   line-height: var(--rpt-lh-relaxed);
   color: var(--rpt-text-primary);
   margin: 0 0 var(--rpt-sp-6) 0;
   padding-bottom: var(--rpt-sp-4);
-  border-bottom: 1px solid var(--rpt-border-light);
+  border-bottom: 0.5px solid var(--rpt-border);
+  text-align: justify;
+  text-justify: inter-word;
+  font-style: italic;
 }

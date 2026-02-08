@@ -1,5 +1,5 @@
 # PISQUI Backend Dockerfile
-# Optimised for Google Cloud Run
+# Multi-stage build for production deployment
 FROM python:3.11-slim AS builder
 
 WORKDIR /app
@@ -47,7 +47,7 @@ COPY alembic.ini ./
 # Create data directory for local/SQLite usage
 RUN mkdir -p /app/data
 
-# Non-root user (GCP Cloud Run best practice)
+# Non-root user (security best practice)
 RUN useradd --create-home appuser && chown -R appuser:appuser /app
 USER appuser
 
@@ -58,5 +58,5 @@ ENV PYTHONPATH=/app \
 
 EXPOSE ${PORT}
 
-# GCP Cloud Run injects PORT; honour it via shell form
+# Honour PORT env variable if set (e.g. by container platform)
 CMD uvicorn app.main:app --host 0.0.0.0 --port ${PORT}

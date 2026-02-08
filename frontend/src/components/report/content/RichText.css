@@ -1,6 +1,7 @@
-/* RichText — theme-aware text renderer */
+/* RichText — LaTeX-inspired text renderer */
 
 .rpt-rt-empty {
+  font-family: var(--rpt-font-serif);
   font-size: var(--rpt-fs-base);
   line-height: var(--rpt-lh-normal);
   color: var(--rpt-text-faint);
@@ -8,12 +9,29 @@
   margin: 0;
 }
 
+.rpt-rt-container {
+  font-family: var(--rpt-font-serif);
+}
+
+/* Paragraphs — justified with first-line indent (LaTeX default) */
 .rpt-rt-paragraph {
-  font-family: var(--rpt-font-sans);
-  font-size: var(--rpt-fs-md);
+  font-family: var(--rpt-font-serif);
+  font-size: var(--rpt-fs-base);
   line-height: var(--rpt-lh-relaxed);
   color: var(--rpt-text-secondary);
-  margin: 0 0 var(--rpt-sp-4) 0;
+  margin: 0 0 var(--rpt-sp-3) 0;
+  text-align: justify;
+  text-justify: inter-word;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  text-indent: 1.5em;
+  font-feature-settings: 'liga' 1, 'kern' 1;
+}
+/* First paragraph after heading: no indent (LaTeX convention) */
+.rpt-rt-subheading + .rpt-rt-paragraph,
+.rpt-rt-subsection + .rpt-rt-paragraph,
+.rpt-rt-container > .rpt-rt-paragraph:first-child {
+  text-indent: 0;
 }
 .rpt-rt-paragraph:last-child {
   margin-bottom: 0;
@@ -52,25 +70,29 @@
 
 .rpt-rt-list-num {
   flex-shrink: 0;
-  width: 28px;
-  height: 28px;
+  width: auto;
+  height: auto;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
+  align-items: baseline;
+  justify-content: flex-end;
+  border-radius: 0;
   background: transparent;
-  border: 2px solid var(--item-accent, var(--rpt-text-muted));
-  color: var(--item-accent, var(--rpt-text-primary));
-  font-size: var(--rpt-fs-sm);
+  border: none;
+  color: var(--rpt-text-primary);
+  font-size: var(--rpt-fs-base);
   font-weight: 600;
-  font-family: var(--rpt-font-sans);
+  font-family: var(--rpt-font-serif);
+  min-width: 24px;
 }
 
 .rpt-rt-list-text {
+  font-family: var(--rpt-font-serif);
   font-size: var(--rpt-fs-base);
   line-height: var(--rpt-lh-normal);
-  color: var(--rpt-text-primary);
+  color: var(--rpt-text-secondary);
   flex: 1;
+  text-align: justify;
+  text-justify: inter-word;
 }
 
 /* Rich list item with sub-details */
@@ -95,10 +117,11 @@
 }
 
 .rpt-rt-list-title {
+  font-family: var(--rpt-font-serif);
   font-size: var(--rpt-fs-base);
-  font-weight: 600;
+  font-weight: 700;
   color: var(--rpt-text-primary);
-  margin-bottom: var(--rpt-sp-2);
+  margin-bottom: var(--rpt-sp-1);
 }
 
 .rpt-rt-list-details {
@@ -108,12 +131,15 @@
 }
 
 .rpt-rt-detail-tag {
+  font-family: var(--rpt-font-serif);
   font-size: var(--rpt-fs-xs);
-  padding: var(--rpt-sp-1) var(--rpt-sp-3);
-  border-radius: var(--rpt-radius-sm);
-  background: var(--rpt-bg-muted);
+  padding: 2px 8px;
+  border-radius: 0;
+  background: transparent;
   color: var(--rpt-text-muted);
   white-space: nowrap;
+  font-style: italic;
+  border-left: 1px solid var(--rpt-border);
 }
 
 /* ── Bullet list ─────────────────────────────── */
@@ -142,18 +168,21 @@
 
 .rpt-rt-bullet-dot {
   flex-shrink: 0;
-  width: 7px;
-  height: 7px;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
-  background: var(--item-accent, var(--rpt-accent));
-  margin-top: 9px;
+  background: var(--rpt-text-primary);
+  margin-top: 10px;
 }
 
 .rpt-rt-bullet-text {
+  font-family: var(--rpt-font-serif);
   font-size: var(--rpt-fs-base);
   line-height: var(--rpt-lh-normal);
-  color: var(--rpt-text-primary);
+  color: var(--rpt-text-secondary);
   flex: 1;
+  text-align: justify;
+  text-justify: inter-word;
 }
 
 /* ── Responsive ──────────────────────────────── */
@@ -165,54 +194,61 @@
   }
 }
 
-/* ── Sub-headings ────────────────────────────── */
+/* ── Sub-headings — LaTeX \subsection and \subsubsection ─── */
 
 .rpt-rt-subheading {
   font-family: var(--rpt-font-serif);
   color: var(--rpt-text-primary);
-  margin: var(--rpt-sp-6) 0 var(--rpt-sp-3) 0;
+  margin: var(--rpt-sp-8) 0 var(--rpt-sp-3) 0;
 }
 .rpt-rt-subheading--h3 {
-  font-size: var(--rpt-fs-lg);
+  font-size: 1.35rem;
   font-weight: 700;
+  margin-bottom: var(--rpt-sp-4);
 }
 .rpt-rt-subheading--h4 {
-  font-size: var(--rpt-fs-md);
+  font-size: 1.15rem;
   font-weight: 700;
+  font-style: italic;
+  margin-bottom: var(--rpt-sp-3);
 }
 .rpt-rt-subheading--h5 {
   font-size: var(--rpt-fs-base);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: var(--rpt-text-muted);
-  font-family: var(--rpt-font-sans);
+  font-style: italic;
+  color: var(--rpt-text-primary);
+  font-family: var(--rpt-font-serif);
+  text-transform: none;
+  letter-spacing: 0;
 }
 
-/* ── Sub-section labels ──────────────────────── */
+/* ── Sub-section labels — LaTeX \paragraph style ─── */
 
 .rpt-rt-subsection {
   display: flex;
   flex-direction: column;
   gap: var(--rpt-sp-1);
-  margin: var(--rpt-sp-4) 0 var(--rpt-sp-3) 0;
-  padding-left: var(--rpt-sp-3);
-  border-left: 2px solid var(--item-accent, var(--rpt-accent));
+  margin: var(--rpt-sp-6) 0 var(--rpt-sp-3) 0;
+  padding-left: 0;
+  border-left: none;
 }
 
 .rpt-rt-subsection-label {
-  font-family: var(--rpt-font-sans);
-  font-size: var(--rpt-fs-sm);
+  font-family: var(--rpt-font-serif);
+  font-size: var(--rpt-fs-base);
   font-weight: 700;
   color: var(--rpt-text-primary);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  text-transform: none;
+  letter-spacing: 0;
 }
 
 .rpt-rt-subsection-text {
+  font-family: var(--rpt-font-serif);
   font-size: var(--rpt-fs-base);
   line-height: var(--rpt-lh-normal);
   color: var(--rpt-text-secondary);
+  text-align: justify;
+  text-justify: inter-word;
 }
 
 /* ── Rich bullet items ───────────────────────── */
@@ -231,23 +267,30 @@
 }
 
 .rpt-rt-bullet-title {
-  font-weight: 600;
+  font-family: var(--rpt-font-serif);
+  font-weight: 700;
   color: var(--rpt-text-primary);
   font-size: var(--rpt-fs-base);
 }
 
 .rpt-rt-bullet-desc {
+  font-family: var(--rpt-font-serif);
   font-size: var(--rpt-fs-sm);
   line-height: var(--rpt-lh-normal);
   color: var(--rpt-text-secondary);
+  text-align: justify;
+  text-justify: inter-word;
 }
 
 /* ── Rich list item description ──────────────── */
 
 .rpt-rt-list-desc {
+  font-family: var(--rpt-font-serif);
   font-size: var(--rpt-fs-sm);
   line-height: var(--rpt-lh-normal);
   color: var(--rpt-text-secondary);
+  text-align: justify;
+  text-justify: inter-word;
 }
 
 /* ── Reference markers ───────────────────────── */

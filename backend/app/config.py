@@ -30,7 +30,8 @@ class Settings:
 
     Validates required settings based on environment:
     - Development: Relaxed validation, defaults allowed
-    - Production: Strict validation, PostgreSQL required
+    - Production: Strict validation
+    - Vercel: SQLite in /tmp (ephemeral)
     """
 
     def __init__(self):
@@ -100,40 +101,36 @@ class Settings:
         self.TAVILY_API_KEY: str = os.getenv("TAVILY_API_KEY", "")
 
         # =====================================================================
-        # Vector Database Configuration (Qdrant)
+        # Vector Database Configuration (Qdrant) — OPTIONAL
+        # Only used when ENABLE_RAG=true. Not required for core analysis.
+        # All consulting knowledge is loaded from files in the repository.
         # =====================================================================
-        # Support both cloud (production) and local (development)
         self.QDRANT_CLOUD_URL: str = os.getenv("QDRANT_CLOUD_URL", "")
         self.QDRANT_API_KEY: str = os.getenv("QDRANT_API_KEY", "")
-
-        # Local Qdrant settings (fallback for development)
         self.QDRANT_HOST: str = os.getenv("QDRANT_HOST", "localhost")
         self.QDRANT_PORT: int = int(os.getenv("QDRANT_PORT", "6333"))
         self.QDRANT_COLLECTION_NAME: str = "pisqui_documents"
-
-        # Embedding Configuration
         self.EMBEDDING_MODEL: str = "text-embedding-3-small"
         self.EMBEDDING_DIMENSION: int = 1536
-
-        # Dual Knowledge Base Configuration
         self.CKB_COLLECTION_NAME: str = "pisqui_consulting_kb"
-        self.COKB_COLLECTION_PREFIX: str = "pisqui_company_"  # + analysis_id
+        self.COKB_COLLECTION_PREFIX: str = "pisqui_company_"
         self.COKB_RETENTION_DAYS: int = int(os.getenv("COKB_RETENTION_DAYS", "30"))
 
         # =====================================================================
-        # Database (REQUIRED, with production validation)
+        # Database (REQUIRED)
         # =====================================================================
+        # On Vercel, the filesystem is read-only except /tmp.
+        # Use /tmp/pisqui.db for SQLite when running on Vercel.
+        _is_vercel = os.getenv("VERCEL", "") == "1"
+        _default_db = (
+            "sqlite+aiosqlite:////tmp/pisqui.db"
+            if _is_vercel
+            else "sqlite+aiosqlite:///./pisqui.db"
+        )
         self.DATABASE_URL: str = self._require_env(
             "DATABASE_URL",
-            "sqlite+aiosqlite:///./pisqui.db"
+            _default_db
         )
-
-        # Production validation: PostgreSQL required
-        if ENVIRONMENT == "production" and "sqlite" in self.DATABASE_URL.lower():
-            raise ValueError(
-                "Production requires PostgreSQL, not SQLite. "
-                "Get a free PostgreSQL database at https://console.neon.tech"
-            )
 
         # =====================================================================
         # OCR Configuration (OPTIONAL)
@@ -144,7 +141,7 @@ class Settings:
         # =====================================================================
         # Feature Flags
         # =====================================================================
-        self.ENABLE_RAG: bool = os.getenv("ENABLE_RAG", "true").lower() == "true"
+        self.ENABLE_RAG: bool = os.getenv("ENABLE_RAG", "false").lower() == "true"
         self.ENABLE_WEB_RESEARCH: bool = os.getenv("ENABLE_WEB_RESEARCH", "true").lower() == "true"
         self.ENABLE_OCR: bool = os.getenv("ENABLE_OCR", "true").lower() == "true"
 

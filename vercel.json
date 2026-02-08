@@ -1,22 +1,25 @@
 {
   "version": 2,
-  "outputDirectory": "frontend/dist",
-  "rewrites": [
+  "builds": [
     {
-      "source": "/api/:path*",
-      "destination": "https://consultant-api-354015945098.europe-west1.run.app/api/:path*"
+      "src": "backend/vercel_app.py",
+      "use": "@vercel/python",
+      "config": {
+        "maxLambdaSize": "50mb"
+      }
     },
     {
-      "source": "/analysis/:path*",
-      "destination": "https://consultant-api-354015945098.europe-west1.run.app/analysis/:path*"
-    },
-    {
-      "source": "/health/:path*",
-      "destination": "https://consultant-api-354015945098.europe-west1.run.app/health/:path*"
-    },
-    {
-      "source": "/(.*)",
-      "destination": "/index.html"
+      "src": "frontend/package.json",
+      "use": "@vercel/static-build",
+      "config": {
+        "distDir": "dist"
+      }
     }
+  ],
+  "routes": [
+    { "src": "/api/(.*)", "dest": "backend/vercel_app.py" },
+    { "src": "/analysis/(.*)", "dest": "backend/vercel_app.py" },
+    { "src": "/health", "dest": "backend/vercel_app.py" },
+    { "src": "/(.*)", "dest": "frontend/$1" }
   ]
 }

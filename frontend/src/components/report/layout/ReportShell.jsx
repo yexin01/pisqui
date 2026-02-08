@@ -6,6 +6,7 @@ import { getSections } from '../utils/sectionRegistry'
 import { CoverPage } from './CoverPage'
 import { Section } from './Section'
 import { Appendix } from './Appendix'
+import { LatexPageViewer } from './LatexPageViewer'
 import { RichText } from '../content/RichText'
 import { ExecutiveSummary } from '../content/ExecutiveSummary'
 import { ConfidenceMeter } from '../content/ConfidenceMeter'
@@ -148,10 +149,49 @@ function ReportShellInner({ reportData, analysisType, analysisId, metadata }) {
     switch (sectionKey) {
       case 'executive_summary':
         return <ExecutiveSummary text={content} confidenceLevel={metadata.confidenceLevel} />
+      case 'key_risks':
+        // Accept both string and object shapes from backend. If object, prefer
+        // an array at `content.risks` with structured items.
+        if (!content) return <RichText text={''} accent={accent} />
+        if (typeof content === 'string') return <RichText text={content} accent={accent} />
+        // content is an object
+        const risksArr = Array.isArray(content.risks) ? content.risks : (content.list || [])
+        if (!risksArr || risksArr.length === 0) return <RichText text={'No key risks identified.'} accent={accent} />
+        return (
+          <div className="rpt-key-risks">
+            <div className="rpt-rt-list-block">
+              {risksArr.map((r, i) => {
+                if (typeof r === 'string') {
+                  return (
+                    <div key={i} className="rpt-rt-bullet-item">
+                      <span className="rpt-rt-bullet-dot" />
+                      <span className="rpt-rt-bullet-text">{r}</span>
+                    </div>
+                  )
+                }
+                const title = r.title || r.risk || r.name || `Risk ${i + 1}`
+                const meta = []
+                if (r.likelihood) meta.push(r.likelihood)
+                if (r.impact) meta.push(r.impact)
+                const metaText = meta.length > 0 ? ` (${meta.join(' • ')})` : ''
+                const desc = r.description || r.mitigation || r.details || ''
+                return (
+                  <div key={i} className="rpt-rt-list-item-rich">
+                    <div className="rpt-rt-list-num">{i + 1}</div>
+                    <div className="rpt-rt-list-content">
+                      <div className="rpt-rt-list-title">{title}{metaText}</div>
+                      {desc && <div className="rpt-rt-list-desc">{desc}</div>}
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+        )
       case 'confidence_assessment':
         return (
           <>
-            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 'var(--rpt-sp-6)' }}>
+            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '24px' }}>
               <ConfidenceMeter level={metadata.confidenceLevel} />
             </div>
             <RichText text={content} accent={accent} />
@@ -162,145 +202,136 @@ function ReportShellInner({ reportData, analysisType, analysisId, metadata }) {
     }
   }
 
-  return (
-    <div className="rpt-shell" data-report-theme={theme} ref={shellRef}>
-      {/* Sticky toolbar */}
-      <div className="rpt-toolbar">
-        <div className="rpt-toolbar-inner">
-          <button className="rpt-toolbar-btn" onClick={toggleTheme} title="Toggle theme">
-            {theme === 'light' ? <Moon size={16} /> : <Sun size={16} />}
-          </button>
-          <button
-            className="rpt-toolbar-btn rpt-toolbar-btn--primary"
-            onClick={handleExportPDF}
-            disabled={pdfLoading}
-          >
-            <Download size={14} />
-            {pdfLoading ? 'Generating...' : 'Export PDF'}
-          </button>
+  // ── Build pages array for the LatexPageViewer ──
+
+  const pagesArray = useMemo(() => {
+    const pages = []
+
+    // Page 0: Cover
+    pages.push(
+      <CoverPage
+        key="cover"
+        companyName={metadata.companyName}
+        analysisTypeName={metadata.analysisTypeName}
+        confidenceLevel={metadata.confidenceLevel}
+        generatedAt={metadata.generatedAt}
+      />
+    )
+
+    // Page 1: Table of Contents
+    pages.push(
+      <div key="toc" className="rpt-toc-page">
+        <div className="rpt-toc">
+          <h2 className="rpt-toc-title">Contents</h2>
+          <div className="rpt-toc-rule" />
+          <nav className="rpt-toc-list">
+            {tocEntries.map((entry) => (
+              <div key={entry.key} className="rpt-toc-item">
+                <span className="rpt-toc-number">{entry.number}.</span>
+                <span className="rpt-toc-label">{entry.label}</span>
+                <span className="rpt-toc-dots" />
+                <span className="rpt-toc-page-num">{entry.number + 2}</span>
+              </div>
+            ))}
+          </nav>
         </div>
       </div>
+    )
 
-      {/* Scrollable report body */}
-      <div className="rpt-layout">
-        <main className="rpt-layout-main">
+    // Pages 2..N: Section pages
+    sections.forEach((s, idx) => {
+      pages.push(
+        <Section
+          key={s.key}
+          sectionKey={s.key}
+          sectionNumber={idx + 1}
+          label={s.label}
+          tag={s.tag}
+          accent={s.accent}
+          icon={s.icon}
+          highlight={s.highlight}
+        >
+          {renderSectionContent(s.key, s.accent)}
+        </Section>
+      )
+    })
 
-          {/* ── Page 1: Cover ── */}
-          <div className="rpt-page rpt-page--cover">
-            <CoverPage
-              companyName={metadata.companyName}
-              analysisTypeName={metadata.analysisTypeName}
-              confidenceLevel={metadata.confidenceLevel}
-              generatedAt={metadata.generatedAt}
-            />
+    // Analytical Frameworks page
+    pages.push(
+      <Section
+        key="analytical_frameworks"
+        sectionKey="analytical_frameworks"
+        sectionNumber={sections.length + 1}
+        label="Analytical Frameworks"
+        tag="ANALYTICS"
+        accent="var(--rpt-section-analytics)"
+        icon={BarChart3}
+      >
+        <div className="rpt-charts-grid">
+          {hasAttractiveness && <AttractivenessChart data={reportData.market_attractiveness_score} />}
+          {hasSwot && <SWOTChart data={reportData.swot_analysis} />}
+          {hasPestel && <PESTELChart data={reportData.pestel_analysis} />}
+          {hasFiveForces && <FiveForcesChart data={reportData.porters_five_forces} />}
+          <MarketSizeChart data={reportData} />
+          <CompetitiveMatrix data={reportData} />
+          <RiskHeatmap data={reportData} />
+          <EntryModeComparison data={reportData} />
+        </div>
+      </Section>
+    )
+
+    // References page
+    if (references.length > 0) {
+      pages.push(
+        <Section
+          key="references"
+          sectionKey="references"
+          sectionNumber={sections.length + 2}
+          label="References & Sources"
+          tag="PROVENANCE"
+          accent="var(--rpt-section-confidence)"
+          icon={BookOpen}
+        >
+          <div className="rpt-references-section">
+            <p className="rpt-references-intro">
+              The following sources informed the analysis and are referenced throughout this report.
+              Source types include uploaded documents, desk research, and analytical inference.
+            </p>
+            <ol className="rpt-references-list">
+              {references.map((ref) => (
+                <li key={ref.number} className="rpt-reference-item">
+                  <span className="rpt-reference-number">[{ref.number}]</span>
+                  <span className="rpt-reference-text">{ref.text}</span>
+                  <span className={`rpt-reference-type rpt-reference-type--${ref.type}`}>
+                    {ref.type}
+                  </span>
+                </li>
+              ))}
+            </ol>
           </div>
+        </Section>
+      )
+    }
 
-          {/* ── Page 2: Table of Contents ── */}
-          <div className="rpt-page" id="section-toc">
-            <div className="rpt-toc">
-              <div className="rpt-toc-header">
-                <List size={20} strokeWidth={1.8} />
-                <h3 className="rpt-toc-title">Table of Contents</h3>
-              </div>
-              <nav className="rpt-toc-list">
-                {tocEntries.map((entry) => (
-                  <button
-                    key={entry.key}
-                    className="rpt-toc-item"
-                    onClick={() => scrollToSection(entry.key)}
-                  >
-                    <span className="rpt-toc-number">{entry.number}.</span>
-                    <span className="rpt-toc-label">{entry.label}</span>
-                    <span className="rpt-toc-dots" />
-                    <span
-                      className="rpt-toc-accent-dot"
-                      style={{ background: entry.accent }}
-                    />
-                  </button>
-                ))}
-              </nav>
-            </div>
-          </div>
+    // Appendix page
+    pages.push(
+      <Appendix key="appendix" reportData={reportData} methodology={true} />
+    )
 
-          {/* ── Narrative sections — each in its own page ── */}
-          {sections.map((s, idx) => (
-            <div className="rpt-page" key={s.key}>
-              <Section
-                sectionKey={s.key}
-                sectionNumber={idx + 1}
-                label={s.label}
-                tag={s.tag}
-                accent={s.accent}
-                icon={s.icon}
-                highlight={s.highlight}
-              >
-                {renderSectionContent(s.key, s.accent)}
-              </Section>
-            </div>
-          ))}
+    return pages
+  }, [reportData, sections, tocEntries, references, metadata, hasSwot, hasPestel, hasFiveForces, hasAttractiveness])
 
-          {/* ── Page: Analytical Frameworks ── */}
-          <div className="rpt-page">
-            <Section
-              sectionKey="analytical_frameworks"
-              sectionNumber={sections.length + 1}
-              label="Analytical Frameworks"
-              tag="ANALYTICS"
-              accent="var(--rpt-section-analytics)"
-              icon={BarChart3}
-            >
-              <div className="rpt-charts-grid">
-                {hasAttractiveness && <AttractivenessChart data={reportData.market_attractiveness_score} />}
-                {hasSwot && <SWOTChart data={reportData.swot_analysis} />}
-                {hasPestel && <PESTELChart data={reportData.pestel_analysis} />}
-                {hasFiveForces && <FiveForcesChart data={reportData.porters_five_forces} />}
-                <MarketSizeChart data={reportData} />
-                <CompetitiveMatrix data={reportData} />
-                <RiskHeatmap data={reportData} />
-                <EntryModeComparison data={reportData} />
-              </div>
-            </Section>
-          </div>
-
-          {/* ── Page: References ── */}
-          {references.length > 0 && (
-            <div className="rpt-page">
-              <Section
-                sectionKey="references"
-                sectionNumber={sections.length + 2}
-                label="References & Sources"
-                tag="PROVENANCE"
-                accent="var(--rpt-section-confidence)"
-                icon={BookOpen}
-              >
-                <div className="rpt-references-section">
-                  <p className="rpt-references-intro">
-                    The following sources informed the analysis and are referenced throughout this report.
-                    Source types include uploaded documents, desk research, and analytical inference.
-                  </p>
-                  <ol className="rpt-references-list">
-                    {references.map((ref) => (
-                      <li key={ref.number} className="rpt-reference-item">
-                        <span className="rpt-reference-number">[{ref.number}]</span>
-                        <span className="rpt-reference-text">{ref.text}</span>
-                        <span className={`rpt-reference-type rpt-reference-type--${ref.type}`}>
-                          {ref.type}
-                        </span>
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-              </Section>
-            </div>
-          )}
-
-          {/* ── Page: Appendix ── */}
-          <div className="rpt-page" id="section-appendix">
-            <Appendix reportData={reportData} methodology={true} />
-          </div>
-
-        </main>
-      </div>
+  return (
+    <div className="rpt-shell" data-report-theme={theme} ref={shellRef}>
+      <LatexPageViewer
+        pages={pagesArray}
+        companyName={metadata.companyName}
+        reportTitle={metadata.analysisTypeName}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        onExportPDF={handleExportPDF}
+        pdfLoading={pdfLoading}
+      />
     </div>
   )
 }
