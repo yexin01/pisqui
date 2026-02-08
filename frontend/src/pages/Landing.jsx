@@ -281,7 +281,7 @@ const Landing = () => {
           </ScrollReveal>
           <ScrollReveal animation="scale-up" delay={300}>
             <div className="stat-item">
-              <div className="stat-value">100%</div>
+              <div className="stat-value">95%</div>
               <div className="stat-label">Traceable</div>
             </div>
           </ScrollReveal>

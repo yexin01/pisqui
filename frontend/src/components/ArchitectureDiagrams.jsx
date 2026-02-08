@@ -213,7 +213,7 @@ export function KnowledgeArch() {
       abbr: 'CKB',
       color: '#3b82f6',
       desc: 'Battle-tested methodologies',
-      items: ['SWOT & PESTEL', 'Porter Five Forces', 'Market Sizing', 'Evidence Standards'],
+      items: ['Analysis contracts & truth objects', 'Evidence mapping & traceability', 'Risk & kill-criteria frameworks', 'Confidence calibration models'],
     },
     {
       id: 'cokb',

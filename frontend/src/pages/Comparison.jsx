@@ -12,8 +12,8 @@ const headToHead = [
   { metric: 'Timeline', consulting: '6 – 12 weeks', pisqui: 'Minutes', winner: 'pisqui' },
   { metric: 'Accessibility', consulting: 'Enterprise only', pisqui: 'Self-serve', winner: 'pisqui' },
   { metric: 'Evidence traceability', consulting: '~70 – 80%', pisqui: '~95%', winner: 'pisqui' },
-  { metric: 'Strategic nuance', consulting: '100%', pisqui: '~55%', winner: 'consulting' },
-  { metric: 'Overall quality', consulting: '100%', pisqui: '~75 – 80%', winner: 'draw' },
+  { metric: 'Strategic nuance', consulting: '100%', pisqui: '~75%', winner: 'consulting' },
+  { metric: 'Overall quality', consulting: '100%', pisqui: '~80 – 85%', winner: 'draw' },
 ]
 
 const categories = [
