@@ -56,6 +56,21 @@ async def get_db() -> AsyncGenerator[AsyncSession, None]:
 
 
 async def init_db():
-    """Initialize database tables."""
+    """Initialize database tables and apply lightweight migrations."""
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
+
+        # Lightweight column migrations for SQLite (idempotent)
+        if not is_postgres:
+            for col, col_type in [
+                ("current_stage", "VARCHAR(50)"),
+                ("stage_detail", "JSON"),
+            ]:
+                try:
+                    await conn.execute(
+                        __import__("sqlalchemy").text(
+                            f"ALTER TABLE analyses ADD COLUMN {col} {col_type}"
+                        )
+                    )
+                except Exception:
+                    pass  # Column already exists

@@ -61,7 +61,7 @@
   --rpt-section-competition: #d97706;
   --rpt-section-barriers:    #dc2626;
   --rpt-section-options:     #2563eb;
-  --rpt-section-decision:    #bf4800;
+  --rpt-section-decision:    #1d4ed8;
   --rpt-section-assumptions: #7c3aed;
   --rpt-section-risks:       #dc2626;
   --rpt-section-kill:        #991b1b;
@@ -82,7 +82,7 @@
   --rpt-bg-card:      #ffffff;
   --rpt-bg-elevated:  #ffffff;
   --rpt-bg-muted:     #f1f3f5;
-  --rpt-bg-highlight: #fff8f0;
+  --rpt-bg-highlight: #f0f4ff;
   --rpt-bg-hover:     rgba(0, 0, 0, 0.02);
 
   --rpt-border:        #e2e5e9;
@@ -131,7 +131,7 @@
   --rpt-bg-card:      #161617;
   --rpt-bg-elevated:  #1c1c1e;
   --rpt-bg-muted:     #2c2c2e;
-  --rpt-bg-highlight: rgba(191, 72, 0, 0.08);
+  --rpt-bg-highlight: rgba(29, 78, 216, 0.08);
   --rpt-bg-hover:     rgba(255, 255, 255, 0.03);
 
   --rpt-border:        rgba(255, 255, 255, 0.06);

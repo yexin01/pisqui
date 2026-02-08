@@ -5,7 +5,7 @@ const colors = {
   secondary: '#4a5568',
   muted: '#718096',
   faint: '#a0aec0',
-  accent: '#bf4800',
+  accent: '#1d4ed8',
   border: '#e2e5e9',
   borderLight: '#eef0f2',
   bgSurface: '#f8f9fa',
@@ -61,7 +61,6 @@ export const styles = StyleSheet.create({
     borderColor: colors.border,
     paddingVertical: 4,
     paddingHorizontal: 12,
-    borderRadius: 3,
     marginBottom: 60,
   },
   coverType: {
@@ -192,18 +191,13 @@ export const styles = StyleSheet.create({
   bulletDot: {
     width: 4,
     height: 4,
-    borderRadius: 2,
     backgroundColor: colors.accent,
     marginTop: 5,
   },
 
   // Recommendation
   recommendationBox: {
-    backgroundColor: 'rgba(191, 72, 0, 0.04)',
-    borderLeftWidth: 2,
-    borderLeftColor: colors.accent,
-    borderRadius: 0,
-    padding: 12,
+    padding: 0,
     marginBottom: 12,
   },
   recommendationText: {
@@ -246,7 +240,6 @@ export const styles = StyleSheet.create({
     color: colors.info,
     paddingVertical: 2,
     paddingHorizontal: 6,
-    borderRadius: 3,
     borderWidth: 1,
     borderColor: colors.info,
     marginRight: 6,
@@ -302,7 +295,6 @@ export const styles = StyleSheet.create({
     fontWeight: 600,
     paddingVertical: 2,
     paddingHorizontal: 6,
-    borderRadius: 3,
     borderWidth: 1,
   },
   confidenceHigh:   { color: colors.success, borderColor: colors.success },
@@ -339,7 +331,6 @@ export const styles = StyleSheet.create({
     color: colors.info,
     paddingVertical: 1,
     paddingHorizontal: 5,
-    borderRadius: 2,
     borderWidth: 1,
     borderColor: colors.info,
   },

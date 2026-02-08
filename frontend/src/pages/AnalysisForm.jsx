@@ -3,7 +3,7 @@ import { useParams, useNavigate, Link } from 'react-router-dom'
 import { getAnalysisTypes, uploadDocument, submitText, runAnalysis } from '../services/api'
 import AnalysisIcon from '../components/AnalysisIcon'
 import ScrollReveal from '../components/ScrollReveal'
-import { Upload, FileText, CheckCircle, AlertCircle, Loader, ArrowLeft, FlaskConical, Sparkles } from 'lucide-react'
+import { Upload, FileText, CheckCircle, AlertCircle, Loader, ArrowLeft, Sparkles, X } from 'lucide-react'
 import EditableDataForm from '../components/EditableDataForm'
 import '../styles/AnalysisForm.css'
 import '../styles/EditableDataForm.css'
@@ -25,6 +25,37 @@ const DEMO_DOCUMENTS = [
 ]
 
 
+const ACCEPTED_EXTENSIONS = ['.pdf', '.md', '.markdown', '.txt', '.text']
+const ACCEPTED_MIME_TYPES = ['application/pdf', 'application/x-pdf', 'text/plain', 'text/markdown', 'text/x-markdown']
+
+const isAcceptedFile = (f) => {
+  if (!f) return false
+  const ext = (f.name || '').toLowerCase().match(/\.\w+$/)?.[0]
+  return ACCEPTED_MIME_TYPES.includes(f.type) || ACCEPTED_EXTENSIONS.includes(ext)
+}
+
+const isPdfFile = (f) => {
+  if (!f) return false
+  const ext = (f.name || '').toLowerCase()
+  return ext.endsWith('.pdf') || f.type === 'application/pdf' || f.type === 'application/x-pdf'
+}
+
+const readFileAsText = (f) => {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(reader.result)
+    reader.onerror = () => reject(new Error('Failed to read file'))
+    reader.readAsText(f)
+  })
+}
+
+const formatFileSize = (bytes) => {
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
+  return `${(bytes / 1024 / 1024).toFixed(2)} MB`
+}
+
+
 /**
  * Analysis input page with dual input modes - Apple-inspired design
  */
@@ -34,7 +65,7 @@ function AnalysisForm() {
 
   const [typeInfo, setTypeInfo] = useState(null)
   const [inputMode, setInputMode] = useState('upload')
-  const [file, setFile] = useState(null)
+  const [files, setFiles] = useState([])
   const [textContent, setTextContent] = useState('')
   const [dragging, setDragging] = useState(false)
   const [processing, setProcessing] = useState(false)
@@ -71,25 +102,42 @@ function AnalysisForm() {
     setDragging(false)
   }
 
-  const handleDrop = (e) => {
-    e.preventDefault()
-    setDragging(false)
-
-    const droppedFile = e.dataTransfer.files[0]
-    if (droppedFile && droppedFile.type === 'application/pdf') {
-      setFile(droppedFile)
+  const addFiles = (newFiles) => {
+    const accepted = []
+    const rejected = []
+    for (const f of newFiles) {
+      if (isAcceptedFile(f)) {
+        // Avoid duplicates by name+size
+        if (!files.some(existing => existing.name === f.name && existing.size === f.size)) {
+          accepted.push(f)
+        }
+      } else {
+        rejected.push(f.name)
+      }
+    }
+    if (accepted.length > 0) {
+      setFiles(prev => [...prev, ...accepted])
       setError(null)
-    } else {
-      setError('Please upload a PDF file')
+    }
+    if (rejected.length > 0) {
+      setError(`Unsupported file(s): ${rejected.join(', ')}. Use PDF, Markdown (.md), or text (.txt).`)
     }
   }
 
+  const removeFile = (index) => {
+    setFiles(prev => prev.filter((_, i) => i !== index))
+  }
+
+  const handleDrop = (e) => {
+    e.preventDefault()
+    setDragging(false)
+    addFiles(Array.from(e.dataTransfer.files))
+  }
+
   const handleFileSelect = (e) => {
-    const selectedFile = e.target.files[0]
-    if (selectedFile) {
-      setFile(selectedFile)
-      setError(null)
-    }
+    addFiles(Array.from(e.target.files))
+    // Reset input value so re-selecting the same file works
+    e.target.value = ''
   }
 
   const handleExtract = async () => {
@@ -99,8 +147,44 @@ function AnalysisForm() {
 
     try {
       let result
-      if (inputMode === 'upload' && file) {
-        result = await uploadDocument(file, analysisType)
+
+      if (inputMode === 'upload' && files.length > 0) {
+        // Separate PDFs from text files
+        const pdfFiles = files.filter(isPdfFile)
+        const textFiles = files.filter(f => !isPdfFile(f))
+
+        // Read all text-based files
+        const textParts = []
+        for (const f of textFiles) {
+          const content = await readFileAsText(f)
+          textParts.push(`--- SOURCE: ${f.name} ---\n\n${content}`)
+        }
+
+        if (pdfFiles.length > 0 && textParts.length === 0) {
+          // Only PDFs — upload the first one (backend extracts text)
+          result = await uploadDocument(pdfFiles[0], analysisType)
+          // If more PDFs, extract their text via additional uploads and merge
+          // For now, warn if multiple PDFs
+          if (pdfFiles.length > 1) {
+            console.warn('Multiple PDF uploads: only the first PDF is used for extraction.')
+          }
+        } else if (textParts.length > 0 && pdfFiles.length === 0) {
+          // Only text files — combine and submit
+          const combined = textParts.join('\n\n')
+          result = await submitText(combined, analysisType)
+        } else {
+          // Mixed: combine text files, upload first PDF, merge
+          // Upload PDF first to get document_id
+          const pdfResult = await uploadDocument(pdfFiles[0], analysisType)
+          // Also submit combined text
+          const combined = textParts.join('\n\n')
+          const textResult = await submitText(combined, analysisType)
+          // Merge extracted data: text result as base, overlay with PDF fields if present
+          result = {
+            document_id: pdfResult.document_id,
+            extracted_data: { ...textResult.extracted_data, ...pdfResult.extracted_data },
+          }
+        }
       } else if (inputMode === 'text' && textContent.trim()) {
         result = await submitText(textContent, analysisType)
       } else {
@@ -135,42 +219,12 @@ function AnalysisForm() {
   }
 
   const handleReset = () => {
-    setFile(null)
+    setFiles([])
     setTextContent('')
     setExtractedData(null)
     setDocumentId(null)
     setError(null)
     setStep('input')
-  }
-
-  const handleUseSyntheticData = async () => {
-    setProcessing(true)
-    setError(null)
-    setStep('extracting')
-    try {
-      // 1. Fetch all demo markdown documents
-      const contents = await Promise.all(
-        DEMO_DOCUMENTS.map(async (doc) => {
-          const resp = await fetch(`/demo/market_entry/${doc.file}`)
-          if (!resp.ok) throw new Error(`Failed to load ${doc.file}`)
-          const text = await resp.text()
-          return `\n\n--- SOURCE: ${doc.label} ---\n\n${text}`
-        })
-      )
-      const combinedText = contents.join('\n')
-
-      // 2. Send through the real extraction pipeline
-      const result = await submitText(combinedText, analysisType)
-
-      setDocumentId(result.document_id)
-      setExtractedData(result.extracted_data)
-      setStep('review')
-    } catch (err) {
-      setError(err.message || 'Failed to process demo documents')
-      setStep('input')
-    } finally {
-      setProcessing(false)
-    }
   }
 
   const handleFillSyntheticText = async () => {
@@ -221,7 +275,7 @@ function AnalysisForm() {
           </div>
           <p className="processing-text">Extracting Data</p>
           <p className="processing-subtext">
-            Analyzing document structure and extracting key information for {typeInfo.name}
+            Analyzing {files.length > 1 ? `${files.length} documents` : 'document'} and extracting key information for {typeInfo.name}
           </p>
           <div className="processing-steps">
             <div className="processing-step completed">
@@ -376,7 +430,7 @@ function AnalysisForm() {
               className={`input-mode-btn ${inputMode === 'upload' ? 'active' : ''}`}
               onClick={() => setInputMode('upload')}
             >
-              <Upload size={18} /> Upload PDF
+              <Upload size={18} /> Upload Files
             </button>
             <button
               className={`input-mode-btn ${inputMode === 'text' ? 'active' : ''}`}
@@ -386,21 +440,6 @@ function AnalysisForm() {
             </button>
           </div>
         </ScrollReveal>
-
-        {isSyntheticAvailable && (
-          <ScrollReveal animation="fade-up" delay={150}>
-            <div className="demo-data-compact">
-              <button
-                className="btn-use-demo-compact"
-                onClick={handleUseSyntheticData}
-                disabled={processing}
-              >
-                <FlaskConical size={14} />
-                {processing ? 'Loading...' : 'Load demo dataset (Kvalio B.V. → Sweden)'}
-              </button>
-            </div>
-          </ScrollReveal>
-        )}
 
         {error && (
           <ScrollReveal animation="fade-up" delay={150}>
@@ -418,38 +457,58 @@ function AnalysisForm() {
                 type="file"
                 ref={fileInputRef}
                 onChange={handleFileSelect}
-                accept=".pdf"
+                accept=".pdf,.md,.markdown,.txt,.text"
+                multiple
                 style={{ display: 'none' }}
               />
 
               <div
-                className={`upload-zone ${dragging ? 'dragging' : ''} ${file ? 'has-file' : ''}`}
+                className={`upload-zone ${dragging ? 'dragging' : ''} ${files.length > 0 ? 'has-file' : ''}`}
                 onDragOver={handleDragOver}
                 onDragLeave={handleDragLeave}
                 onDrop={handleDrop}
                 onClick={() => fileInputRef.current?.click()}
               >
-                {file ? (
-                  <>
-                    <div className="upload-zone-icon">
-                      <CheckCircle size={48} />
-                    </div>
-                    <h3>{file.name}</h3>
-                    <p>{(file.size / 1024 / 1024).toFixed(2)} MB</p>
-                  </>
-                ) : (
-                  <>
-                    <div className="upload-zone-icon">
-                      <Upload size={48} />
-                    </div>
-                    <h3>Drop your PDF here</h3>
-                    <p>or click to browse files</p>
-                  </>
-                )}
+                <div className="upload-zone-icon">
+                  <Upload size={40} />
+                </div>
+                <h3>Drop your files here</h3>
+                <p>or click to browse — select multiple files at once</p>
               </div>
 
+              {/* File list */}
+              {files.length > 0 && (
+                <div className="file-list">
+                  {files.map((f, i) => (
+                    <div key={`${f.name}-${f.size}-${i}`} className="file-list-item">
+                      <div className="file-list-icon">
+                        {isPdfFile(f) ? (
+                          <FileText size={18} style={{ color: '#dc2626' }} />
+                        ) : (
+                          <FileText size={18} style={{ color: '#2563eb' }} />
+                        )}
+                      </div>
+                      <div className="file-list-info">
+                        <span className="file-list-name">{f.name}</span>
+                        <span className="file-list-size">{formatFileSize(f.size)}</span>
+                      </div>
+                      <button
+                        className="file-list-remove"
+                        onClick={(e) => { e.stopPropagation(); removeFile(i) }}
+                        title="Remove file"
+                      >
+                        <X size={16} />
+                      </button>
+                    </div>
+                  ))}
+                  <div className="file-list-summary">
+                    {files.length} file{files.length !== 1 ? 's' : ''} selected — {formatFileSize(files.reduce((sum, f) => sum + f.size, 0))} total
+                  </div>
+                </div>
+              )}
+
               <p className="form-hint">
-                Supported: PDF files up to 10MB
+                Supported: PDF, Markdown (.md), and text (.txt) files — up to 10MB each
               </p>
             </div>
           </ScrollReveal>
@@ -499,7 +558,7 @@ function AnalysisForm() {
             <button
               className="btn-primary-form"
               onClick={handleExtract}
-              disabled={processing || (inputMode === 'upload' ? !file : !textContent.trim())}
+              disabled={processing || (inputMode === 'upload' ? files.length === 0 : !textContent.trim())}
             >
               {processing ? 'Processing...' : 'Extract & Preview'}
             </button>

@@ -9,7 +9,29 @@ import { styles } from './pdfStyles'
 export function PDFRichText({ text, isLead = false }) {
   if (!text) return <Text style={styles.paragraph}>No data available.</Text>
 
-  const blocks = text.split(/\n{2,}/)
+  // Split on double newlines; for long texts without double-newlines, split on single newlines
+  let blocks = text.split(/\n{2,}/)
+  if (blocks.length === 1 && text.length > 400) {
+    blocks = text.split(/\n/)
+  }
+  // If still a single giant block (no newlines), split on sentence boundaries
+  blocks = blocks.flatMap(block => {
+    if (block.length < 600) return [block]
+    const sentences = block.split(/(?<=\.)\s+(?=[A-Z])/)
+    if (sentences.length <= 1) return [block]
+    const chunks = []
+    let current = ''
+    for (const s of sentences) {
+      if (current.length > 0 && current.length + s.length > 500) {
+        chunks.push(current)
+        current = s
+      } else {
+        current = current ? current + ' ' + s : s
+      }
+    }
+    if (current) chunks.push(current)
+    return chunks
+  })
 
   return (
     <View>

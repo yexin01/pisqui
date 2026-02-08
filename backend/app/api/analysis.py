@@ -113,6 +113,44 @@ async def run_analysis_background(
         try:
             logger.info(f"Background analysis started: {analysis_id}")
 
+            # ── Progress callback — updates DB in real time ──────────
+            stage_log = []  # accumulates completed stages
+
+            async def progress_callback(stage_key: str, label: str, detail: str = ""):
+                """Update analysis record with current pipeline stage."""
+                is_done = stage_key.endswith("_done")
+                base_key = stage_key.replace("_done", "") if is_done else stage_key
+                now = datetime.now(timezone.utc).isoformat()
+
+                if is_done:
+                    # Mark the last stage as completed
+                    for entry in reversed(stage_log):
+                        if entry["key"] == base_key:
+                            entry["status"] = "completed"
+                            entry["completed_at"] = now
+                            entry["detail"] = detail
+                            break
+                else:
+                    stage_log.append({
+                        "key": base_key,
+                        "label": label,
+                        "status": "running",
+                        "detail": detail,
+                        "started_at": now,
+                    })
+
+                try:
+                    result_row = await db.execute(
+                        select(Analysis).where(Analysis.id == analysis_id)
+                    )
+                    analysis_row = result_row.scalar_one()
+                    analysis_row.current_stage = base_key if not is_done else base_key
+                    analysis_row.stage_detail = list(stage_log)
+                    await db.commit()
+                except Exception as e:
+                    logger.warning(f"Progress update failed: {e}")
+                    await db.rollback()
+
             # Run the orchestrator pipeline — returns PipelineResult
             orch = get_orchestrator()
             pipeline_result = await orch.run_analysis(
@@ -121,6 +159,7 @@ async def run_analysis_background(
                 use_rag=use_rag,
                 conduct_research=conduct_research,
                 analysis_id=analysis_id,
+                progress_callback=progress_callback,
             )
 
             # Flatten PipelineResult → flat dict for DB + frontend
@@ -384,6 +423,8 @@ async def download_pdf(
         )
         
     except Exception as e:
+        import traceback
+        traceback.print_exc()
         raise HTTPException(status_code=500, detail=f"PDF generation failed: {str(e)}")
 
 

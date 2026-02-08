@@ -1,15 +1,12 @@
-/* RecommendationBox — highlighted decision callout */
+/* RecommendationBox — professional decision section */
 
 .rpt-recommendation {
-  background: var(--rpt-accent-subtle);
-  border: 1px solid color-mix(in srgb, var(--rpt-accent) 20%, transparent);
-  border-radius: var(--rpt-radius-lg);
-  padding: var(--rpt-sp-8);
+  padding: 0;
 }
 
 .rpt-recommendation .rpt-rt-paragraph {
   font-size: var(--rpt-fs-md);
-  font-weight: 500;
-  line-height: var(--rpt-lh-normal);
+  font-weight: 400;
+  line-height: var(--rpt-lh-relaxed);
   color: var(--rpt-text-primary);
 }

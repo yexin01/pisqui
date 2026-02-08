@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { getReport, sendAssistantMessage, getAnalysisStatus } from '../services/api'
-import { ArrowLeft, MessageCircle, X, Send } from 'lucide-react'
+import { ArrowLeft, MessageCircle, X, Send, CheckCircle, Loader, ChevronDown, ChevronUp } from 'lucide-react'
 import { ReportShell } from '../components/report'
 import '../styles/ReportView.css'
 
@@ -19,14 +19,22 @@ function ReportView() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [processing, setProcessing] = useState(false)
-  const [processingPhase, setProcessingPhase] = useState('')
+  const [stageDetail, setStageDetail] = useState([])
+  const [currentStage, setCurrentStage] = useState('')
+  const [elapsed, setElapsed] = useState(0)
+  const [expandedStages, setExpandedStages] = useState({})
   const pollRef = useRef(null)
+  const elapsedRef = useRef(null)
 
   // Assistant state
   const [assistantOpen, setAssistantOpen] = useState(false)
   const [assistantMessages, setAssistantMessages] = useState([])
   const [assistantInput, setAssistantInput] = useState('')
   const [assistantLoading, setAssistantLoading] = useState(false)
+
+  const toggleStage = (key) => {
+    setExpandedStages(prev => ({ ...prev, [key]: !prev[key] }))
+  }
 
   useEffect(() => {
     async function fetchReport() {
@@ -65,46 +73,42 @@ function ReportView() {
     }
 
     function startPolling() {
-      let elapsed = 0
-      const phases = [
-        { at: 0, text: 'Framing the problem and assembling context...' },
-        { at: 8, text: 'Conducting research and enriching data...' },
-        { at: 20, text: 'Specialist agents analyzing in parallel...' },
-        { at: 45, text: 'Reviewer validating claims and evidence...' },
-        { at: 60, text: 'Moderator synthesizing report (2-pass deep analysis)...' },
-        { at: 100, text: 'Verifying factual grounding of all claims...' },
-        { at: 120, text: 'Finalizing — almost there...' },
-      ]
-      setProcessingPhase(phases[0].text)
+      // Elapsed timer
+      elapsedRef.current = setInterval(() => {
+        setElapsed(prev => prev + 1)
+      }, 1000)
 
+      // Poll for status + stages every 2 seconds
       pollRef.current = setInterval(async () => {
-        elapsed += 3
-        for (let i = phases.length - 1; i >= 0; i--) {
-          if (elapsed >= phases[i].at) { setProcessingPhase(phases[i].text); break }
-        }
         try {
           const status = await getAnalysisStatus(analysisId)
+          if (status.stage_detail && status.stage_detail.length > 0) {
+            setStageDetail(status.stage_detail)
+          }
+          if (status.current_stage) {
+            setCurrentStage(status.current_stage)
+          }
           if (status.status === 'completed') {
             clearInterval(pollRef.current)
+            clearInterval(elapsedRef.current)
             const data = await getReport(analysisId)
             setReport(data)
             setProcessing(false)
           } else if (status.status === 'failed') {
             clearInterval(pollRef.current)
+            clearInterval(elapsedRef.current)
             setProcessing(false)
             setError('Analysis failed. Please try again.')
           }
         } catch { /* continue polling */ }
-        if (elapsed > 600) {
-          clearInterval(pollRef.current)
-          setProcessing(false)
-          setError('Analysis is taking longer than expected. Please check back later.')
-        }
-      }, 3000)
+      }, 2000)
     }
 
     fetchReport()
-    return () => { if (pollRef.current) clearInterval(pollRef.current) }
+    return () => {
+      if (pollRef.current) clearInterval(pollRef.current)
+      if (elapsedRef.current) clearInterval(elapsedRef.current)
+    }
   }, [analysisId])
 
   const handleAssistantSubmit = async (e) => {
@@ -125,19 +129,114 @@ function ReportView() {
   // ── Render states ──
 
   if (processing) {
+    // Pipeline stages with fallback labels
+    const PIPELINE_STAGES = [
+      { key: 'problem_framing',   label: 'Problem Framing',      icon: '🎯', desc: 'Defining the decision question and analytical scope' },
+      { key: 'kb_retrieval',      label: 'Knowledge Retrieval',   icon: '📚', desc: 'Querying consulting and company knowledge bases' },
+      { key: 'rag_retrieval',     label: 'Document Retrieval',    icon: '📄', desc: 'Searching uploaded documents for relevant context' },
+      { key: 'research',          label: 'Web Research',          icon: '🔍', desc: 'Desk research to enrich with market data' },
+      { key: 'context_assembly',  label: 'Context Assembly',      icon: '🧩', desc: 'Combining all sources into unified context' },
+      { key: 'specialists',       label: 'Specialist Analysis',   icon: '🤖', desc: 'Parallel analysis by Strategy, Finance, GTM, Risk agents' },
+      { key: 'reviewer',          label: 'Cross-Validation',      icon: '✓',  desc: 'Checking consistency and evidence quality' },
+      { key: 'moderator',         label: 'Report Synthesis',      icon: '📊', desc: '2-pass deep analysis with analytical frameworks' },
+    ]
+
+    // Build stage map from backend data
+    const stageMap = {}
+    stageDetail.forEach(s => { stageMap[s.key] = s })
+
+    // Determine which stages to show (only those that appeared or are expected)
+    const activeStageKeys = stageDetail.map(s => s.key)
+    const visibleStages = PIPELINE_STAGES.filter(ps =>
+      activeStageKeys.includes(ps.key) || ps.key === currentStage
+    )
+    // If no stages from backend yet, show first 3 as pending
+    const displayStages = visibleStages.length > 0 ? visibleStages : PIPELINE_STAGES.slice(0, 3)
+
+    // Progress percentage (rough)
+    const completedCount = stageDetail.filter(s => s.status === 'completed').length
+    const totalExpected = 7  // typical pipeline stages
+    const progressPct = Math.min(95, Math.round((completedCount / totalExpected) * 100))
+
+    const formatElapsed = (s) => {
+      const m = Math.floor(s / 60)
+      const sec = s % 60
+      return m > 0 ? `${m}m ${sec}s` : `${sec}s`
+    }
+
     return (
       <div className="report-page">
-        <div className="report-loading">
-          <div className="report-spinner">
-            <div className="report-spinner-circle" />
-            <div className="report-spinner-circle" />
+        <div className="progress-container">
+          <div className="progress-header">
+            <h1 className="progress-title">Analysis in Progress</h1>
+            <p className="progress-subtitle">
+              Our multi-agent system is analyzing your data
+            </p>
+            <div className="progress-timer">{formatElapsed(elapsed)}</div>
           </div>
-          <p className="report-loading-text">Analysis in Progress</p>
-          <p style={{ color: '#86868b', fontSize: '15px', marginTop: '12px', maxWidth: '400px', textAlign: 'center' }}>
-            {processingPhase}
-          </p>
-          <p style={{ color: '#48484a', fontSize: '13px', marginTop: '8px' }}>
-            This typically takes 60–180 seconds
+
+          {/* Progress bar */}
+          <div className="progress-bar-track">
+            <div className="progress-bar-fill" style={{ width: `${progressPct}%` }} />
+          </div>
+
+          {/* Stage timeline */}
+          <div className="progress-timeline">
+            {displayStages.map((ps, idx) => {
+              const stage = stageMap[ps.key]
+              const status = stage?.status || 'pending'
+              const detail = stage?.detail || ps.desc
+              const isExpanded = expandedStages[ps.key]
+              const isLast = idx === displayStages.length - 1
+
+              return (
+                <div key={ps.key} className={`progress-stage progress-stage--${status}`}>
+                  <div className="progress-stage-line">
+                    <div className={`progress-stage-dot progress-stage-dot--${status}`}>
+                      {status === 'completed' ? (
+                        <CheckCircle size={18} />
+                      ) : status === 'running' ? (
+                        <Loader size={18} className="stage-spinner" />
+                      ) : (
+                        <span className="stage-dot-empty" />
+                      )}
+                    </div>
+                    {!isLast && <div className={`progress-stage-connector progress-stage-connector--${status}`} />}
+                  </div>
+                  <div className="progress-stage-content">
+                    <button
+                      className="progress-stage-header"
+                      onClick={() => stage?.detail && toggleStage(ps.key)}
+                    >
+                      <div className="progress-stage-info">
+                        <span className="progress-stage-label">{ps.label}</span>
+                        {status === 'running' && (
+                          <span className="progress-stage-badge">Running</span>
+                        )}
+                        {status === 'completed' && (
+                          <span className="progress-stage-badge progress-stage-badge--done">Done</span>
+                        )}
+                      </div>
+                      {stage?.detail && (
+                        <span className="progress-stage-chevron">
+                          {isExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                        </span>
+                      )}
+                    </button>
+                    <p className="progress-stage-desc">{ps.desc}</p>
+                    {isExpanded && stage?.detail && (
+                      <div className="progress-stage-detail">
+                        <p>{stage.detail}</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+
+          <p className="progress-hint">
+            This typically takes 60–180 seconds depending on complexity and research depth.
           </p>
         </div>
       </div>

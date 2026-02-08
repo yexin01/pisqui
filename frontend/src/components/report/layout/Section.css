@@ -2,23 +2,18 @@
 
 .rpt-section {
   background: transparent;
-  padding: var(--rpt-sp-10) 0;
-  margin-bottom: var(--rpt-sp-12);
-  border-bottom: 1px solid var(--rpt-border-light);
-  position: relative;
-}
-
-.rpt-section:last-child {
+  padding: var(--rpt-sp-4) 0 0 0;
+  margin-bottom: 0;
   border-bottom: none;
+  position: relative;
 }
 
 /* Highlight variant (Recommendation) */
 .rpt-section--highlight {
   background: var(--rpt-bg-highlight);
-  padding: var(--rpt-sp-10);
-  border-radius: var(--rpt-radius-md);
-  border-bottom: none;
-  margin-bottom: var(--rpt-sp-12);
+  padding: var(--rpt-sp-6);
+  border-radius: var(--rpt-radius-sm);
+  margin: var(--rpt-sp-2) 0;
 }
 
 /* Section header */
@@ -46,10 +41,10 @@
 
 .rpt-section-title {
   font-family: var(--rpt-font-serif);
-  font-size: var(--rpt-fs-2xl);
-  line-height: var(--rpt-lh-tight);
+  font-size: var(--rpt-fs-lg);
+  line-height: var(--rpt-lh-snug);
   font-weight: 700;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.01em;
   color: var(--rpt-text-primary);
   margin: 0;
 }
@@ -71,15 +66,15 @@
     padding: var(--rpt-sp-8) 0;
   }
   .rpt-section-title {
-    font-size: var(--rpt-fs-xl);
+    font-size: var(--rpt-fs-md);
   }
 }
 
 @media (max-width: 640px) {
   .rpt-section {
-    padding: var(--rpt-sp-6) 0;
+    padding: var(--rpt-sp-4) 0;
   }
   .rpt-section-title {
-    font-size: var(--rpt-fs-lg);
+    font-size: var(--rpt-fs-base);
   }
 }
