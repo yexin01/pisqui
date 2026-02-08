@@ -471,6 +471,7 @@
 .footer-logo {
   height: 54px;
   width: auto;
+  filter: brightness(0) invert(1);
 }
 
 .footer-section p {

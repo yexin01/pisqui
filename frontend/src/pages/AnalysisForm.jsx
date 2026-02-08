@@ -384,7 +384,7 @@ function AnalysisForm() {
           <div className="footer-content">
             <div className="footer-section">
               <div className="footer-title">
-                <img src="/logo_pisqui_nobg.svg" alt="Pisqui" className="footer-logo" />
+                <img src="/logo_pisqui_nobg.png" alt="Pisqui" className="footer-logo" />
               </div>
               <p>Consulting. Reinvented.</p>
             </div>

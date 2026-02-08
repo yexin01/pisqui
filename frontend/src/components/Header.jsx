@@ -20,7 +20,7 @@ function Header() {
     <nav className="landing-nav">
       <Link to="/" className="nav-logo">
         <div className="nav-brand">
-          <img src="/logo_pisqui_nobg.svg" alt="Pisqui" />
+          <img src="/logo_pisqui_nobg.png" alt="Pisqui" />
           <div className="nav-brand-text">
             <span className="brand-name">Pisqui</span>
             <span className="brand-slogan">Consulting. Reinvented.</span>
