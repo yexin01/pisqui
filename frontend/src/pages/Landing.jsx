@@ -1,15 +1,15 @@
 import { useState, useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, ChevronRight, Shield, Scale, Compass, DollarSign, Megaphone, AlertTriangle, Search, Workflow } from 'lucide-react'
+import { ArrowRight, ChevronRight, Shield, Scale, Compass, DollarSign, Megaphone, AlertTriangle, Search, Workflow, Linkedin } from 'lucide-react'
 import ScrollReveal from '../components/ScrollReveal'
 import '../styles/Landing.css'
 import '../styles/Landing-theme-overrides.css'
 import '../styles/ScrollReveal.css'
 
 const TEAM_MEMBERS = [
-  { name: 'Nicolo Gandini', role: 'Co-Founder', photo: '/team/nico.jpeg' },
-  { name: 'Xin Ye', role: 'Co-Founder', photo: '/team/giulia.jpeg' },
-  { name: 'Stefano Romano', role: 'Co-Founder', photo: '/team/ste.jpeg' },
+  { name: 'Nicolo Gandini', role: 'Co-Founder', photo: '/team/nico.jpeg', linkedin: 'https://www.linkedin.com/in/nicolo-gandini/' },
+  { name: 'Xin Ye', role: 'Co-Founder', photo: '/team/giulia.jpeg', linkedin: 'https://www.linkedin.com/in/yexin01/' },
+  { name: 'Stefano Romano', role: 'Co-Founder', photo: '/team/ste.jpeg', linkedin: 'https://www.linkedin.com/in/stefano-romano-255b0b1b9/' },
 ]
 
 const ALL_AGENTS = [
@@ -90,7 +90,13 @@ function TeamSection() {
       <div className="team-humans">
         {TEAM_MEMBERS.map((m, i) => (
           <ScrollReveal key={i} animation="fade-up" delay={i * 150}>
-            <div className="team-card">
+            <a
+              href={m.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="team-card"
+              style={{ textDecoration: 'none', color: 'inherit' }}
+            >
               <div className="team-photo-wrapper">
                 <img
                   src={m.photo}
@@ -98,10 +104,13 @@ function TeamSection() {
                   className="team-photo"
                   onError={(e) => { e.target.style.display = 'none'; e.target.parentElement.classList.add('team-photo-placeholder') }}
                 />
+                <div className="team-linkedin-overlay">
+                  <Linkedin size={24} strokeWidth={2} />
+                </div>
               </div>
               <h4 className="team-name">{m.name}</h4>
               <p className="team-role">{m.role}</p>
-            </div>
+            </a>
           </ScrollReveal>
         ))}
       </div>
