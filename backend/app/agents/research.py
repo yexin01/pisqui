@@ -20,6 +20,14 @@ from app.config import settings, get_model_for_task
 from app.agents.base_with_retry import RetryMixin
 from app.services.research_service import ResearchService
 
+# Import V2 service if available
+try:
+    from app.services.research_service_v2 import ResearchServiceV2
+    V2_AVAILABLE = True
+except ImportError:
+    V2_AVAILABLE = False
+    logger.warning("ResearchServiceV2 not available, using V1")
+
 logger = logging.getLogger(__name__)
 
 
@@ -78,7 +86,14 @@ class ResearchAgent(RetryMixin):
         """Initialize Research Agent with OpenAI and ResearchService."""
         self.client = openai.AsyncOpenAI(api_key=settings.OPENAI_API_KEY)
         self.openai_client = self.client  # backward compat
-        self.research_service = ResearchService()
+
+        # Use V2 service if enabled and available
+        if settings.USE_RESEARCH_V2 and V2_AVAILABLE:
+            logger.info("Using ResearchServiceV2 (multi-provider with fallback)")
+            self.research_service = ResearchServiceV2()
+        else:
+            logger.info("Using ResearchService V1 (Tavily only)")
+            self.research_service = ResearchService()
 
     def is_available(self) -> bool:
         """Check if research capabilities are available."""

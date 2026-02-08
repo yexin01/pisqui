@@ -169,9 +169,35 @@ class Settings:
         # =====================================================================
         # Research Configuration
         # =====================================================================
-        self.MAX_SEARCH_QUERIES: int = 5
-        self.MAX_SEARCH_RESULTS: int = 10
-        self.MIN_SOURCE_CREDIBILITY: float = 0.6
+        self.USE_RESEARCH_V2: bool = os.getenv("USE_RESEARCH_V2", "false").lower() == "true"
+
+        # Basic search settings
+        self.MAX_SEARCH_QUERIES: int = int(os.getenv("MAX_SEARCH_QUERIES", "5"))
+        self.MAX_SEARCH_RESULTS: int = int(os.getenv("MAX_SEARCH_RESULTS", "10"))
+        self.MIN_SOURCE_CREDIBILITY: float = float(os.getenv("MIN_SOURCE_CREDIBILITY", "0.6"))
+
+        # Search provider API keys
+        self.SERPAPI_KEY: str = os.getenv("SERPAPI_KEY", "")
+
+        # Research strategy settings
+        self.DEFAULT_RESEARCH_DEPTH: str = os.getenv("DEFAULT_RESEARCH_DEPTH", "standard")
+        self.RESEARCH_FRESHNESS_MARKET_ENTRY: int = int(os.getenv("RESEARCH_FRESHNESS_MARKET_ENTRY", "180"))
+        self.RESEARCH_FRESHNESS_STRATEGIC: int = int(os.getenv("RESEARCH_FRESHNESS_STRATEGIC", "90"))
+        self.RESEARCH_FRESHNESS_UNIT_ECON: int = int(os.getenv("RESEARCH_FRESHNESS_UNIT_ECON", "180"))
+
+        # Advanced search settings
+        self.SEARCH_TIMEOUT_TAVILY: int = int(os.getenv("SEARCH_TIMEOUT_TAVILY", "10"))
+        self.SEARCH_TIMEOUT_OPENAI: int = int(os.getenv("SEARCH_TIMEOUT_OPENAI", "15"))
+        self.SEARCH_TIMEOUT_SERPAPI: int = int(os.getenv("SEARCH_TIMEOUT_SERPAPI", "10"))
+        self.MAX_QUERY_REFINEMENT_ATTEMPTS: int = int(os.getenv("MAX_QUERY_REFINEMENT_ATTEMPTS", "1"))
+        self.ENABLE_SEMANTIC_SEARCH: bool = os.getenv("ENABLE_SEMANTIC_SEARCH", "false").lower() == "true"
+        self.SEARCH_CACHE_TTL_HOURS: int = int(os.getenv("SEARCH_CACHE_TTL_HOURS", "24"))
+        self.ENABLE_SEARCH_METRICS: bool = os.getenv("ENABLE_SEARCH_METRICS", "true").lower() == "true"
+
+        # Cost controls
+        self.MAX_COST_PER_ANALYSIS: float = float(os.getenv("MAX_COST_PER_ANALYSIS", "0.10"))
+        self.MONTHLY_SEARCH_BUDGET_ALERT: float = float(os.getenv("MONTHLY_SEARCH_BUDGET_ALERT", "100.00"))
+        self.DISABLE_RESEARCH_ON_BUDGET_EXCEEDED: bool = os.getenv("DISABLE_RESEARCH_ON_BUDGET_EXCEEDED", "false").lower() == "true"
 
         # =====================================================================
         # Validation & Confidence Configuration
