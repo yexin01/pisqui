@@ -21,13 +21,14 @@ from enum import Enum
 # =============================================================================
 
 class AnalysisTypeEnum(str, Enum):
-    """The 6 hard-coded analysis types as specified."""
+    """Supported analysis types."""
     STRATEGIC_ASSESSMENT = "strategic_assessment"
     GTM_CHANNEL_AUDIT = "gtm_channel_audit"
     PRICING_PACKAGING = "pricing_packaging_review"
     CASH_RUNWAY_PLAN = "cash_runway_plan"
     ACQUISITION_RETENTION = "acquisition_retention_diagnostic"
     MARKET_ENTRY = "market_entry"
+    UNIT_ECONOMICS = "unit_economics"
 
 
 # =============================================================================
@@ -35,16 +36,18 @@ class AnalysisTypeEnum(str, Enum):
 # =============================================================================
 
 class StrategicAssessmentInput(BaseModel):
-    """Input schema for Strategic Assessment."""
+    """Input schema for Strategic Assessment — aligned with input_schema.md."""
     company_name: str = Field(..., description="Name of the company")
-    industry: str = Field(..., description="Industry/sector")
-    company_stage: str = Field(..., description="Stage (startup, growth, mature)")
-    current_revenue: str = Field(..., description="Current annual revenue")
-    employee_count: str = Field(..., description="Number of employees")
-    business_model: str = Field(..., description="Description of business model")
-    key_challenges: str = Field(..., description="Top 3 strategic challenges")
-    competitive_landscape: str = Field(..., description="Key competitors and market position")
-    strategic_priorities: str = Field(..., description="Current strategic priorities")
+    company_description: str = Field(..., description="Company description: industry, stage, business model, key products/services")
+    target_customers: str = Field(..., description="Target customer segments and profiles")
+    current_gtm: str = Field(..., description="Current go-to-market strategy and channels")
+    strategic_question: str = Field(..., description="The core strategic question to answer (e.g. 'Should we pivot to enterprise?')")
+    time_horizon: str = Field(..., description="Time horizon for the assessment (e.g. '12-24 months')")
+    success_criteria: str = Field(..., description="How success will be measured")
+    constraints: str = Field(..., description="Known constraints (budget, team, regulatory, etc.)")
+    revenue_range: Optional[str] = Field(None, description="Current revenue range")
+    growth_signals: Optional[str] = Field(None, description="Growth signals and trends")
+    known_competitors: Optional[str] = Field(None, description="Known competitors and market position")
     additional_context: Optional[str] = Field(None, description="Any additional context")
 
 
@@ -119,6 +122,20 @@ class MarketEntryInput(BaseModel):
     potential_partners: str = Field(..., description="Potential local partners")
     regulatory_concerns: str = Field(..., description="Known regulatory requirements")
     additional_context: Optional[str] = Field(None, description="Any additional context")
+
+
+class UnitEconomicsInput(BaseModel):
+    """Input schema for Unit Economics Diagnostic — aligned with input_schema.md."""
+    company_name: str = Field(..., description="Name of the company")
+    pricing_model: str = Field(..., description="Pricing model description (subscription, usage-based, one-time, freemium, etc.)")
+    customer_type: str = Field(..., description="Customer type description (B2B, B2C, enterprise, SMB, segments)")
+    gross_margin: str = Field(..., description="Gross margin estimate or range")
+    acquisition_channels: str = Field(..., description="Customer acquisition channels and their relative importance")
+    cac_range: Optional[str] = Field(None, description="Customer acquisition cost range by channel")
+    arpu_acv: Optional[str] = Field(None, description="Average revenue per user / average contract value")
+    churn_retention: Optional[str] = Field(None, description="Churn rate or retention signal (monthly/annual)")
+    sales_cycle: Optional[str] = Field(None, description="Average sales cycle length")
+    additional_context: Optional[str] = Field(None, description="Any additional context (LTV estimates, cohort data, payback period, etc.)")
 
 
 # =============================================================================

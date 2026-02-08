@@ -247,7 +247,7 @@ function AnalysisForm() {
     }
   }
 
-  const isSyntheticAvailable = analysisType === 'market_entry'
+  const isSyntheticAvailable = true  // Demo data available for all analysis types
 
   if (!typeInfo) {
     return (

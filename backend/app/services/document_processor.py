@@ -98,7 +98,8 @@ class DocumentProcessor:
         extraction_prompts = {
             # Mapped to actual AnalysisTypeEnum values
             "market_entry": self._get_market_entry_input_extraction_prompt(),
-            "strategic_assessment": self._get_growth_strategy_extraction_prompt(),
+            "strategic_assessment": self._get_strategic_assessment_extraction_prompt(),
+            "unit_economics": self._get_unit_economics_extraction_prompt(),
             "gtm_channel_audit": self._get_market_entry_extraction_prompt(),
             "pricing_packaging_review": self._get_competitive_positioning_extraction_prompt(),
             "cash_runway_plan": self._get_investment_decision_extraction_prompt(),
@@ -190,6 +191,64 @@ You MUST return a flat JSON object with EXACTLY these keys (all values are strin
 
 CRITICAL RULES:
 - Output ONLY these 11 keys at the top level. No nesting, no sub-objects.
+- Each value must be a SINGLE STRING (not an array or object).
+- Be comprehensive: each field should contain multiple paragraphs of detail drawn from across all source documents.
+- Include specific numbers, names, dates, and data points — avoid vague summaries.
+- If multiple source documents contribute to a single field, synthesize them coherently.
+- If information for a field is truly not found, set the value to "Not provided in source documents."
+"""
+
+    def _get_strategic_assessment_extraction_prompt(self) -> str:
+        """Extraction prompt that outputs EXACTLY the StrategicAssessmentInput fields."""
+        return """You are a senior strategy consultant extracting structured data for a Strategic Assessment.
+
+You MUST return a flat JSON object with EXACTLY these keys (all values are strings):
+
+{
+    "company_name": "Name of the company",
+    "company_description": "Comprehensive company description: industry, stage, business model, key products/services, number of employees, annual revenue, geographic presence, and any relevant context",
+    "target_customers": "Detailed description of target customer segments, profiles, buying behavior, pain points, and segment sizing where available",
+    "current_gtm": "Current go-to-market strategy: channels, partnerships, sales model, marketing approach, pricing model, and performance metrics",
+    "strategic_question": "The core strategic question or decision the company needs to make — synthesize from the documents if not explicitly stated",
+    "time_horizon": "Time horizon for the strategic assessment (e.g. '12-24 months'). Infer from context if not stated.",
+    "success_criteria": "How success will be measured: KPIs, targets, milestones, or qualitative criteria",
+    "constraints": "Known constraints: budget limitations, team capacity, regulatory requirements, technology limitations, timeline pressures",
+    "revenue_range": "Current revenue range or financial metrics if available",
+    "growth_signals": "Growth signals, trends, market dynamics, and momentum indicators",
+    "known_competitors": "Known competitors, their positioning, strengths, weaknesses, and market share estimates",
+    "additional_context": "Any other relevant information: CEO vision, board priorities, recent events, M&A activity, technology landscape, risk factors"
+}
+
+CRITICAL RULES:
+- Output ONLY these 12 keys at the top level. No nesting, no sub-objects.
+- Each value must be a SINGLE STRING (not an array or object).
+- Be comprehensive: each field should contain multiple paragraphs of detail drawn from across all source documents.
+- Include specific numbers, names, dates, and data points — avoid vague summaries.
+- If multiple source documents contribute to a single field, synthesize them coherently.
+- If information for a field is truly not found, set the value to "Not provided in source documents."
+"""
+
+    def _get_unit_economics_extraction_prompt(self) -> str:
+        """Extraction prompt that outputs EXACTLY the UnitEconomicsInput fields."""
+        return """You are a senior financial analyst extracting structured data for a Unit Economics Diagnostic.
+
+You MUST return a flat JSON object with EXACTLY these keys (all values are strings):
+
+{
+    "company_name": "Name of the company",
+    "pricing_model": "Detailed description of the pricing model: subscription tiers, usage-based pricing, one-time fees, freemium mechanics, upsell paths, enterprise vs self-serve pricing, discounts, and any pricing changes history",
+    "customer_type": "Detailed description of customer segments: B2B/B2C/hybrid, enterprise/SMB/consumer, ideal customer profile, segment sizes, buying behavior, decision-making process, and segment-level economics if available",
+    "gross_margin": "Gross margin estimate or range with breakdown: COGS components, infrastructure costs, delivery costs, support costs, and how margins vary by segment, product, or geography",
+    "acquisition_channels": "Customer acquisition channels with relative importance: paid (SEM, social, display), organic (SEO, content, referral), sales-led (outbound, inbound), partnerships, and channel-level performance metrics",
+    "cac_range": "Customer acquisition cost range by channel: blended CAC, channel-specific CAC, trend over time, and any seasonality. Include sales cycle costs if applicable",
+    "arpu_acv": "Average revenue per user or average contract value: by segment, by product, trend over time, expansion revenue, and net revenue retention if available",
+    "churn_retention": "Churn and retention data: monthly/annual churn rate, logo churn vs revenue churn, retention by cohort, reasons for churn, and any seasonal patterns",
+    "sales_cycle": "Average sales cycle length: by segment, by channel, conversion rates at each stage, and factors that lengthen or shorten the cycle",
+    "additional_context": "Any other relevant information: LTV estimates, payback period data, cohort analysis, unit economics trends, competitive pricing intelligence, planned changes to pricing or acquisition strategy, financial constraints"
+}
+
+CRITICAL RULES:
+- Output ONLY these 10 keys at the top level. No nesting, no sub-objects.
 - Each value must be a SINGLE STRING (not an array or object).
 - Be comprehensive: each field should contain multiple paragraphs of detail drawn from across all source documents.
 - Include specific numbers, names, dates, and data points — avoid vague summaries.

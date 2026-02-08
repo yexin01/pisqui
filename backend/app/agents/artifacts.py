@@ -559,6 +559,73 @@ class MarketEntryReport(BaseModel):
 
 
 # =========================================================================
+# Phase 3 — Moderator final report  (Strategic Assessment)
+# =========================================================================
+
+class StrategicAssessmentReport(BaseModel):
+    """
+    Final Strategic Assessment report.
+    Matches the sections defined in the strategic_assessment moderator_synthesis.md.
+    """
+    # 10 core narrative sections (strings)
+    executive_summary: str = ""
+    current_state_diagnosis: str = ""
+    external_context: str = ""
+    strategic_options: str = ""
+    option_evaluation: str = ""
+    recommendation: str = ""
+    key_assumptions: str = ""
+    key_risks: str = ""
+    kill_criteria: str = ""
+    confidence_assessment: str = ""
+
+    # Structured analytical frameworks (chart-ready JSON)
+    swot_analysis: Dict[str, Any] = Field(default_factory=dict)
+    pestel_analysis: Dict[str, Any] = Field(default_factory=dict)
+    porters_five_forces: Dict[str, Any] = Field(default_factory=dict)
+    market_attractiveness_score: Dict[str, Any] = Field(default_factory=dict)
+
+    # Appendix
+    analytical_coverage: str = ""
+    appendix: Dict[str, Any] = Field(default_factory=dict)
+
+
+# =========================================================================
+# Phase 3 — Moderator final report  (Unit Economics Diagnostic)
+# =========================================================================
+
+class UnitEconomicsReport(BaseModel):
+    """
+    Final Unit Economics Diagnostic report.
+    Matches the truth objects: MetricDefinitions, BaselineUnitEconomics,
+    SustainabilityAssessment, SensitivityScenarios, KeyLeversAnalysis,
+    RiskFactors, KillCriteria, OverallConfidence.
+    """
+    # 10 core narrative sections (strings)
+    executive_summary: str = ""
+    metric_definitions: str = ""
+    baseline_unit_economics: str = ""
+    sustainability_assessment: str = ""
+    sensitivity_scenarios: str = ""
+    key_levers: str = ""
+    recommendation: str = ""
+    key_assumptions: str = ""
+    key_risks: str = ""
+    kill_criteria: str = ""
+    confidence_assessment: str = ""
+
+    # Structured analytical frameworks (chart-ready JSON)
+    swot_analysis: Dict[str, Any] = Field(default_factory=dict)
+    pestel_analysis: Dict[str, Any] = Field(default_factory=dict)
+    porters_five_forces: Dict[str, Any] = Field(default_factory=dict)
+    market_attractiveness_score: Dict[str, Any] = Field(default_factory=dict)
+
+    # Appendix
+    analytical_coverage: str = ""
+    appendix: Dict[str, Any] = Field(default_factory=dict)
+
+
+# =========================================================================
 # Top-level pipeline result
 # =========================================================================
 
@@ -570,8 +637,8 @@ class PipelineResult(BaseModel):
     analysis_type: str = ""
     analysis_id: str = ""
 
-    # Final report (raw dict — analysis-agnostic)
-    report: MarketEntryReport = Field(default_factory=MarketEntryReport)
+    # Final report (typed per analysis — MarketEntryReport, StrategicAssessmentReport, etc.)
+    report: Any = Field(default_factory=dict)
     report_raw: Dict[str, Any] = Field(default_factory=dict)
 
     # Intermediate artifacts

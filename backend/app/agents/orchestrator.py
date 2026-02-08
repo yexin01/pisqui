@@ -50,6 +50,8 @@ from app.agents.artifacts import (
     SpecialistOutputs,
     ReviewerValidationOutput,
     MarketEntryReport,
+    StrategicAssessmentReport,
+    UnitEconomicsReport,
     PipelineResult,
     # Specialist schemas (Market Entry)
     StrategySpecialistOutput,
@@ -85,6 +87,24 @@ _SCHEMA_REGISTRY: Dict[str, Dict[str, Type[BaseModel]]] = {
         "finance": FinanceSpecialistOutput,
         "reviewer": ReviewerValidationOutput,
         "moderator": MarketEntryReport,
+    },
+    "strategic_assessment": {
+        # Reuses the same specialist output schemas — the prompts
+        # tailor the content, while the structure stays consistent.
+        "strategy": StrategySpecialistOutput,
+        "gtm": GTMSpecialistOutput,
+        "risk": RiskSpecialistOutput,
+        "finance": FinanceSpecialistOutput,
+        "reviewer": ReviewerValidationOutput,
+        "moderator": StrategicAssessmentReport,
+    },
+    "unit_economics": {
+        # Unit Economics uses strategy, finance, risk (no GTM)
+        "strategy": StrategySpecialistOutput,
+        "risk": RiskSpecialistOutput,
+        "finance": FinanceSpecialistOutput,
+        "reviewer": ReviewerValidationOutput,
+        "moderator": UnitEconomicsReport,
     },
 }
 
@@ -144,6 +164,147 @@ def _check_mandatory_inputs(
         missing.append("key_constraints (at least one)")
 
     return missing
+
+
+# =========================================================================
+# Per-analysis moderator pass descriptions
+# =========================================================================
+
+_MODERATOR_PASS_A: Dict[str, str] = {
+    "market_entry": (
+        "Produce ONLY these 6 sections, each as a plain string of "
+        "at least 1500 words:\n\n"
+        "1. executive_summary — Comprehensive overview of the entire analysis, "
+        "touching on market opportunity, competitive dynamics, entry feasibility, "
+        "financial viability, and the final recommendation with key conditions.\n"
+        "2. market_definition — Precise definition of the target market including "
+        "segments, customer types, use cases, geography, regulatory context, "
+        "and how this market relates to the company's current positioning.\n"
+        "3. market_size_and_attractiveness — Detailed TAM/SAM/SOM analysis with "
+        "sizing methodology, growth drivers, profitability benchmarks, and "
+        "comparison to the home market.\n"
+        "4. competitive_landscape — Named competitors with market shares, "
+        "strengths, weaknesses, pricing, positioning, and competitive moats. "
+        "Include substitutes and indirect competitors.\n"
+        "5. entry_barriers — Regulatory, financial, operational, cultural, and "
+        "competitive barriers with severity assessment and mitigation paths.\n"
+        "6. entry_options — At least 3 distinct entry strategies with detailed "
+        "pros, cons, timeline, estimated cost, risk profile, and recommended "
+        "sequencing for each.\n\n"
+        "Return JSON with EXACTLY these 6 keys. Each value is a string.\n"
+    ),
+    "strategic_assessment": (
+        "Produce ONLY these 5 sections, each as a plain string of "
+        "at least 1500 words:\n\n"
+        "1. executive_summary — Comprehensive overview of the strategic assessment, "
+        "summarizing the current state, external context, strategic options considered, "
+        "the recommended direction, and key conditions for success.\n"
+        "2. current_state_diagnosis — Deep analysis of the company's current position: "
+        "business model health, competitive standing, financial trajectory, organizational "
+        "capabilities, customer base, product-market fit, and key vulnerabilities.\n"
+        "3. external_context — PESTEL-informed environmental scan: market dynamics, "
+        "industry trends, regulatory landscape, competitive shifts, technological "
+        "disruptions, macroeconomic factors, and emerging opportunities or threats.\n"
+        "4. strategic_options — At least 2 (preferably 3-4) distinct strategic directions "
+        "with clear positioning logic, prerequisites, resource requirements, expected "
+        "outcomes, timeline, and trade-offs for each.\n"
+        "5. option_evaluation — Structured comparison of strategic options across "
+        "feasibility, risk, resource fit, time-to-impact, strategic alignment, and "
+        "long-term defensibility. Include a clear ranking with reasoning.\n\n"
+        "Return JSON with EXACTLY these 5 keys. Each value is a string.\n"
+    ),
+    "unit_economics": (
+        "Produce ONLY these 6 sections, each as a plain string of "
+        "at least 1500 words:\n\n"
+        "1. executive_summary — Comprehensive overview of the unit economics "
+        "diagnostic: overall sustainability verdict (Sustainable / Borderline / "
+        "Unsustainable), key metrics, critical findings, and the main recommendation.\n"
+        "2. metric_definitions — Clear, explicit definitions of all unit economics "
+        "metrics used in this analysis (CAC, LTV, ARPU/ACV, churn rate, payback "
+        "period, gross margin, contribution margin, etc.). State how each is "
+        "calculated, data sources, and any normalization applied.\n"
+        "3. baseline_unit_economics — Current state of unit economics: detailed "
+        "CAC breakdown by channel, LTV calculation with assumptions, LTV/CAC ratio, "
+        "payback period, gross margins, contribution margins, and cohort dynamics. "
+        "Compare against industry benchmarks where available.\n"
+        "4. sustainability_assessment — Assessment of whether the current unit "
+        "economics model is sustainable at scale. Analyze trajectory, identify "
+        "inflection points, assess whether CAC improves or worsens with scale, "
+        "churn dynamics over time, and margin evolution.\n"
+        "5. sensitivity_scenarios — At least 3 sensitivity scenarios (optimistic, "
+        "base, pessimistic) showing how changes in key variables (CAC, churn, "
+        "ARPU, margins) impact unit economics. Include break-even analysis.\n"
+        "6. key_levers — Ranked list of the most impactful levers to improve unit "
+        "economics, with estimated impact, feasibility, time-to-effect, and "
+        "implementation priority for each.\n\n"
+        "Return JSON with EXACTLY these 6 keys. Each value is a string.\n"
+    ),
+}
+
+_MODERATOR_PASS_B: Dict[str, str] = {
+    "market_entry": (
+        "Produce these 5 narrative sections (each a plain string, >=1500 words):\n\n"
+        "7. recommendation — Clear Enter/Do Not Enter decision with full "
+        "justification, recommended entry option, alternative options with "
+        "trade-offs, implementation priorities, and conditions for success.\n"
+        "8. key_assumptions — At least 7 assumptions with rationale, risk if "
+        "wrong, and how to validate each. Group by category.\n"
+        "9. key_risks — At least 7 risks with likelihood, impact, mitigation "
+        "strategy, early warning signals, and ownership. Cover market, "
+        "operational, financial, and strategic risk categories.\n"
+        "10. kill_criteria — At least 5 specific, measurable stop conditions "
+        "with thresholds, measurement methods, review cadence, and escalation "
+        "procedure for each.\n"
+        "11. confidence_assessment — Assessment of evidence quality, data gaps, "
+        "analytical limitations, and what additional information would materially "
+        "change the recommendation.\n\n"
+    ),
+    "strategic_assessment": (
+        "Produce these 5 narrative sections (each a plain string, >=1500 words):\n\n"
+        "6. recommendation — Choose ONE strategic direction with full justification, "
+        "explicitly reject alternatives explaining why, provide implementation "
+        "priorities, success conditions, and next concrete actions.\n"
+        "7. key_assumptions — At least 7 assumptions underlying the recommendation, "
+        "with rationale, risk if wrong, and how to validate. Group by category "
+        "(market, financial, operational, competitive).\n"
+        "8. key_risks — At least 7 risks with likelihood, impact, mitigation strategy, "
+        "early warning signals, and ownership. Include strategic, execution, "
+        "market, and financial risk categories.\n"
+        "9. kill_criteria — At least 5 specific, measurable stop conditions that "
+        "would trigger a strategy pivot, with thresholds, measurement methods, "
+        "review cadence, and escalation procedure.\n"
+        "10. confidence_assessment — Assessment of evidence quality, data gaps, "
+        "analytical limitations, areas of uncertainty, and what additional "
+        "information would materially change the recommendation.\n\n"
+    ),
+    "unit_economics": (
+        "Produce these 5 narrative sections (each a plain string, >=1500 words):\n\n"
+        "7. recommendation — Clear verdict on sustainability (Sustainable / Borderline / "
+        "Unsustainable) with full justification, recommended actions to improve "
+        "unit economics, priority order, and conditions under which the verdict "
+        "would change.\n"
+        "8. key_assumptions — At least 7 assumptions embedded in the unit economics "
+        "analysis, with rationale, risk if wrong, data quality assessment, and "
+        "how to validate. Group by category (revenue, cost, retention, growth).\n"
+        "9. key_risks — At least 7 risks to unit economics sustainability with "
+        "likelihood, impact, mitigation strategy, early warning signals, and "
+        "second-order effects. Include concentration risk, scaling risk, "
+        "competitive pressure, and churn acceleration.\n"
+        "10. kill_criteria — At least 5 specific, measurable economic stop conditions "
+        "(e.g. 'LTV/CAC drops below 1.5x', 'payback exceeds 24 months') with "
+        "thresholds, measurement methods, review cadence, and escalation.\n"
+        "11. confidence_assessment — Assessment of data quality, metric reliability, "
+        "analytical limitations, and what additional data would materially "
+        "change the verdict.\n\n"
+    ),
+}
+
+
+def _get_moderator_pass_descriptions(analysis_type: str) -> tuple:
+    """Return (pass_a_description, pass_b_description) for the given analysis type."""
+    pass_a = _MODERATOR_PASS_A.get(analysis_type, _MODERATOR_PASS_A["market_entry"])
+    pass_b = _MODERATOR_PASS_B.get(analysis_type, _MODERATOR_PASS_B["market_entry"])
+    return pass_a, pass_b
 
 
 # =========================================================================
@@ -691,17 +852,18 @@ class AgentOrchestrator(RetryMixin):
         specialist_outputs: SpecialistOutputs,
         reviewer_output: ReviewerValidationOutput,
         enriched: EnrichedContext,
-    ) -> MarketEntryReport:
+    ) -> BaseModel:
         """Run the Moderator in two parallel passes + grounding check.
 
         Pass A: Sections 1-6 (analytical deep-dive), each >=1500 words.
         Pass B: Sections 7-11 (decision & risk) + frameworks + appendix.
         Grounding: Verify all claims trace back to specialist/user data.
         """
+        report_cls = _get_schema(analysis_type, "moderator") or MarketEntryReport
         overlay = prompt_loader.load_moderator_synthesis(analysis_type)
         if not overlay:
             logger.error("No moderator synthesis prompt found")
-            return MarketEntryReport(
+            return report_cls(
                 executive_summary="Moderator prompt missing — analysis incomplete.",
                 recommendation="Unable to produce recommendation.",
                 confidence_assessment="Low",
@@ -802,59 +964,26 @@ class AgentOrchestrator(RetryMixin):
                 f"{json.dumps(few_shots, indent=2)}\n\n"
             )
 
-        # --- PASS A: Sections 1-6 (analytical deep-dive) ---
+        # --- Build pass A/B prompts dynamically per analysis type ---
+        pass_a_desc, pass_b_desc = _get_moderator_pass_descriptions(analysis_type)
+
         pass_a_system = (
             base_system
             + "YOU ARE GENERATING PASS A — ANALYTICAL SECTIONS.\n"
-            "Produce ONLY these 6 sections, each as a plain string of "
-            "at least 1500 words:\n\n"
-            "1. executive_summary — Comprehensive overview of the entire analysis, "
-            "touching on market opportunity, competitive dynamics, entry feasibility, "
-            "financial viability, and the final recommendation with key conditions.\n"
-            "2. market_definition — Precise definition of the target market including "
-            "segments, customer types, use cases, geography, regulatory context, "
-            "and how this market relates to the company's current positioning.\n"
-            "3. market_size_and_attractiveness — Detailed TAM/SAM/SOM analysis with "
-            "sizing methodology, growth drivers, profitability benchmarks, and "
-            "comparison to the home market.\n"
-            "4. competitive_landscape — Named competitors with market shares, "
-            "strengths, weaknesses, pricing, positioning, and competitive moats. "
-            "Include substitutes and indirect competitors.\n"
-            "5. entry_barriers — Regulatory, financial, operational, cultural, and "
-            "competitive barriers with severity assessment and mitigation paths.\n"
-            "6. entry_options — At least 3 distinct entry strategies with detailed "
-            "pros, cons, timeline, estimated cost, risk profile, and recommended "
-            "sequencing for each.\n\n"
-            "Return JSON with EXACTLY these 6 keys. Each value is a string.\n"
-            "Use numbered lists and bullet points within the strings for structure.\n"
+            + pass_a_desc
+            + "Use numbered lists and bullet points within the strings for structure.\n"
         )
 
-        # --- PASS B: Sections 7-11 + frameworks + appendix ---
         pass_b_system = (
             base_system
             + "YOU ARE GENERATING PASS B — DECISION & FRAMEWORK SECTIONS.\n"
-            "Produce these 5 narrative sections (each a plain string, >=1500 words):\n\n"
-            "7. recommendation — Clear Enter/Do Not Enter decision with full "
-            "justification, recommended entry option, alternative options with "
-            "trade-offs, implementation priorities, and conditions for success.\n"
-            "8. key_assumptions — At least 7 assumptions with rationale, risk if "
-            "wrong, and how to validate each. Group by category.\n"
-            "9. key_risks — At least 7 risks with likelihood, impact, mitigation "
-            "strategy, early warning signals, and ownership. Cover market, "
-            "operational, financial, and strategic risk categories.\n"
-            "10. kill_criteria — At least 5 specific, measurable stop conditions "
-            "with thresholds, measurement methods, review cadence, and escalation "
-            "procedure for each.\n"
-            "11. confidence_assessment — Assessment of evidence quality, data gaps, "
-            "analytical limitations, and what additional information would materially "
-            "change the recommendation.\n\n"
-            "ALSO produce these structured JSON objects (NOT strings):\n"
+            + pass_b_desc
+            + "ALSO produce these structured JSON objects (NOT strings):\n"
             + framework_schemas
             + "Narrative sections MUST reference the analytical frameworks, "
             "e.g. 'As shown in the SWOT Analysis', 'The PESTEL analysis reveals...', "
             "'Porter's Five Forces indicate...'.\n\n"
-            "Return JSON with these keys: recommendation, key_assumptions, "
-            "key_risks, kill_criteria, confidence_assessment, swot_analysis, "
+            "Return JSON with the narrative keys plus: swot_analysis, "
             "pestel_analysis, porters_five_forces, market_attractiveness_score, "
             "appendix.\n"
         )
@@ -963,7 +1092,7 @@ class AgentOrchestrator(RetryMixin):
 
         except Exception as exc:
             logger.error("Moderator failed: %s", exc)
-            return MarketEntryReport(
+            return report_cls(
                 executive_summary=f"Synthesis failed: {exc}",
                 recommendation="Unable to produce recommendation.",
                 confidence_assessment="Low",
@@ -1048,11 +1177,11 @@ class AgentOrchestrator(RetryMixin):
 
     async def _run_grounding_check(
         self,
-        report: MarketEntryReport,
+        report: BaseModel,
         specialist_outputs: SpecialistOutputs,
         enriched: EnrichedContext,
         analysis_type: str,
-    ) -> MarketEntryReport:
+    ) -> BaseModel:
         """Post-synthesis verification: check all factual claims are grounded.
 
         Compares each section of the moderator report against the specialist

@@ -26,7 +26,7 @@ logger = logging.getLogger(__name__)
 # Filesystem roots (resolved relative to this file → backend/)
 # ---------------------------------------------------------------------------
 _BACKEND_ROOT = Path(__file__).resolve().parent.parent.parent
-_ANALYSES_ROOT = _BACKEND_ROOT / "analyses"
+_ANALYSES_ROOT = _BACKEND_ROOT / "analyses_specs"
 _PROMPTS_ROOT = Path(__file__).resolve().parent / "prompts"
 _CKB_ROOT = _BACKEND_ROOT / "knowledge" / "consulting"
 

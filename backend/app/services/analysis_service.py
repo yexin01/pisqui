@@ -56,7 +56,7 @@ def flatten_pipeline_result(pipeline_result, inputs: Dict[str, Any]) -> Dict[str
         "company_name": inputs.get("company_name", ""),
         "generated_at": pipeline_result.created_at,
         "confidence_level": confidence,
-        # Flatten MarketEntryReport sections (11 sections)
+        # Flatten report sections (analysis-type agnostic)
         **pipeline_result.report.model_dump(),
         # Traceability
         "pipeline_trace": pipeline_result.pipeline_trace,

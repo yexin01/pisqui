@@ -26,7 +26,7 @@ _BACKEND_ROOT = Path(__file__).resolve().parent.parent.parent
 _PROMPTS_ROOT = Path(__file__).resolve().parent / "prompts"
 _SHARED_ROOT = _PROMPTS_ROOT / "_shared"
 _CKB_ROOT = _BACKEND_ROOT / "knowledge" / "consulting"
-_ANALYSES_ROOT = _BACKEND_ROOT / "analyses"
+_ANALYSES_ROOT = _BACKEND_ROOT / "analyses_specs"
 _SKILLS_ROOT = _BACKEND_ROOT / "skills"
 
 
