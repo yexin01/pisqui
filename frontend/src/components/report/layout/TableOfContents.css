@@ -1,0 +1,60 @@
+/* TableOfContents — formatted TOC page */
+
+.rpt-toc {
+  padding: var(--rpt-sp-8) 0;
+}
+
+.rpt-toc-title {
+  font-family: var(--rpt-font-serif);
+  font-size: var(--rpt-fs-2xl);
+  font-weight: 700;
+  color: var(--rpt-text-primary);
+  margin: 0 0 var(--rpt-sp-10) 0;
+  padding-bottom: var(--rpt-sp-4);
+  border-bottom: 2px solid var(--rpt-accent);
+}
+
+.rpt-toc-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.rpt-toc-item {
+  display: flex;
+  align-items: baseline;
+  gap: var(--rpt-sp-3);
+  padding: var(--rpt-sp-3) 0;
+  border-bottom: 1px solid var(--rpt-border-light);
+}
+
+.rpt-toc-number {
+  flex-shrink: 0;
+  width: 24px;
+  font-family: var(--rpt-font-sans);
+  font-size: var(--rpt-fs-sm);
+  font-weight: 700;
+  color: var(--toc-accent, var(--rpt-text-muted));
+}
+
+.rpt-toc-label {
+  font-family: var(--rpt-font-sans);
+  font-size: var(--rpt-fs-base);
+  font-weight: 500;
+  color: var(--rpt-text-primary);
+}
+
+.rpt-toc-dots {
+  flex: 1;
+  border-bottom: 1px dotted var(--rpt-text-faint);
+  margin: 0 var(--rpt-sp-2);
+  min-width: 20px;
+}
+
+.rpt-toc-page {
+  flex-shrink: 0;
+  font-family: var(--rpt-font-sans);
+  font-size: var(--rpt-fs-sm);
+  font-weight: 600;
+  color: var(--rpt-text-muted);
+}

@@ -1,0 +1,31 @@
+/* KillCriteriaList */
+
+.rpt-kill-criteria {
+  /* Uses RichText for rendering */
+}
+
+.rpt-kill-header {
+  display: flex;
+  align-items: center;
+  gap: var(--rpt-sp-3);
+  margin-bottom: var(--rpt-sp-4);
+  padding-bottom: var(--rpt-sp-3);
+  border-bottom: 1px solid var(--rpt-border-light);
+}
+
+.rpt-kill-icon {
+  font-family: var(--rpt-font-sans);
+  font-size: var(--rpt-fs-xs);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: var(--rpt-sp-1) var(--rpt-sp-3);
+  border-radius: var(--rpt-radius-sm);
+  background: var(--rpt-danger-bg);
+  color: var(--rpt-danger);
+}
+
+.rpt-kill-label {
+  font-family: var(--rpt-font-sans);
+  font-size: var(--rpt-fs-sm);
+  color: var(--rpt-text-muted);
+}

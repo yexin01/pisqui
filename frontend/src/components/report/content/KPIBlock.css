@@ -1,0 +1,42 @@
+/* KPIBlock — metric card */
+
+.rpt-kpi {
+  background: var(--rpt-bg-surface);
+  border: 1px solid var(--rpt-border-light);
+  border-radius: var(--rpt-radius-md);
+  padding: var(--rpt-sp-6);
+  text-align: center;
+}
+
+.rpt-kpi-label {
+  font-family: var(--rpt-font-sans);
+  font-size: var(--rpt-fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--rpt-text-muted);
+  margin-bottom: var(--rpt-sp-2);
+}
+
+.rpt-kpi-value {
+  font-family: var(--rpt-font-sans);
+  font-size: var(--rpt-fs-3xl);
+  font-weight: 800;
+  color: var(--rpt-text-primary);
+  line-height: var(--rpt-lh-tight);
+}
+
+.rpt-kpi-sublabel {
+  font-size: var(--rpt-fs-sm);
+  color: var(--rpt-text-muted);
+  margin-top: var(--rpt-sp-1);
+}
+
+.rpt-kpi-delta {
+  font-size: var(--rpt-fs-sm);
+  font-weight: 600;
+  margin-top: var(--rpt-sp-2);
+}
+.rpt-kpi-delta--positive { color: var(--rpt-success); }
+.rpt-kpi-delta--negative { color: var(--rpt-danger); }
+.rpt-kpi-delta--neutral  { color: var(--rpt-text-muted); }

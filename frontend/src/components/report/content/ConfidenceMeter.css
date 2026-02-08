@@ -1,0 +1,22 @@
+/* ConfidenceMeter — theme-aware */
+
+.rpt-confidence-meter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rpt-confidence-ring {
+  transition: stroke-dashoffset 1.2s ease;
+}
+.rpt-confidence-ring--success { stroke: var(--rpt-success); }
+.rpt-confidence-ring--warning { stroke: var(--rpt-warning); }
+.rpt-confidence-ring--danger  { stroke: var(--rpt-danger); }
+
+.rpt-confidence-value--success { fill: var(--rpt-success); }
+.rpt-confidence-value--warning { fill: var(--rpt-warning); }
+.rpt-confidence-value--danger  { fill: var(--rpt-danger); }
+
+.rpt-confidence-label {
+  fill: var(--rpt-text-muted);
+}

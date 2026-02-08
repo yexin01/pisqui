@@ -1,0 +1,53 @@
+/* PESTELChart — radar with factor details, academic style */
+
+.rpt-pestel-chart {
+  margin-bottom: var(--rpt-sp-6);
+  padding: var(--rpt-sp-4);
+  border: 1px solid var(--rpt-border-light);
+  background: var(--rpt-bg-surface);
+}
+
+.rpt-pestel-factors {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--rpt-sp-6) var(--rpt-sp-8);
+  margin-top: var(--rpt-sp-6);
+}
+
+.rpt-pestel-factor-group {
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+}
+
+.rpt-pestel-factor-label {
+  font-family: var(--rpt-font-sans);
+  font-size: var(--rpt-fs-sm);
+  font-weight: 600;
+  color: var(--rpt-chart-1);
+  display: block;
+  margin-bottom: var(--rpt-sp-2);
+}
+
+.rpt-pestel-factor-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.rpt-pestel-factor-list li {
+  font-size: var(--rpt-fs-sm);
+  line-height: var(--rpt-lh-normal);
+  color: var(--rpt-text-secondary);
+  padding: var(--rpt-sp-1) 0;
+}
+.rpt-pestel-factor-list li::before {
+  content: '\2022 ';
+  color: var(--rpt-text-faint);
+}
+
+@media (max-width: 640px) {
+  .rpt-pestel-factors {
+    grid-template-columns: 1fr;
+  }
+}

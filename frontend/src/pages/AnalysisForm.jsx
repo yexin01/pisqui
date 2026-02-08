@@ -3,7 +3,7 @@ import { useParams, useNavigate, Link } from 'react-router-dom'
 import { getAnalysisTypes, uploadDocument, submitText, runAnalysis } from '../services/api'
 import AnalysisIcon from '../components/AnalysisIcon'
 import ScrollReveal from '../components/ScrollReveal'
-import { Upload, FileText, CheckCircle, AlertCircle, Loader, ArrowLeft, FlaskConical, FileIcon, ExternalLink } from 'lucide-react'
+import { Upload, FileText, CheckCircle, AlertCircle, Loader, ArrowLeft, FlaskConical, Sparkles } from 'lucide-react'
 import EditableDataForm from '../components/EditableDataForm'
 import '../styles/AnalysisForm.css'
 import '../styles/EditableDataForm.css'
@@ -43,6 +43,7 @@ function AnalysisForm() {
   const [error, setError] = useState(null)
   const [step, setStep] = useState('input')
 
+  const [filling, setFilling] = useState(false)
   const fileInputRef = useRef(null)
 
   useEffect(() => {
@@ -169,6 +170,26 @@ function AnalysisForm() {
       setStep('input')
     } finally {
       setProcessing(false)
+    }
+  }
+
+  const handleFillSyntheticText = async () => {
+    setFilling(true)
+    setError(null)
+    try {
+      const contents = await Promise.all(
+        DEMO_DOCUMENTS.map(async (doc) => {
+          const resp = await fetch(`/demo/market_entry/${doc.file}`)
+          if (!resp.ok) throw new Error(`Failed to load ${doc.file}`)
+          const text = await resp.text()
+          return `--- SOURCE: ${doc.label} ---\n\n${text}`
+        })
+      )
+      setTextContent(contents.join('\n\n'))
+      setTimeout(() => setFilling(false), 800)
+    } catch (err) {
+      setError(err.message || 'Failed to load demo data')
+      setFilling(false)
     }
   }
 
@@ -368,39 +389,14 @@ function AnalysisForm() {
 
         {isSyntheticAvailable && (
           <ScrollReveal animation="fade-up" delay={150}>
-            <div className="demo-data-panel">
-              <div className="demo-data-header">
-                <FlaskConical size={18} />
-                <div>
-                  <strong>Demo Dataset Available</strong>
-                  <span>7 source documents — Kvalio B.V. entering Sweden</span>
-                </div>
-              </div>
-
-              <div className="demo-data-files">
-                {DEMO_DOCUMENTS.map((doc) => (
-                  <a
-                    key={doc.file}
-                    className="demo-data-file"
-                    href={`/demo/market_entry/${doc.file}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <FileIcon size={14} />
-                    <span className="demo-data-file-label">{doc.label}</span>
-                    <span className="demo-data-file-pages">{doc.pages}</span>
-                    <ExternalLink size={12} />
-                  </a>
-                ))}
-              </div>
-
+            <div className="demo-data-compact">
               <button
-                className="btn-use-demo"
+                className="btn-use-demo-compact"
                 onClick={handleUseSyntheticData}
                 disabled={processing}
               >
-                <FlaskConical size={16} />
-                {processing ? 'Loading demo data...' : 'Load Demo Data & Preview'}
+                <FlaskConical size={14} />
+                {processing ? 'Loading...' : 'Load demo dataset (Kvalio B.V. → Sweden)'}
               </button>
             </div>
           </ScrollReveal>
@@ -461,14 +457,30 @@ function AnalysisForm() {
 
         {inputMode === 'text' && (
           <ScrollReveal animation="fade-up" delay={200}>
-            <div>
+            <div className="textarea-container">
               <textarea
-                className="form-textarea"
+                className={`form-textarea ${filling ? 'textarea-filling' : ''}`}
                 placeholder="Paste your business information, market research, financial data, or any relevant content here..."
                 value={textContent}
                 onChange={(e) => setTextContent(e.target.value)}
                 rows={12}
               />
+              {isSyntheticAvailable && !textContent && !filling && (
+                <button
+                  className="btn-fill-synthetic"
+                  onClick={handleFillSyntheticText}
+                  type="button"
+                >
+                  <Sparkles size={14} />
+                  Fill with demo data
+                </button>
+              )}
+              {filling && (
+                <div className="btn-fill-synthetic filling">
+                  <Loader size={14} className="fill-spinner" />
+                  Injecting data...
+                </div>
+              )}
               <p className="form-hint">
                 {textContent.length} characters
               </p>

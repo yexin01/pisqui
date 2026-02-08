@@ -276,22 +276,34 @@ class PDFProcessor:
         """
         Normalize and clean extracted text.
 
+        Preserves paragraph structure (double newlines) while
+        collapsing excessive spaces within lines.
+
         Args:
             text: Raw extracted text
 
         Returns:
             Cleaned text
         """
-        # Remove excessive whitespace
-        text = re.sub(r'\s+', ' ', text)
-
         # Remove page numbers (simple heuristic)
         text = re.sub(r'^\s*\d+\s*$', '', text, flags=re.MULTILINE)
 
-        # Trim
-        text = text.strip()
+        # Normalise line endings
+        text = text.replace('\r\n', '\n').replace('\r', '\n')
 
-        return text
+        # Collapse 3+ consecutive newlines into 2 (keep paragraph breaks)
+        text = re.sub(r'\n{3,}', '\n\n', text)
+
+        # Collapse runs of spaces/tabs within a line (but NOT newlines)
+        text = re.sub(r'[^\S\n]+', ' ', text)
+
+        # Fix punctuation spacing
+        text = re.sub(r'\s+([.,;:!?])', r'\1', text)
+
+        # Trim each line
+        text = '\n'.join(line.strip() for line in text.split('\n'))
+
+        return text.strip()
 
     async def extract_business_metadata(
         self,

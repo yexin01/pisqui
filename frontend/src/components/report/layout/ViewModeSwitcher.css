@@ -1,0 +1,101 @@
+/* ViewModeSwitcher */
+
+.rpt-view-switcher {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--rpt-sp-4);
+  width: 100%;
+  max-width: var(--rpt-container-max);
+}
+
+.rpt-view-switcher-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--rpt-sp-3);
+}
+
+.rpt-page-nav-btn {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--rpt-border);
+  border-radius: var(--rpt-radius-full);
+  background: var(--rpt-bg-card);
+  color: var(--rpt-text-secondary);
+  cursor: pointer;
+  transition: all var(--rpt-transition-fast);
+}
+.rpt-page-nav-btn:hover:not(:disabled) {
+  background: var(--rpt-bg-muted);
+  color: var(--rpt-text-primary);
+}
+.rpt-page-nav-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.rpt-page-indicator {
+  font-family: var(--rpt-font-sans);
+  font-size: var(--rpt-fs-sm);
+  font-weight: 600;
+  color: var(--rpt-text-secondary);
+  min-width: 100px;
+  text-align: center;
+}
+
+.rpt-view-switcher-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--rpt-sp-3);
+}
+
+.rpt-view-theme-btn {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--rpt-border);
+  border-radius: var(--rpt-radius-full);
+  background: var(--rpt-bg-card);
+  color: var(--rpt-text-secondary);
+  cursor: pointer;
+  transition: all var(--rpt-transition-fast);
+}
+.rpt-view-theme-btn:hover {
+  background: var(--rpt-bg-muted);
+  color: var(--rpt-text-primary);
+}
+
+.rpt-view-export-btn {
+  font-family: var(--rpt-font-sans);
+  font-size: var(--rpt-fs-sm);
+  font-weight: 600;
+  padding: var(--rpt-sp-2) var(--rpt-sp-4);
+  border: none;
+  border-radius: var(--rpt-radius-full);
+  background: var(--rpt-accent);
+  color: var(--rpt-text-inverse);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: var(--rpt-sp-2);
+  transition: all var(--rpt-transition-fast);
+}
+.rpt-view-export-btn:hover:not(:disabled) {
+  opacity: 0.9;
+}
+.rpt-view-export-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 640px) {
+  .rpt-view-switcher {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}

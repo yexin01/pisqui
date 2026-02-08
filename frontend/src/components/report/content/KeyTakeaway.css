@@ -1,0 +1,41 @@
+/* KeyTakeaway — callout box */
+
+.rpt-takeaway {
+  padding: var(--rpt-sp-6);
+  border-radius: var(--rpt-radius-md);
+  border-left: 4px solid;
+  margin-bottom: var(--rpt-sp-6);
+}
+
+.rpt-takeaway--info {
+  background: var(--rpt-info-bg);
+  border-left-color: var(--rpt-info);
+}
+.rpt-takeaway--success {
+  background: var(--rpt-success-bg);
+  border-left-color: var(--rpt-success);
+}
+.rpt-takeaway--warning {
+  background: var(--rpt-warning-bg);
+  border-left-color: var(--rpt-warning);
+}
+.rpt-takeaway--danger {
+  background: var(--rpt-danger-bg);
+  border-left-color: var(--rpt-danger);
+}
+
+.rpt-takeaway-title {
+  font-family: var(--rpt-font-sans);
+  font-size: var(--rpt-fs-sm);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--rpt-text-primary);
+  margin-bottom: var(--rpt-sp-2);
+}
+
+.rpt-takeaway-content {
+  font-size: var(--rpt-fs-base);
+  line-height: var(--rpt-lh-normal);
+  color: var(--rpt-text-secondary);
+}

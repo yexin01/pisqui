@@ -1,0 +1,176 @@
+/* Appendix — academic style */
+
+.rpt-appendix {
+  background: transparent;
+  border: none;
+  border-top: 1px solid var(--rpt-border);
+  border-radius: 0;
+  padding: var(--rpt-sp-8) 0;
+  margin-top: 0;
+}
+
+.rpt-appendix-title {
+  font-family: var(--rpt-font-serif);
+  font-size: var(--rpt-fs-lg);
+  font-weight: 700;
+  color: var(--rpt-text-primary);
+  margin: 0 0 var(--rpt-sp-6) 0;
+  padding-bottom: var(--rpt-sp-3);
+  border-bottom: 1px solid var(--rpt-border-light);
+}
+
+.rpt-appendix-subsection {
+  margin-bottom: var(--rpt-sp-8);
+}
+.rpt-appendix-subsection:last-child {
+  margin-bottom: 0;
+}
+
+.rpt-appendix-subtitle {
+  font-size: var(--rpt-fs-sm);
+  font-weight: 600;
+  color: var(--rpt-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 0 0 var(--rpt-sp-3) 0;
+}
+
+.rpt-appendix-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rpt-sp-2);
+}
+
+.rpt-appendix-badge {
+  font-size: var(--rpt-fs-sm);
+  padding: var(--rpt-sp-1) var(--rpt-sp-3);
+  border-radius: var(--rpt-radius-sm);
+  background: var(--rpt-info-bg);
+  color: var(--rpt-info);
+  font-weight: 500;
+}
+
+.rpt-appendix-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.rpt-appendix-list li {
+  font-size: var(--rpt-fs-sm);
+  line-height: var(--rpt-lh-normal);
+  color: var(--rpt-text-secondary);
+  padding: var(--rpt-sp-2) 0;
+  border-bottom: 1px solid var(--rpt-border-light);
+}
+.rpt-appendix-list li:last-child {
+  border-bottom: none;
+}
+
+.rpt-appendix-list li strong {
+  color: var(--rpt-text-primary);
+}
+
+/* Methodology text */
+.rpt-appendix-methodology {
+  margin-bottom: var(--rpt-sp-4);
+}
+
+.rpt-appendix-text {
+  font-size: var(--rpt-fs-sm);
+  line-height: var(--rpt-lh-relaxed);
+  color: var(--rpt-text-secondary);
+  margin-bottom: var(--rpt-sp-3);
+}
+
+/* Pipeline metadata grid */
+.rpt-appendix-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--rpt-sp-4);
+  margin-bottom: var(--rpt-sp-6);
+}
+
+.rpt-appendix-meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rpt-sp-1);
+  padding: var(--rpt-sp-3) 0;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--rpt-border-light);
+  border-radius: 0;
+}
+
+.rpt-appendix-meta-label {
+  font-size: var(--rpt-fs-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--rpt-text-muted);
+}
+
+.rpt-appendix-meta-value {
+  font-size: var(--rpt-fs-sm);
+  font-weight: 600;
+  color: var(--rpt-text-primary);
+}
+
+/* Confidence grid */
+.rpt-appendix-confidence-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--rpt-sp-2);
+}
+
+.rpt-appendix-confidence-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--rpt-sp-2) var(--rpt-sp-3);
+  border-bottom: 1px solid var(--rpt-border-light);
+}
+
+.rpt-appendix-confidence-section {
+  font-size: var(--rpt-fs-sm);
+  color: var(--rpt-text-secondary);
+}
+
+.rpt-appendix-confidence-level {
+  font-size: var(--rpt-fs-xs);
+  font-weight: 600;
+  padding: 2px 6px;
+  border: 1px solid currentColor;
+  border-radius: var(--rpt-radius-sm);
+  text-transform: lowercase;
+  letter-spacing: 0.02em;
+}
+.rpt-appendix-confidence-level--high {
+  color: var(--rpt-success);
+}
+.rpt-appendix-confidence-level--medium {
+  color: var(--rpt-warning);
+}
+.rpt-appendix-confidence-level--low {
+  color: var(--rpt-danger);
+}
+
+/* Disclaimer */
+.rpt-appendix-disclaimer {
+  margin-top: var(--rpt-sp-8);
+  padding-top: var(--rpt-sp-4);
+  border-top: 1px solid var(--rpt-border-light);
+}
+
+.rpt-appendix-disclaimer p {
+  font-size: var(--rpt-fs-xs);
+  line-height: var(--rpt-lh-relaxed);
+  color: var(--rpt-text-faint);
+  font-style: italic;
+}
+
+@media (max-width: 640px) {
+  .rpt-appendix {
+    padding: var(--rpt-sp-6) 0;
+  }
+}

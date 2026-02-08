@@ -1,0 +1,262 @@
+/* RichText — theme-aware text renderer */
+
+.rpt-rt-empty {
+  font-size: var(--rpt-fs-base);
+  line-height: var(--rpt-lh-normal);
+  color: var(--rpt-text-faint);
+  font-style: italic;
+  margin: 0;
+}
+
+.rpt-rt-paragraph {
+  font-family: var(--rpt-font-sans);
+  font-size: var(--rpt-fs-md);
+  line-height: var(--rpt-lh-relaxed);
+  color: var(--rpt-text-secondary);
+  margin: 0 0 var(--rpt-sp-4) 0;
+}
+.rpt-rt-paragraph:last-child {
+  margin-bottom: 0;
+}
+
+.rpt-rt--large .rpt-rt-paragraph {
+  font-size: var(--rpt-fs-lg);
+}
+
+/* ── Numbered list ───────────────────────────── */
+
+.rpt-rt-list-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rpt-sp-3);
+  margin: 0 0 var(--rpt-sp-6) 0;
+}
+.rpt-rt-list-block:last-child {
+  margin-bottom: 0;
+}
+
+.rpt-rt-list-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--rpt-sp-4);
+  padding: var(--rpt-sp-3) 0;
+  background: transparent;
+  border-radius: 0;
+  border-left: none;
+  border-bottom: 1px solid var(--rpt-border-light);
+  transition: none;
+}
+.rpt-rt-list-item:last-child {
+  border-bottom: none;
+}
+
+.rpt-rt-list-num {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: transparent;
+  border: 2px solid var(--item-accent, var(--rpt-text-muted));
+  color: var(--item-accent, var(--rpt-text-primary));
+  font-size: var(--rpt-fs-sm);
+  font-weight: 600;
+  font-family: var(--rpt-font-sans);
+}
+
+.rpt-rt-list-text {
+  font-size: var(--rpt-fs-base);
+  line-height: var(--rpt-lh-normal);
+  color: var(--rpt-text-primary);
+  flex: 1;
+}
+
+/* Rich list item with sub-details */
+.rpt-rt-list-item-rich {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--rpt-sp-4);
+  padding: var(--rpt-sp-4) 0;
+  background: transparent;
+  border-radius: 0;
+  border-left: none;
+  border-bottom: 1px solid var(--rpt-border-light);
+  transition: none;
+}
+.rpt-rt-list-item-rich:last-child {
+  border-bottom: none;
+}
+
+.rpt-rt-list-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.rpt-rt-list-title {
+  font-size: var(--rpt-fs-base);
+  font-weight: 600;
+  color: var(--rpt-text-primary);
+  margin-bottom: var(--rpt-sp-2);
+}
+
+.rpt-rt-list-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rpt-sp-2);
+}
+
+.rpt-rt-detail-tag {
+  font-size: var(--rpt-fs-xs);
+  padding: var(--rpt-sp-1) var(--rpt-sp-3);
+  border-radius: var(--rpt-radius-sm);
+  background: var(--rpt-bg-muted);
+  color: var(--rpt-text-muted);
+  white-space: nowrap;
+}
+
+/* ── Bullet list ─────────────────────────────── */
+
+.rpt-rt-bullet-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rpt-sp-2);
+  margin: 0 0 var(--rpt-sp-6) 0;
+}
+.rpt-rt-bullet-block:last-child {
+  margin-bottom: 0;
+}
+
+.rpt-rt-bullet-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--rpt-sp-3);
+  padding: var(--rpt-sp-3) var(--rpt-sp-4);
+  border-radius: var(--rpt-radius-sm);
+  transition: background var(--rpt-transition-fast);
+}
+.rpt-rt-bullet-item:hover {
+  background: var(--rpt-bg-hover);
+}
+
+.rpt-rt-bullet-dot {
+  flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--item-accent, var(--rpt-accent));
+  margin-top: 9px;
+}
+
+.rpt-rt-bullet-text {
+  font-size: var(--rpt-fs-base);
+  line-height: var(--rpt-lh-normal);
+  color: var(--rpt-text-primary);
+  flex: 1;
+}
+
+/* ── Responsive ──────────────────────────────── */
+
+@media (max-width: 640px) {
+  .rpt-rt-list-item,
+  .rpt-rt-list-item-rich {
+    padding: var(--rpt-sp-3) var(--rpt-sp-4);
+  }
+}
+
+/* ── Sub-headings ────────────────────────────── */
+
+.rpt-rt-subheading {
+  font-family: var(--rpt-font-serif);
+  color: var(--rpt-text-primary);
+  margin: var(--rpt-sp-6) 0 var(--rpt-sp-3) 0;
+}
+.rpt-rt-subheading--h3 {
+  font-size: var(--rpt-fs-lg);
+  font-weight: 700;
+}
+.rpt-rt-subheading--h4 {
+  font-size: var(--rpt-fs-md);
+  font-weight: 700;
+}
+.rpt-rt-subheading--h5 {
+  font-size: var(--rpt-fs-base);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--rpt-text-muted);
+  font-family: var(--rpt-font-sans);
+}
+
+/* ── Sub-section labels ──────────────────────── */
+
+.rpt-rt-subsection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rpt-sp-1);
+  margin: var(--rpt-sp-4) 0 var(--rpt-sp-3) 0;
+  padding-left: var(--rpt-sp-3);
+  border-left: 2px solid var(--item-accent, var(--rpt-accent));
+}
+
+.rpt-rt-subsection-label {
+  font-family: var(--rpt-font-sans);
+  font-size: var(--rpt-fs-sm);
+  font-weight: 700;
+  color: var(--rpt-text-primary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.rpt-rt-subsection-text {
+  font-size: var(--rpt-fs-base);
+  line-height: var(--rpt-lh-normal);
+  color: var(--rpt-text-secondary);
+}
+
+/* ── Rich bullet items ───────────────────────── */
+
+.rpt-rt-bullet-item--rich {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--rpt-sp-3);
+}
+
+.rpt-rt-bullet-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rpt-sp-1);
+  flex: 1;
+}
+
+.rpt-rt-bullet-title {
+  font-weight: 600;
+  color: var(--rpt-text-primary);
+  font-size: var(--rpt-fs-base);
+}
+
+.rpt-rt-bullet-desc {
+  font-size: var(--rpt-fs-sm);
+  line-height: var(--rpt-lh-normal);
+  color: var(--rpt-text-secondary);
+}
+
+/* ── Rich list item description ──────────────── */
+
+.rpt-rt-list-desc {
+  font-size: var(--rpt-fs-sm);
+  line-height: var(--rpt-lh-normal);
+  color: var(--rpt-text-secondary);
+}
+
+/* ── Reference markers ───────────────────────── */
+
+.rpt-rt-ref-marker {
+  font-size: var(--rpt-fs-xs);
+  font-weight: 700;
+  color: var(--rpt-accent);
+  cursor: help;
+  vertical-align: super;
+  line-height: 1;
+}

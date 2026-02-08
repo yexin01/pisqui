@@ -1,0 +1,51 @@
+/* CompetitiveMatrix — academic table style */
+
+.rpt-competitive-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: var(--rpt-sp-6);
+}
+
+.rpt-competitive-group {
+  border: 1px solid var(--rpt-border);
+  background: transparent;
+}
+
+.rpt-competitive-group-header {
+  font-family: var(--rpt-font-sans);
+  font-size: var(--rpt-fs-base);
+  font-weight: 700;
+  padding: var(--rpt-sp-3) var(--rpt-sp-4);
+  letter-spacing: 0.01em;
+  background: var(--rpt-bg-surface);
+  border-bottom: 1px solid var(--rpt-border);
+  color: var(--rpt-text-primary);
+}
+
+.rpt-competitive-list {
+  list-style: none;
+  padding: 0 var(--rpt-sp-4) var(--rpt-sp-4);
+  margin: 0;
+}
+
+.rpt-competitive-item {
+  padding: var(--rpt-sp-2) 0;
+  border-bottom: 1px solid var(--rpt-border-light);
+}
+.rpt-competitive-item:last-child {
+  border-bottom: none;
+}
+
+.rpt-competitive-name {
+  font-size: var(--rpt-fs-sm);
+  font-weight: 600;
+  color: var(--rpt-text-primary);
+  display: block;
+}
+
+.rpt-competitive-desc {
+  font-size: var(--rpt-fs-xs);
+  color: var(--rpt-text-muted);
+  display: block;
+  margin-top: 2px;
+}

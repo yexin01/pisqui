@@ -129,6 +129,12 @@ Return a single JSON object with exactly these top-level keys:
 - competitor_landscape
 - pmf_transfer_assessment
 - entry_options_contribution
+- data_sources (array of {title: string, source_type: "input"|"research"|"inference", description: string})
+
+The `data_sources` array MUST list every significant data point's origin:
+- User-uploaded documents cited → source_type: "input"
+- Web research data used → source_type: "research"
+- Analytical inferences made → source_type: "inference"
 
 Each value must match the field definitions above.
 

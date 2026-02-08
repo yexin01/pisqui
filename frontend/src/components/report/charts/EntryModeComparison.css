@@ -1,0 +1,69 @@
+/* EntryModeComparison — structured list style */
+
+.rpt-entry-modes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rpt-sp-4);
+}
+
+.rpt-entry-mode-card {
+  display: flex;
+  gap: var(--rpt-sp-4);
+  padding: var(--rpt-sp-5) 0;
+  background: transparent;
+  border-bottom: 1px solid var(--rpt-border-light);
+  border-left: none;
+}
+
+.rpt-entry-mode-card:last-child {
+  border-bottom: none;
+}
+
+.rpt-entry-mode-rank {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 2px solid var(--rpt-border);
+  background: transparent;
+  color: var(--rpt-text-primary);
+  font-size: var(--rpt-fs-sm);
+  font-weight: 700;
+}
+
+.rpt-entry-mode-content {
+  flex: 1;
+}
+
+.rpt-entry-mode-name {
+  font-family: var(--rpt-font-sans);
+  font-size: var(--rpt-fs-base);
+  font-weight: 600;
+  color: var(--rpt-text-primary);
+  margin-bottom: var(--rpt-sp-1);
+}
+
+.rpt-entry-mode-desc {
+  font-size: var(--rpt-fs-sm);
+  line-height: var(--rpt-lh-normal);
+  color: var(--rpt-text-secondary);
+  margin: 0 0 var(--rpt-sp-2) 0;
+}
+
+.rpt-entry-mode-pros,
+.rpt-entry-mode-cons {
+  font-size: var(--rpt-fs-sm);
+  color: var(--rpt-text-muted);
+  line-height: var(--rpt-lh-normal);
+}
+
+.rpt-entry-mode-tag {
+  font-size: var(--rpt-fs-xs);
+  font-weight: 700;
+  margin-right: var(--rpt-sp-1);
+}
+.rpt-entry-mode-tag--pro { color: var(--rpt-success); }
+.rpt-entry-mode-tag--con { color: var(--rpt-danger); }

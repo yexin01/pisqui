@@ -1,0 +1,36 @@
+/* RiskBox */
+
+.rpt-risk-box {
+  /* Uses RichText for actual rendering */
+}
+
+.rpt-risk-header {
+  display: flex;
+  align-items: center;
+  gap: var(--rpt-sp-2);
+  margin-bottom: var(--rpt-sp-4);
+  padding-bottom: var(--rpt-sp-3);
+  border-bottom: 1px solid var(--rpt-border-light);
+}
+
+.rpt-risk-icon {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--rpt-danger-bg);
+  color: var(--rpt-danger);
+  font-size: var(--rpt-fs-sm);
+  font-weight: 700;
+}
+
+.rpt-risk-label {
+  font-family: var(--rpt-font-sans);
+  font-size: var(--rpt-fs-sm);
+  font-weight: 600;
+  color: var(--rpt-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}

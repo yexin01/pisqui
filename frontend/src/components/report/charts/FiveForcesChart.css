@@ -1,0 +1,55 @@
+/* FiveForcesChart — academic layout with rationales */
+
+.rpt-forces-chart {
+  margin-bottom: var(--rpt-sp-6);
+  padding: var(--rpt-sp-4);
+  border: 1px solid var(--rpt-border-light);
+  background: var(--rpt-bg-surface);
+}
+
+.rpt-forces-rationales {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--rpt-sp-6) var(--rpt-sp-8);
+  margin-top: var(--rpt-sp-6);
+}
+
+.rpt-force-rationale {
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+}
+
+.rpt-force-rationale-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--rpt-sp-2);
+}
+
+.rpt-force-label {
+  font-family: var(--rpt-font-sans);
+  font-size: var(--rpt-fs-sm);
+  font-weight: 700;
+  color: var(--rpt-text-primary);
+}
+
+.rpt-force-score {
+  font-family: var(--rpt-font-sans);
+  font-size: var(--rpt-fs-sm);
+  font-weight: 600;
+  color: var(--rpt-text-muted);
+}
+
+.rpt-force-text {
+  font-size: var(--rpt-fs-sm);
+  line-height: var(--rpt-lh-normal);
+  color: var(--rpt-text-secondary);
+  margin: 0;
+}
+
+@media (max-width: 640px) {
+  .rpt-forces-rationales {
+    grid-template-columns: 1fr;
+  }
+}

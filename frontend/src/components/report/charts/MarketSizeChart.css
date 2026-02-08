@@ -1,0 +1,53 @@
+/* MarketSizeChart — TAM/SAM/SOM nested bars */
+
+.rpt-market-size-bars {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rpt-sp-4);
+  align-items: center;
+}
+
+.rpt-market-size-tier {
+  width: var(--tier-width, 100%);
+  transition: width 0.8s ease;
+}
+
+.rpt-market-size-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--rpt-sp-4) var(--rpt-sp-6);
+  background: var(--rpt-info-bg);
+  border: 1px solid color-mix(in srgb, var(--rpt-info) 20%, transparent);
+  border-radius: var(--rpt-radius-md);
+}
+
+.rpt-market-size-label {
+  font-family: var(--rpt-font-sans);
+  font-size: var(--rpt-fs-xs);
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--rpt-info);
+}
+
+.rpt-market-size-value {
+  font-family: var(--rpt-font-sans);
+  font-size: var(--rpt-fs-md);
+  font-weight: 700;
+  color: var(--rpt-text-primary);
+}
+
+.rpt-market-size-desc {
+  display: block;
+  text-align: center;
+  font-size: var(--rpt-fs-xs);
+  color: var(--rpt-text-muted);
+  margin-top: var(--rpt-sp-1);
+}
+
+.rpt-market-size-note {
+  font-size: var(--rpt-fs-xs);
+  color: var(--rpt-text-faint);
+  text-align: center;
+  margin: var(--rpt-sp-4) 0 0;
+}

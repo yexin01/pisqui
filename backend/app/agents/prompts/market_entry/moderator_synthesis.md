@@ -135,6 +135,65 @@ Sections may vary in length, but none may be omitted.
 
 ---
 
+## Section Writing Requirements (MANDATORY)
+
+### Structure & Readability
+Each narrative section MUST follow a hierarchical format:
+- Begin with a clear topic sentence summarizing the section's conclusion
+- Organize content using **sub-headings** (using ## or ### markdown syntax)
+- Within each subsection, write concise paragraphs (3-5 sentences each)
+- Use bullet lists or numbered lists for multiple items
+- Mark key terms using **bold** formatting
+
+Example structure for a section:
+```
+[Opening synthesis paragraph]
+
+## Market Size Estimates
+
+[Paragraph on TAM]
+
+## Growth Dynamics
+
+[Paragraph on growth drivers]
+[Paragraph on growth inhibitors]
+
+## Segment Analysis
+
+- **Enterprise segment**: [details]
+- **SMB segment**: [details]
+```
+
+### Analytical Depth
+- Each section MUST demonstrate analytical reasoning, NOT just description
+- Include quantitative data where available (numbers, percentages, ranges)
+- State explicit cause-and-effect relationships
+- Compare options using structured criteria, not prose-only narrative
+- For competitive landscape: include a comparison table or structured matrix
+
+### Source References
+- When citing data points, include source attribution in [N] notation
+- Reference numbers should correspond to the appendix data sources list
+- At minimum, mark which claims are derived from:
+  - User-uploaded documents [input]
+  - Web research conducted [research]
+  - Analytical inference [inference]
+
+### Minimum Length
+- Executive Summary: 200+ words (not a single paragraph)
+- Market Definition: 300+ words with sub-sections
+- Market Size & Attractiveness: 400+ words with quantitative data
+- Competitive Landscape: 400+ words with structured comparison
+- Entry Barriers: 300+ words
+- Entry Options: 400+ words with option comparison
+- Recommendation: 300+ words with clear justification
+- Key Assumptions: structured list with sourcing status
+- Key Risks: structured list with mitigation
+- Kill Criteria: structured list with thresholds
+- Confidence Assessment: 200+ words
+
+---
+
 ## Analytical Coverage Declaration (Mandatory)
 
 In addition to the main body, the Moderator MUST explicitly declare the analytical coverage of the work performed.
@@ -245,6 +304,18 @@ The `appendix` object MUST contain:
 - analyses_not_conducted
 - data_sources_summary
 - key_limitations
+- data_sources (array of objects with: title, source_type, description)
+
+The `data_sources` array in `appendix` MUST include at minimum:
+- All user-uploaded documents referenced (source_type: "input")
+- Any web research sources consulted (source_type: "research")
+- Key analytical inferences made (source_type: "inference")
+
+Each narrative section string MUST use markdown-compatible formatting:
+- ## for sub-headings within sections
+- **bold** for emphasis on key terms
+- Numbered or bullet lists for structured items
+- [N] reference markers pointing to data_sources entries
 
 Each section must be populated with synthesized content derived from validated inputs.
 

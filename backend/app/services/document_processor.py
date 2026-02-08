@@ -61,17 +61,25 @@ class DocumentProcessor:
     def clean_text(self, text: str) -> str:
         """
         Clean and normalize extracted text.
-        
-        - Remove excessive whitespace
-        - Fix common OCR issues
-        - Normalize line breaks
+
+        Preserves paragraph structure while collapsing excessive
+        whitespace within lines.
         """
-        # Remove excessive whitespace
-        text = re.sub(r'\s+', ' ', text)
-        # Fix common issues
+        # Normalise line endings
+        text = text.replace('\r\n', '\n').replace('\r', '\n')
+
+        # Collapse 3+ consecutive newlines into 2 (keep paragraph breaks)
+        text = re.sub(r'\n{3,}', '\n\n', text)
+
+        # Collapse runs of spaces/tabs within a line (but NOT newlines)
+        text = re.sub(r'[^\S\n]+', ' ', text)
+
+        # Fix punctuation spacing
         text = re.sub(r'\s+([.,;:!?])', r'\1', text)
-        # Restore paragraph breaks
-        text = re.sub(r'(\.)\s+([A-Z])', r'\1\n\n\2', text)
+
+        # Trim each line
+        text = '\n'.join(line.strip() for line in text.split('\n'))
+
         return text.strip()
     
     async def extract_structured_data(

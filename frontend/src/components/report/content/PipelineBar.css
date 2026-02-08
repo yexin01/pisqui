@@ -1,0 +1,45 @@
+/* PipelineBar — theme-aware */
+
+.rpt-pipeline-bar {
+  display: flex;
+  justify-content: center;
+  gap: var(--rpt-sp-10);
+  margin-bottom: var(--rpt-sp-12);
+  padding: var(--rpt-sp-6) var(--rpt-sp-8);
+  background: var(--rpt-bg-hover);
+  border: 1px solid var(--rpt-border);
+  border-radius: var(--rpt-radius-lg);
+}
+
+.rpt-pipeline-bar-item {
+  display: flex;
+  align-items: center;
+  gap: var(--rpt-sp-3);
+  color: var(--rpt-text-muted);
+}
+
+.rpt-pipeline-bar-item svg {
+  color: var(--rpt-accent);
+  flex-shrink: 0;
+}
+
+.rpt-pipeline-bar-value {
+  font-size: var(--rpt-fs-sm);
+  font-weight: 600;
+  color: var(--rpt-text-primary);
+}
+
+.rpt-pipeline-bar-label {
+  font-size: var(--rpt-fs-xs);
+  color: var(--rpt-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+@media (max-width: 820px) {
+  .rpt-pipeline-bar {
+    flex-direction: column;
+    gap: var(--rpt-sp-4);
+    align-items: center;
+  }
+}

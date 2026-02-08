@@ -200,6 +200,75 @@
   color: #636366;
 }
 
+/* Textarea container with inline fill button */
+.textarea-container {
+  position: relative;
+}
+
+.btn-fill-synthetic {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #a78bfa;
+  background: rgba(139, 92, 246, 0.1);
+  border: 1px solid rgba(139, 92, 246, 0.25);
+  border-radius: 980px;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  z-index: 2;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.btn-fill-synthetic:hover {
+  color: #c4b5fd;
+  background: rgba(139, 92, 246, 0.18);
+  border-color: rgba(139, 92, 246, 0.4);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(139, 92, 246, 0.15);
+}
+
+.btn-fill-synthetic.filling {
+  color: #a78bfa;
+  background: rgba(139, 92, 246, 0.12);
+  border-color: rgba(139, 92, 246, 0.3);
+  cursor: default;
+  pointer-events: none;
+}
+
+.fill-spinner {
+  animation: spin 1s linear infinite;
+}
+
+/* Textarea fill animation */
+.form-textarea.textarea-filling {
+  animation: textareaFillPulse 0.8s ease-out;
+}
+
+@keyframes textareaFillPulse {
+  0% {
+    background: #161617;
+    border-color: rgba(255, 255, 255, 0.1);
+    box-shadow: none;
+  }
+  30% {
+    background: rgba(139, 92, 246, 0.08);
+    border-color: rgba(139, 92, 246, 0.4);
+    box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.1), inset 0 0 20px rgba(139, 92, 246, 0.05);
+  }
+  100% {
+    background: #161617;
+    border-color: rgba(255, 255, 255, 0.1);
+    box-shadow: none;
+  }
+}
+
 /* Action Buttons */
 .form-actions {
   display: flex;
@@ -506,114 +575,40 @@
 }
 
 
-/* ── Demo Data Panel ──────────────────────────────── */
+/* ── Demo Data — Compact Button ──────────────────── */
 
-.demo-data-panel {
-  background: rgba(99, 102, 241, 0.04);
-  border: 1px dashed rgba(99, 102, 241, 0.25);
-  border-radius: 16px;
-  padding: 24px;
+.demo-data-compact {
+  display: flex;
+  justify-content: center;
   margin-top: 12px;
 }
 
-.demo-data-header {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  margin-bottom: 20px;
-  color: #6366f1;
-}
-
-.demo-data-header strong {
-  display: block;
-  font-size: 15px;
-  font-weight: 600;
-  color: #f5f5f7;
-  margin-bottom: 2px;
-}
-
-.demo-data-header span {
-  font-size: 13px;
-  color: #86868b;
-}
-
-.demo-data-files {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-bottom: 20px;
-}
-
-.demo-data-file {
-  display: flex;
+.btn-use-demo-compact {
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px 14px;
-  background: rgba(255, 255, 255, 0.03);
-  border-radius: 10px;
-  color: #a1a1a6;
+  gap: 6px;
+  padding: 8px 18px;
   font-size: 13px;
-  text-decoration: none;
+  font-weight: 500;
+  color: #a1a1a6;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 980px;
+  cursor: pointer;
   transition: all 0.2s ease;
 }
 
-.demo-data-file:hover {
-  background: rgba(255, 255, 255, 0.06);
+.btn-use-demo-compact:hover:not(:disabled) {
   color: #f5f5f7;
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(99, 102, 241, 0.4);
 }
 
-.demo-data-file svg:first-child {
-  color: #6366f1;
-  flex-shrink: 0;
-}
-
-.demo-data-file svg:last-child {
-  color: #48484a;
-  flex-shrink: 0;
-  margin-left: auto;
-  opacity: 0;
-  transition: opacity 0.2s ease;
-}
-
-.demo-data-file:hover svg:last-child {
-  opacity: 1;
-}
-
-.demo-data-file-label {
-  flex: 1;
-  font-weight: 500;
-}
-
-.demo-data-file-pages {
-  font-size: 11px;
-  color: #636366;
-  white-space: nowrap;
-}
-
-.btn-use-demo {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: 100%;
-  padding: 14px 24px;
-  font-size: 15px;
-  font-weight: 600;
-  color: #fff;
-  background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
-  border: none;
-  border-radius: 12px;
-  cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-}
-
-.btn-use-demo:hover:not(:disabled) {
-  background: linear-gradient(135deg, #7c7ff7 0%, #6366f1 100%);
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(99, 102, 241, 0.3);
-}
-
-.btn-use-demo:disabled {
+.btn-use-demo-compact:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+.btn-use-demo-compact svg {
+  color: #6366f1;
 }

@@ -1,0 +1,90 @@
+/* RiskHeatmap — 5x5 grid */
+
+.rpt-heatmap-grid {
+  display: grid;
+  grid-template-columns: 80px repeat(4, 1fr);
+  gap: 2px;
+  margin-bottom: var(--rpt-sp-6);
+}
+
+.rpt-heatmap-corner {
+  /* empty top-left cell */
+}
+
+.rpt-heatmap-col-label,
+.rpt-heatmap-row-label {
+  font-family: var(--rpt-font-sans);
+  font-size: var(--rpt-fs-xs);
+  font-weight: 600;
+  color: var(--rpt-text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--rpt-sp-2);
+  text-align: center;
+}
+
+.rpt-heatmap-row-label {
+  justify-content: flex-end;
+  padding-right: var(--rpt-sp-3);
+}
+
+.rpt-heatmap-cell {
+  min-height: 48px;
+  border-radius: var(--rpt-radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  padding: var(--rpt-sp-1);
+}
+
+.rpt-heatmap-cell--high   { background: var(--rpt-danger-bg); }
+.rpt-heatmap-cell--medium { background: var(--rpt-warning-bg); }
+.rpt-heatmap-cell--low    { background: var(--rpt-success-bg); }
+
+.rpt-heatmap-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--rpt-bg-elevated);
+  border: 1px solid var(--rpt-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--rpt-text-primary);
+  cursor: default;
+}
+
+.rpt-heatmap-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rpt-sp-3);
+}
+
+.rpt-heatmap-legend-item {
+  display: flex;
+  align-items: center;
+  gap: var(--rpt-sp-2);
+}
+
+.rpt-heatmap-legend-key {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--rpt-bg-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--rpt-text-primary);
+}
+
+.rpt-heatmap-legend-text {
+  font-size: var(--rpt-fs-xs);
+  color: var(--rpt-text-secondary);
+}

@@ -113,8 +113,9 @@ async def upload_document(
             extract_business_meta=extract_metadata
         )
 
-        # Combine all page text
+        # Combine all page text and apply consistent text cleaning
         raw_text = "\n\n".join(page.text for page in pages)
+        raw_text = document_processor.clean_text(raw_text)
 
         # Create document record with enhanced metadata
         document_id = str(uuid.uuid4())
@@ -226,6 +227,9 @@ async def submit_text(
         raise HTTPException(status_code=400, detail="Content cannot be empty")
     
     try:
+        # Apply consistent text cleaning (same as PDF path)
+        content = document_processor.clean_text(content)
+
         # Create document record
         document = Document(
             id=str(uuid.uuid4()),
