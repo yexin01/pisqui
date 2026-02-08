@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, ChevronRight, Shield, Scale, Compass, DollarSign, Megaphone, AlertTriangle, Search } from 'lucide-react'
+import { ArrowRight, ChevronRight, Shield, Scale, Compass, DollarSign, Megaphone, AlertTriangle, Search, Workflow } from 'lucide-react'
 import ScrollReveal from '../components/ScrollReveal'
 import '../styles/Landing.css'
 import '../styles/Landing-theme-overrides.css'
@@ -13,20 +13,20 @@ const TEAM_MEMBERS = [
 ]
 
 const ALL_AGENTS = [
-  { id: 'moderator', label: 'Moderator', desc: 'Final decision authority. Synthesizes all specialist inputs into a single, decision-grade report.', tier: 'control', icon: Scale },
-  { id: 'reviewer',  label: 'Reviewer',  desc: 'Quality gate. Validates every claim against evidence and downgrades confidence when data is weak.', tier: 'control', icon: Shield },
-  { id: 'strategy',  label: 'Strategy',  desc: 'Market positioning, competitive dynamics and strategic trade-offs. Thinks like a senior partner.', tier: 'specialist', icon: Compass },
-  { id: 'finance',   label: 'Finance',   desc: 'Unit economics, financial feasibility and budget analysis. Numbers-driven, assumption-explicit.', tier: 'specialist', icon: DollarSign },
-  { id: 'gtm',       label: 'GTM',       desc: 'Go-to-market channels, pricing fit and distribution logic. Evaluates commercial viability.', tier: 'specialist', icon: Megaphone },
-  { id: 'risk',      label: 'Risk',      desc: 'Hidden assumptions, failure modes, kill criteria. Contrarian by design — makes every analysis safer.', tier: 'specialist', icon: AlertTriangle },
-  { id: 'research',  label: 'Research',  desc: 'External data, market intelligence, evidence collection. Feeds the team with facts, not opinions.', tier: 'specialist', icon: Search },
+  { id: 'orchestrator', label: 'Orchestrator', desc: 'Pipeline conductor. Manages agent execution order, data flow and coordinates the entire analysis process.', tier: 'control', icon: Workflow },
+  { id: 'moderator',    label: 'Moderator',    desc: 'Final decision authority. Synthesizes all specialist inputs into a single, decision-grade report.', tier: 'control', icon: Scale },
+  { id: 'reviewer',     label: 'Reviewer',     desc: 'Quality gate. Validates every claim against evidence and downgrades confidence when data is weak.', tier: 'control', icon: Shield },
+  { id: 'strategy',     label: 'Strategy',     desc: 'Market positioning, competitive dynamics and strategic trade-offs. Thinks like a senior partner.', tier: 'specialist', icon: Compass },
+  { id: 'finance',      label: 'Finance',      desc: 'Unit economics, financial feasibility and budget analysis. Numbers-driven, assumption-explicit.', tier: 'specialist', icon: DollarSign },
+  { id: 'gtm',          label: 'GTM',          desc: 'Go-to-market channels, pricing fit and distribution logic. Evaluates commercial viability.', tier: 'specialist', icon: Megaphone },
+  { id: 'risk',         label: 'Risk',         desc: 'Hidden assumptions, failure modes, kill criteria. Contrarian by design — makes every analysis safer.', tier: 'specialist', icon: AlertTriangle },
+  { id: 'research',     label: 'Research',     desc: 'External data, market intelligence, evidence collection. Feeds the team with facts, not opinions.', tier: 'specialist', icon: Search },
 ]
 
 
 function TeamSection() {
   const sectionRef = useRef(null)
   const cardsRef = useRef([])
-  const lineRef = useRef(null)
   const labelRefs = useRef([])
 
   useEffect(() => {
@@ -53,21 +53,15 @@ function TeamSection() {
         el.style.transform = `translateY(${lerp(60, 0, e)}px) scale(${lerp(0.92, 1, e)})`
       })
 
-      // Animate tier labels
+      // Animate labels (3 labels now: connector text, control, specialist)
+      const labelStarts = [0, 0.08, 0.4]
       labelRefs.current.forEach((el, i) => {
         if (!el) return
-        const start = i === 0 ? 0 : 0.35
+        const start = labelStarts[i] || 0
         const t = Math.max(0, Math.min(1, (p - start) / 0.15))
         el.style.opacity = `${t}`
         el.style.transform = `translateY(${lerp(20, 0, t)}px)`
       })
-
-      // Animate connector line
-      if (lineRef.current) {
-        const t = Math.max(0, Math.min(1, (p - 0.25) / 0.15))
-        lineRef.current.style.opacity = `${t}`
-        lineRef.current.style.transform = `scaleY(${t})`
-      }
 
       raf = requestAnimationFrame(animate)
     }
@@ -112,28 +106,38 @@ function TeamSection() {
         ))}
       </div>
 
-      {/* Connector */}
-      <ScrollReveal animation="fade-up" delay={400}>
-        <div className="team-connector">
-          <div className="connector-line" />
-          <div className="connector-label">Powered by 7 specialized agents</div>
-          <div className="connector-line" />
-        </div>
-      </ScrollReveal>
+      {/* ── Org-tree structure ── */}
+      <div className="org-tree" ref={sectionRef}>
 
-      {/* Agent cards — Apple style, scroll-driven */}
-      <div className="agent-showcase" ref={sectionRef}>
+        {/* SVG tree lines — drawn behind everything */}
+        <svg className="org-tree__svg" preserveAspectRatio="none">
+          {/* 3 lines from founders → merge point */}
+          <line className="org-tree__branch" x1="16.7%" y1="0" x2="50%" y2="48" />
+          <line className="org-tree__branch" x1="50%"   y1="0" x2="50%" y2="48" />
+          <line className="org-tree__branch" x1="83.3%" y1="0" x2="50%" y2="48" />
+          {/* Trunk */}
+          <line className="org-tree__trunk" x1="50%" y1="48" x2="50%" y2="100%" />
+        </svg>
 
-        {/* Control layer label */}
+        {/* Label between founders and control */}
         <div
-          className="agent-showcase__label"
+          className="org-tree__label"
           ref={el => labelRefs.current[0] = el}
+          style={{ opacity: 0 }}
+        >
+          Powered by 8 specialized agents
+        </div>
+
+        {/* Control layer */}
+        <div
+          className="org-tree__tier-label"
+          ref={el => labelRefs.current[1] = el}
           style={{ opacity: 0 }}
         >
           Control Layer
         </div>
 
-        <div className="agent-showcase__row agent-showcase__row--control">
+        <div className="org-tree__row org-tree__row--control">
           {controlAgents.map((a) => {
             const idx = cardIndex++
             const Icon = a.icon
@@ -154,23 +158,27 @@ function TeamSection() {
           })}
         </div>
 
-        {/* Connector line */}
-        <div
-          className="agent-showcase__line"
-          ref={lineRef}
-          style={{ opacity: 0, transformOrigin: 'top center' }}
-        />
+        {/* Branch lines to specialists */}
+        <svg className="org-tree__svg org-tree__svg--branch" preserveAspectRatio="none">
+          <line className="org-tree__trunk" x1="50%" y1="0" x2="50%" y2="40%" />
+          {/* Fan out to 5 specialists */}
+          <line className="org-tree__branch" x1="50%" y1="40%" x2="10%" y2="100%" />
+          <line className="org-tree__branch" x1="50%" y1="40%" x2="30%" y2="100%" />
+          <line className="org-tree__branch" x1="50%" y1="40%" x2="50%" y2="100%" />
+          <line className="org-tree__branch" x1="50%" y1="40%" x2="70%" y2="100%" />
+          <line className="org-tree__branch" x1="50%" y1="40%" x2="90%" y2="100%" />
+        </svg>
 
-        {/* Specialist layer label */}
+        {/* Specialist layer */}
         <div
-          className="agent-showcase__label"
-          ref={el => labelRefs.current[1] = el}
+          className="org-tree__tier-label"
+          ref={el => labelRefs.current[2] = el}
           style={{ opacity: 0 }}
         >
           Specialist Agents
         </div>
 
-        <div className="agent-showcase__row agent-showcase__row--specialists">
+        <div className="org-tree__row org-tree__row--specialists">
           {specialistAgents.map((a) => {
             const idx = cardIndex++
             const Icon = a.icon

@@ -70,16 +70,16 @@ export function AgentSystem() {
   const cx = 380, cy = 340, rInner = 130, rOuter = 250
 
   const controlAgents = [
-    { label: 'Reviewer', angle: 200, desc: 'Validates claims' },
-    { label: 'Moderator', angle: 320, desc: 'Synthesizes report' },
-    { label: 'Research', angle: 80, desc: 'Fills evidence gaps' },
+    { label: 'Reviewer', angle: 220, desc: 'Validates claims' },
+    { label: 'Moderator', angle: 340, desc: 'Synthesizes report' },
   ]
 
   const specialists = [
-    { label: 'Strategy', angle: 25 },
-    { label: 'GTM', angle: 115 },
-    { label: 'Risk', angle: 205 },
-    { label: 'Finance', angle: 295 },
+    { label: 'Strategy', angle: 20 },
+    { label: 'Research', angle: 92 },
+    { label: 'GTM', angle: 164 },
+    { label: 'Risk', angle: 236 },
+    { label: 'Finance', angle: 308 },
   ]
 
   /* Knowledge bases — positioned on the left side, feeding into the system */
