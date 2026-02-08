@@ -15,6 +15,7 @@ from app.schemas import (
     CashRunwayInput,
     AcquisitionRetentionInput,
     MarketEntryInput,
+    UnitEconomicsInput,
 )
 
 
@@ -50,7 +51,7 @@ ANALYSIS_TYPES: List[Dict[str, Any]] = [
     {
         "id": AnalysisTypeEnum.STRATEGIC_ASSESSMENT.value,
         "name": "Strategic Assessment",
-        "description": "Comprehensive strategic review of your business position.",
+        "description": "Structured strategic assessment: strategic direction, options, trade-offs, and a clear recommendation for the next 12-24 months.",
         "icon": "compass",
         "input_schema": get_field_schema(StrategicAssessmentInput),
         "model": StrategicAssessmentInput,
@@ -98,6 +99,18 @@ ANALYSIS_TYPES: List[Dict[str, Any]] = [
         "icon": "globe",
         "input_schema": get_field_schema(MarketEntryInput),
         "model": MarketEntryInput,
+    },
+    {
+        "id": AnalysisTypeEnum.UNIT_ECONOMICS.value,
+        "name": "Unit Economics Diagnostic",
+        "description": (
+            "Evaluate whether the company's growth model is economically "
+            "sustainable — CAC/LTV dynamics, payback period, margins, "
+            "sensitivity scenarios, and key improvement levers."
+        ),
+        "icon": "calculator",
+        "input_schema": get_field_schema(UnitEconomicsInput),
+        "model": UnitEconomicsInput,
     },
 ]
 

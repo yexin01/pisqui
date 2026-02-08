@@ -53,6 +53,35 @@ MARKET_ENTRY_SECTIONS: List[Tuple[str, str]] = [
 ]
 
 
+STRATEGIC_ASSESSMENT_SECTIONS: List[Tuple[str, str]] = [
+    ("executive_summary", "Executive Summary"),
+    ("current_state_diagnosis", "Current State Diagnosis"),
+    ("external_context", "External Context"),
+    ("strategic_options", "Strategic Options"),
+    ("option_evaluation", "Option Evaluation"),
+    ("recommendation", "Recommendation"),
+    ("key_assumptions", "Key Assumptions"),
+    ("key_risks", "Key Risks"),
+    ("kill_criteria", "Kill Criteria"),
+    ("confidence_assessment", "Confidence Assessment"),
+]
+
+
+UNIT_ECONOMICS_SECTIONS: List[Tuple[str, str]] = [
+    ("executive_summary", "Executive Summary"),
+    ("metric_definitions", "Metric Definitions"),
+    ("baseline_unit_economics", "Baseline Unit Economics"),
+    ("sustainability_assessment", "Sustainability Assessment"),
+    ("sensitivity_scenarios", "Sensitivity Scenarios"),
+    ("key_levers", "Key Levers"),
+    ("recommendation", "Recommendation"),
+    ("key_assumptions", "Key Assumptions"),
+    ("key_risks", "Key Risks"),
+    ("kill_criteria", "Kill Criteria"),
+    ("confidence_assessment", "Confidence Assessment"),
+]
+
+
 def get_styles():
     """Define custom paragraph styles for the PDF."""
     styles = getSampleStyleSheet()
@@ -272,6 +301,122 @@ def _build_market_entry_sections(
             # If no double-newlines, split on single newlines
             paragraphs = content.split("\n")
         # If still a single giant block, split on sentence boundaries
+        expanded = []
+        for para in paragraphs:
+            para = para.strip()
+            if not para:
+                continue
+            if len(para) < 600:
+                expanded.append(para)
+                continue
+            sentences = re.split(r'(?<=\.)\s+(?=[A-Z])', para)
+            if len(sentences) <= 1:
+                expanded.append(para)
+                continue
+            current = ''
+            for s in sentences:
+                if current and len(current) + len(s) > 500:
+                    expanded.append(current)
+                    current = s
+                else:
+                    current = (current + ' ' + s) if current else s
+            if current:
+                expanded.append(current)
+        for para in expanded:
+            if para:
+                story.append(Paragraph(para, styles['BodyText']))
+
+        story.append(Spacer(1, 10))
+
+    # --- Analytical Frameworks ---
+    _build_swot_table(story, styles, report.get("swot_analysis"))
+    _build_pestel_table(story, styles, report.get("pestel_analysis"))
+    _build_five_forces_table(story, styles, report.get("porters_five_forces"))
+    _build_attractiveness_table(story, styles, report.get("market_attractiveness_score"))
+
+    # --- Appendix ---
+    _build_appendix(story, styles, report.get("appendix"))
+
+
+# =========================================================================
+# Strategic Assessment section builder
+# =========================================================================
+
+def _build_strategic_assessment_sections(
+    story: list,
+    styles,
+    report: Dict[str, Any],
+):
+    """Build the 10 Strategic Assessment sections + frameworks + appendix."""
+    for idx, (key, label) in enumerate(STRATEGIC_ASSESSMENT_SECTIONS, 1):
+        story.append(Paragraph(f"{idx}. {label}", styles['SectionHeading']))
+
+        content = clean_text(report.get(key, ""))
+        if not content:
+            content = "No data available for this section."
+
+        # Split by paragraphs for readability
+        paragraphs = content.split("\n\n")
+        if len(paragraphs) <= 1 and len(content) > 400:
+            paragraphs = content.split("\n")
+        expanded = []
+        for para in paragraphs:
+            para = para.strip()
+            if not para:
+                continue
+            if len(para) < 600:
+                expanded.append(para)
+                continue
+            sentences = re.split(r'(?<=\.)\s+(?=[A-Z])', para)
+            if len(sentences) <= 1:
+                expanded.append(para)
+                continue
+            current = ''
+            for s in sentences:
+                if current and len(current) + len(s) > 500:
+                    expanded.append(current)
+                    current = s
+                else:
+                    current = (current + ' ' + s) if current else s
+            if current:
+                expanded.append(current)
+        for para in expanded:
+            if para:
+                story.append(Paragraph(para, styles['BodyText']))
+
+        story.append(Spacer(1, 10))
+
+    # --- Analytical Frameworks ---
+    _build_swot_table(story, styles, report.get("swot_analysis"))
+    _build_pestel_table(story, styles, report.get("pestel_analysis"))
+    _build_five_forces_table(story, styles, report.get("porters_five_forces"))
+    _build_attractiveness_table(story, styles, report.get("market_attractiveness_score"))
+
+    # --- Appendix ---
+    _build_appendix(story, styles, report.get("appendix"))
+
+
+# =========================================================================
+# Unit Economics section builder
+# =========================================================================
+
+def _build_unit_economics_sections(
+    story: list,
+    styles,
+    report: Dict[str, Any],
+):
+    """Build the 11 Unit Economics sections + frameworks + appendix."""
+    for idx, (key, label) in enumerate(UNIT_ECONOMICS_SECTIONS, 1):
+        story.append(Paragraph(f"{idx}. {label}", styles['SectionHeading']))
+
+        content = clean_text(report.get(key, ""))
+        if not content:
+            content = "No data available for this section."
+
+        # Split by paragraphs for readability
+        paragraphs = content.split("\n\n")
+        if len(paragraphs) <= 1 and len(content) > 400:
+            paragraphs = content.split("\n")
         expanded = []
         for para in paragraphs:
             para = para.strip()
@@ -736,6 +881,10 @@ def generate_pdf(report: Dict[str, Any], inputs: Dict[str, Any]) -> bytes:
     analysis_type = report.get("analysis_type", "")
     if analysis_type == "market_entry":
         _build_market_entry_sections(story, styles, report)
+    elif analysis_type == "strategic_assessment":
+        _build_strategic_assessment_sections(story, styles, report)
+    elif analysis_type == "unit_economics":
+        _build_unit_economics_sections(story, styles, report)
     else:
         _build_legacy_sections(story, styles, report)
 

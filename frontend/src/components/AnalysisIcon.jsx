@@ -4,7 +4,8 @@ import {
   Megaphone,
   Tag,
   Banknote,
-  Users
+  Users,
+  Calculator
 } from 'lucide-react'
 
 /**
@@ -25,7 +26,8 @@ const iconMap = {
   'tag': Tag,
   'banknote': Banknote,
   'users': Users,
-  'globe': Globe
+  'globe': Globe,
+  'calculator': Calculator
 }
 
 /**
