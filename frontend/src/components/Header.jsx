@@ -16,14 +16,31 @@ function Header() {
 
   return (
     <nav className="landing-nav">
-      <Link to="/" className="nav-logo">Pisqui</Link>
+      <Link to="/" className="nav-logo">
+        <div className="nav-brand">
+          <img src="/logo_pisqui_nobg.svg" alt="Pisqui" />
+          <div className="nav-brand-text">
+            <span className="brand-name">Pisqui</span>
+            <span className="brand-slogan">Consulting. Reinvented.</span>
+          </div>
+        </div>
+      </Link>
       <div className="nav-links">
+        <Link to="/how-it-works" className={isActive('/how-it-works') ? 'active' : ''}>
+          How it works
+        </Link>
+        <Link to="/comparison" className={isActive('/comparison') ? 'active' : ''}>
+          Comparison
+        </Link>
         <Link to="/dashboard" className={isActive('/dashboard') ? 'active' : ''}>
           Dashboard
         </Link>
-        <Link to="/history" className={isActive('/history') ? 'active' : ''}>
-          History
-        </Link>
+        {/* Show History only when viewing dashboard or analysis pages */}
+        {(location.pathname.startsWith('/dashboard') || location.pathname.startsWith('/analysis')) && (
+          <Link to="/history" className={isActive('/history') ? 'active' : ''}>
+            History
+          </Link>
+        )}
         <Link to="/dashboard" className="nav-cta">
           New Analysis
         </Link>

@@ -149,15 +149,7 @@ function QuadrantMatrix() {
 const Comparison = () => {
   return (
     <div className="comp-page">
-      {/* Navigation */}
-      <nav className="landing-nav">
-        <Link to="/" className="nav-logo">Pisqui</Link>
-        <div className="nav-links">
-          <Link to="/" className="comp-nav-back"><ArrowLeft size={14} /> Home</Link>
-          <Link to="/how-it-works">How it works</Link>
-          <Link to="/dashboard" className="nav-cta">Get started</Link>
-        </div>
-      </nav>
+      {/* Navigation provided by shared Header component */}
 
       {/* Hero */}
       <section className="comp-hero">
@@ -294,7 +286,9 @@ const Comparison = () => {
       <footer className="landing-footer">
         <div className="footer-content">
           <div className="footer-section">
-            <div className="footer-title">Pisqui</div>
+            <div className="footer-title">
+              <img src="/logo_pisqui_nobg.svg" alt="Pisqui" className="footer-logo" />
+            </div>
             <p>Consulting. Reinvented.</p>
           </div>
           <div className="footer-section">

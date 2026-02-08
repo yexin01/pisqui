@@ -8,7 +8,7 @@
   backdrop-filter: saturate(180%) blur(20px);
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   padding: 0 max(20px, env(safe-area-inset-right));
-  height: 48px;
+  height: 64px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -16,12 +16,39 @@
 }
 
 .nav-logo {
-  font-size: 21px;
-  font-weight: 600;
-  color: #f5f5f7;
+  display: flex;
+  align-items: center;
   text-decoration: none;
-  letter-spacing: -0.01em;
   transition: opacity 0.3s;
+}
+
+.nav-logo img {
+  height: 40px;
+  width: auto;
+}
+
+.nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nav-brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+
+.brand-name {
+  color: #f5f5f7;
+  font-weight: 600;
+  font-size: 18px;
+}
+
+.brand-slogan {
+  color: #cfcfcf;
+  font-size: 12px;
+  margin-top: 2px;
 }
 
 .nav-logo:hover {

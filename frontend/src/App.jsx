@@ -78,12 +78,12 @@ function ScrollToTop() {
  */
 function App() {
   const location = useLocation()
-  const isLandingPage = location.pathname === '/' || location.pathname === '/how-it-works' || location.pathname === '/comparison'
+  const showHeader = location.pathname !== '/history'
 
   return (
     <ErrorBoundary>
       <ScrollToTop />
-      {!isLandingPage && <Header />}
+      {showHeader && <Header />}
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/how-it-works" element={<HowItWorks />} />
