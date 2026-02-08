@@ -9,6 +9,7 @@ Responsibilities:
 """
 
 import re
+import os
 from typing import List, Dict, Any, Optional
 import logging
 
@@ -24,8 +25,38 @@ except ImportError:
 import openai
 
 # Text processing
-import nltk
-from nltk.tokenize import sent_tokenize
+try:
+    import nltk
+    from nltk.tokenize import sent_tokenize as _sent_tokenize
+
+    # Ensure NLTK data directory is writable (critical for Vercel / Lambda)
+    _nltk_data = os.environ.get("NLTK_DATA", "")
+    if _nltk_data:
+        nltk.data.path.insert(0, _nltk_data)
+        os.makedirs(_nltk_data, exist_ok=True)
+
+    # Download punkt tokenizer if missing
+    try:
+        nltk.data.find("tokenizers/punkt_tab")
+    except LookupError:
+        try:
+            nltk.download("punkt_tab", quiet=True)
+        except Exception:
+            pass
+    # Fallback to legacy punkt
+    try:
+        nltk.data.find("tokenizers/punkt")
+    except LookupError:
+        try:
+            nltk.download("punkt", quiet=True)
+        except Exception:
+            pass
+
+    HAS_NLTK = True
+except Exception:
+    HAS_NLTK = False
+    logging.warning("NLTK not available — falling back to simple sentence splitting.")
+
 try:
     import tiktoken
 except ImportError:
@@ -35,12 +66,6 @@ from app.config import settings
 from app.services.pdf_processor import PageContent
 
 logger = logging.getLogger(__name__)
-
-# Download NLTK data if not already present
-try:
-    nltk.data.find('tokenizers/punkt')
-except LookupError:
-    nltk.download('punkt', quiet=True)
 
 
 class RAGService:
@@ -169,7 +194,10 @@ class RAGService:
             List of sentences
         """
         try:
-            return sent_tokenize(text)
+            if HAS_NLTK:
+                return _sent_tokenize(text)
+            # Simple fallback when NLTK is unavailable
+            return [s.strip() + '.' for s in text.split('.') if s.strip()]
         except Exception as e:
             logger.warning(f"Error in sentence tokenization: {e}")
             # Fallback to simple split

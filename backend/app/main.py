@@ -6,8 +6,10 @@ A deterministic multi-agent analysis platform for SME strategic decisions.
 
 This is NOT a chatbot - it's a productized consulting workflow.
 """
+import os
+import logging
 from contextlib import asynccontextmanager
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
@@ -18,12 +20,19 @@ from app.api.documents import router as documents_router
 from app.api.consulting_kb import router as consulting_kb_router
 from app.api.datasets import router as datasets_router
 
+logger = logging.getLogger(__name__)
+
+# Track whether the database has been initialised (for Vercel fallback)
+_db_initialised = False
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Application lifecycle manager."""
+    global _db_initialised
     # Startup: Initialize database
     await init_db()
+    _db_initialised = True
     yield
     # Shutdown: Cleanup if needed
     pass
@@ -51,21 +60,43 @@ app = FastAPI(
     lifespan=lifespan
 )
 
-# Configure CORS
+# Configure CORS — allow the actual Vercel deployment URL and all preview URLs
+_allowed_origins = [
+    settings.FRONTEND_URL,
+    "https://pisqui.vercel.app",
+    "http://localhost:3000",
+    "http://localhost:5173",
+    "http://127.0.0.1:3000",
+    "http://127.0.0.1:5173",
+]
+# Also allow any Vercel preview deployments
+if os.getenv("VERCEL_URL"):
+    _allowed_origins.append(f"https://{os.getenv('VERCEL_URL')}")
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        settings.FRONTEND_URL,
-        "https://pisqui.vercel.app",
-        "http://localhost:3000",
-        "http://localhost:5173",
-        "http://127.0.0.1:3000",
-        "http://127.0.0.1:5173"
-    ],
+    allow_origins=_allowed_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+# ---------------------------------------------------------------------------
+# Vercel fallback: ensure DB is initialised even if lifespan doesn't fire
+# ---------------------------------------------------------------------------
+@app.middleware("http")
+async def ensure_db_initialised(request: Request, call_next):
+    """Lazy DB init for serverless environments where lifespan may be skipped."""
+    global _db_initialised
+    if not _db_initialised:
+        try:
+            await init_db()
+            _db_initialised = True
+            logger.info("Database initialised via middleware fallback")
+        except Exception as e:
+            logger.error("Database init failed: %s", e)
+    return await call_next(request)
 
 # Include routers
 # API routes (/api/*) - for frontend compatibility
@@ -100,9 +131,22 @@ async def root():
 @app.get("/health")
 async def health_check():
     """Detailed health check."""
+    from pathlib import Path
+
+    # Check if analysis spec & prompt files are reachable
+    backend_root = Path(__file__).resolve().parent.parent
+    specs_dir = backend_root / "analyses_specs"
+    prompts_dir = backend_root / "app" / "agents" / "prompts"
+
     return {
         "status": "healthy",
         "database": "connected",
+        "vercel": os.getenv("VERCEL", "0") == "1",
+        "backend_root": str(backend_root),
+        "specs_dir_exists": specs_dir.is_dir(),
+        "specs_found": sorted(d.name for d in specs_dir.iterdir() if d.is_dir()) if specs_dir.is_dir() else [],
+        "prompts_dir_exists": prompts_dir.is_dir(),
+        "prompts_found": sorted(d.name for d in prompts_dir.iterdir() if d.is_dir()) if prompts_dir.is_dir() else [],
         "agents": {
             "strategy": "ready",
             "finance": "ready",
